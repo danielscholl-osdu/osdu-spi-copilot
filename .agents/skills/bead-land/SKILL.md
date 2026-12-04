@@ -21,7 +21,7 @@ It:
 1. refuses if a `main-broken` bead is open in any non-closed status, unless this bead is its fix;
 2. takes the land lock (`.git/spiwatch-land.lock`, holding its process id; `--wait` queues instead of refusing; a lock whose process is gone is taken over);
 3. fetches, rebases the bead in its own worktree (`.worktrees/<id>`), runs `scripts/check --static` (lint, typecheck, headers, source scans);
-4. checks the review against `.agents/seats.json` read from `origin/main`: every vendor derived from model ids, never from text on the bead; bead state read fresh after taking the lock and syncing; files enumerated with `--no-renames`, source and destination; `review.model` (and, for `risk:high`, a diff touching `highPaths` or a diff touching process-governing Markdown, `review2.model`, on the exemption path too) from a vendor other than every model in `build.model`, the two seats different from each other; each seat's own `verdict=pass` at its `head`; no model in `never`, no `unknown`, and `build.model` not empty; the head before the rebase equal to every seat's `head`, **and** either the rebase changed nothing or no file the bead touches changed on `main` since its base; `review:exempt` only with a Markdown-only diff outside `highPaths`;
+4. checks the review against `.agents/seats.json` read from `origin/main`: every vendor derived from model ids, never from text on the bead; bead state read fresh after taking the lock and syncing; files enumerated with `--no-renames -z` as raw UTF-8 paths, source and destination; `review.model` (and, for `risk:high`, a diff touching `highPaths` or a diff touching process-governing Markdown, `review2.model`, on the exemption path too) from a vendor other than every model in `build.model`, the two seats different from each other; each seat's own `verdict=pass` at its `head`; no model in `never`, no `unknown`, and `build.model` not empty; the head before the rebase equal to every seat's `head`, **and** either the rebase changed nothing or no file the bead touches changed on `main` since its base; `review:exempt` only with a Markdown-only diff outside `highPaths`;
 5. waits for the designated `check.yml` push run, with its required `check` job, green on the exact commit (an older green run never masks a newer failure, another workflow never counts): reuses the branch run when the rebase changed nothing, otherwise pushes `land/<id>--<short sha>` and waits, rerunning failed jobs once;
 6. records `land.target`, fetches a last time and compares heads, then checks again for `main-broken`, fast-forwards `main`, pushes, sets `land.sha`, deletes its `land/` branches, closes the bead "Landed <sha>". A rerun after a crash finds `origin/main` at `land.target` and only finishes the bead;
 7. removes `.worktrees/<id>` and its reviewer copies once `git status --ignored` shows only rebuildable output, and deletes `bead/<id>`.
@@ -43,7 +43,7 @@ Before you run it, read `bd show <id>` and `.agents/seats.json` from `origin/mai
 Gates, all checked by the script from fresh state; each is a stop if it does not hold:
 
 - The bead is `stage:ready`, has no `land.sha` (a landed target is final), and its `land.target` is either unset or exactly `$sha`. Another value is a different landing: supersede it as below, or stop and tell the orchestrator.
-- The files are enumerated rename-safely, source **and** destination (`git diff --name-only --no-renames`), so a rename cannot hide a non-Markdown, process-governing or `highPaths` source.
+- The files are enumerated rename-safely, source **and** destination (`git diff --name-only --no-renames -z`), as raw NUL-delimited paths decoded strictly as UTF-8, so neither a rename nor Git's default quoting of non-ASCII paths (`core.quotePath`) can hide a non-Markdown, process-governing or `highPaths` path. A listing that fails, is not NUL-terminated, holds an empty path or is not valid UTF-8 throws.
 - Required passes at exactly `$sha`: `review` always, except for a valid exemption; `review` **and** `review2` when the diff touches process-governing Markdown (`AGENTS.md`, `docs/sdlc.md`, `.agents/**`) or `highPaths`, or the bead is `risk:high`, on the ordinary and the exemption path alike. Each seat: `verdict=pass`, `head=$sha`, a model in `seats.json` `models` and not in `never`, whose vendor differs from the vendor of every model in `build.model` and from the other seat's. `build.model` is not empty (builder provenance that cannot be verified from runtime evidence blocks landing).
 - `review:exempt` is valid only with the maintainer's approval of that exact head recorded as `exempt.head=$sha`, and a Markdown-only diff outside `highPaths`. It removes the single review only from Markdown that governs nothing; it never removes the council's two passes from process-governing Markdown, and it says nothing about CI.
 - CI, below: the designated run, or the named pre-CI allowance. Both are separate from review exemption.
@@ -87,8 +87,30 @@ function Get-Bead {
   if ($rows.Count -ne 1 -or $rows[0].id -ne $id) { throw 'bd show did not return exactly this bead' }
   $b = $rows[0]
   if ($null -eq $b.PSObject.Properties['labels'] -or $b.labels -isnot [array]) { throw 'bead labels missing or malformed' }
+  foreach ($l in $b.labels) { if ($l -isnot [string]) { throw 'bead labels are not a flat array of strings' } }
   if ($b.metadata -isnot [System.Management.Automation.PSCustomObject]) { throw 'bead metadata missing or malformed' }
   $b
+}
+
+function Get-ChangedPaths($range) {
+  # Raw NUL-delimited paths, strictly decoded as UTF-8: default quoting (core.quotePath) would turn
+  # a non-ASCII path into a quoted, escaped string that no gate pattern matches.
+  $psi = [Diagnostics.ProcessStartInfo]::new('git')
+  foreach ($a in 'diff', '--name-only', '--no-renames', '-z', $range) { $psi.ArgumentList.Add($a) }
+  $psi.WorkingDirectory = (Get-Location).ProviderPath
+  $psi.UseShellExecute = $false
+  $psi.RedirectStandardOutput = $true
+  $p = [Diagnostics.Process]::Start($psi)
+  $buffer = [IO.MemoryStream]::new()
+  $p.StandardOutput.BaseStream.CopyTo($buffer)
+  $p.WaitForExit()
+  if ($p.ExitCode -ne 0) { throw "git diff --name-only -z $range failed (exit $($p.ExitCode))" }
+  $text = [Text.UTF8Encoding]::new($false, $true).GetString($buffer.ToArray())
+  if (-not $text) { return @() }
+  if (-not $text.EndsWith("`0")) { throw 'changed-path listing is not NUL-terminated' }
+  $paths = $text.Substring(0, $text.Length - 1).Split("`0")
+  if (@($paths | Where-Object { -not $_ }).Count) { throw 'changed-path listing has an empty path' }
+  $paths
 }
 
 function Meta($bead, $key) {
@@ -153,7 +175,7 @@ try {
     $hits = Run git log "$originMain..$sha" -i --grep='co-authored-by' --grep='generated with' --format=%h
     if ($hits) { throw "attribution match in $hits" }
 
-    $files = @(Run git diff --name-only --no-renames "$originMain..$sha")
+    $files = @(Get-ChangedPaths "$originMain..$sha")
     if (-not $files) { throw 'empty diff' }
     $seats = (Run git show origin/main:.agents/seats.json) -join "`n" | ConvertFrom-Json
     $high = @($files | Where-Object { $f = $_; @($seats.highPaths.paths | Where-Object { $f -like $_.Replace('**', '*') }).Count })
@@ -226,10 +248,10 @@ try {
 What it does, in order, and why:
 
 1. Takes the lock with create-new semantics, held until `finally`. If the file exists, the open fails and nothing else runs. Never delete it from the script. A human reads its process id, checks that process is gone (`Get-Process -Id <pid>`), confirms no landing is running, and only then removes the file.
-2. Syncs beads and reads the bead fresh (`bd show <id> --json`). A query failure, output that is not a one-element JSON array of this bead, missing or non-array `labels`, or missing or non-object `metadata` throws: no stage, pass, approval or target is ever assumed. Every gate uses only this state, never the note written before the run.
+2. Syncs beads and reads the bead fresh (`bd show <id> --json`). A query failure, output that is not a one-element JSON array of this bead, missing `labels` or `labels` that is not a flat array of strings (a string, an object, a nested array, a null or a number element), or missing or non-object `metadata` throws: no stage, pass, approval or target is ever assumed. Every gate uses only this state, never the note written before the run.
 3. Checks for `main-broken` with JSON output over every non-closed status and `--limit 0`: a command failure, non-JSON output or an unreadable row throws, and only the bead being landed may appear. `bd list` without `--status` flags, with `--status open` alone, or with its default limit of 50 can miss a repair in `in_progress`, `blocked` or `deferred`. Empty human-readable text is never evidence.
 4. Requires the main checkout on `main`, clean, and at `origin/main`, and the candidate a clean, reviewed descendant of the current `origin/main` at exactly `$sha`. A candidate that is not a descendant (because `main` moved) goes back to a builder for a rebase and then to the reviewer seat: a rebase is new work.
-5. Scans the exact range pushed for attribution and fails on any match or any `git` failure. Enumerates files with `--no-renames` and applies the gates above.
+5. Scans the exact range pushed for attribution and fails on any match or any `git` failure. Enumerates files as raw NUL-delimited UTF-8 paths with `--no-renames -z` and applies the gates above.
 6. Needs the CI described below. `$sha` is the only commit that is ever pushed to `main`.
 7. Writes `land.target` first. If that write fails, nothing is pushed. It then fetches once more, refuses if `origin/main` moved, and only after that last fetch and comparison checks `main-broken` again. It pushes `"${sha}:main"`: quoted, because PowerShell reads `$sha:main` as a scope-qualified variable. The push is a plain fast-forward and is never forced. In this bootstrap procedure the push comes before any change to local `main`: a rejected push throws, `origin/main` and local `main` stay where they were, and the bead stays open with `land.target` set.
 8. Fast-forwards local `main` with `--ff-only`, sets `land.sha`, closes the bead "Landed <sha>" and syncs. Give `bd` a two-minute wait threshold; it is a progress threshold, not a kill timer: await the real exit of the original `bd sync` and never kill or blindly retry one that may be publishing.
