@@ -93,15 +93,16 @@ export function body() {
 <div class="d-flex col gap-10">
 ${eyebrow('The problem', 'c-muted')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">Knowing the state of SPI shouldn't take an investigation</h2>
-<p class="m-0 c-soft">Even knowing that something broke takes work. Across more than twenty repositories on GitHub and GitLab, was a new issue opened overnight? A pull request? Did a GitHub Actions run fail?</p>
-<p class="m-0 c-soft">Knowing why is harder. Is a fork blocked by its own change or by one upstream? Is the shared test environment in maintenance, and who is using it right now? Which security alerts reach across several services? Asking the question is easy. Gathering the facts is the hard part.</p>
+<p class="m-0 c-soft">Across more than twenty repositories on GitHub and GitLab, even a routine morning check takes real effort.</p>
+<p class="m-0 c-soft"><b class="c-ink">Knowing what happened.</b> New issues, pull requests, failed GitHub Actions runs, and changes across the services.</p>
+<p class="m-0 c-soft"><b class="c-ink">Understanding why.</b> Is a fork blocked by its own change or by one upstream? Is the shared test environment available, in use, or under maintenance? Which security alerts affect more than one service?</p>
 </div>
 <div class="d-grid cols-fit-260 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('layers', 18, 'c-azure')}<div class="fw-700 fs-18">Scattered sources</div><div class="c-soft fs-15">Forks, upstream GitLab, CI runs, and shared environments each hold part of the answer.</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('terminal', 18, 'c-azure')}<div class="fw-700 fs-18">Manual gathering</div><div class="c-soft fs-15">Engineers rebuild the picture tab by tab, then paste it into chat by hand.</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('alert', 18, 'c-amber')}<div class="fw-700 fs-18">Quiet gaps</div><div class="c-soft fs-15">An expired login or a timed-out API can make a page look clear when it simply wasn't read.</div></div>
 </div>
-<p class="m-0 c-soft">Once the facts are in one place, bringing in GitHub Copilot to work the problem is the natural next step. The context that makes the state clear to an engineer is the same intelligence an agent needs to help: explain a failure, find where the fix belongs, and work it through with the engineer or DevOps lead who owns it.</p>
+<p class="m-0 c-soft"><b class="c-ink">Acting on what we know.</b> The evidence an engineer needs to understand a problem is the same evidence Copilot needs to help solve it: investigate the failure, find where the fix belongs, and work toward a resolution.</p>
 <div class="bg-azure-tint b-azure-line bl-3-azure r-12 p-22 d-flex col gap-14">
 <p class="m-0 fs-20 lh-1_4 fw-600">SPI Watch aims to shorten the distance between spotting a problem, understanding it, and acting on it with Copilot.</p>
 <ol class="m-0 p-0 d-flex wrap ai-center gap-8 fs-14 fw-600" role="list" aria-label="From problem to action">
