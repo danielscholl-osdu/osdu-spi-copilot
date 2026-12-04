@@ -65,12 +65,14 @@ Never edit files in the main checkout.
 
 ## 4. Check, push and write evidence
 
-```bash
+```powershell
 git fetch origin && git rebase <base>   # origin/main, or the base your brief names
 scripts/check --quick                   # ten-minute timeout
+git log origin/main..HEAD -i --grep=co-authored-by --grep="generated with" --format=%h   # prints nothing
 git push origin bead/<id>
-git log origin/main..HEAD --format=%B | grep -i co-authored-by   # prints nothing
 ```
+
+Until `spiwatch-27d.3` adds `scripts/check` and CI, skip `--quick` and say so in the evidence note.
 
 Don't hand off while `--quick` fails. Don't run the full `scripts/check`; CI runs it on your push (`gh run list --branch bead/<id> --limit 1` gives the run id). Don't wait for CI unless the bead touches the renderer or canvas: then wait for the run, because the reviewer judges its captures.
 

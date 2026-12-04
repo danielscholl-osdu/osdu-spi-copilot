@@ -86,13 +86,11 @@ The brief gives the reviewed head, the new head and the findings to confirm.
 
 ## Record the verdict
 
-Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record a pass when no blocking finding remains, at the head you reviewed:
+Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record a pass when no blocking finding remains, at the head you reviewed. Run `git rev-parse HEAD`, then put that sha in one single-line `bd update`:
 
-```bash
-head=$(git rev-parse HEAD)
-bd update <id> --actor <worker> \
-  --set-metadata review.verdict=pass \
-  --set-metadata review.head=$head
+```powershell
+git rev-parse HEAD
+bd update <id> --actor <worker> --set-metadata review.verdict=pass --set-metadata review.head=<that sha>
 bd comment <id> --actor <worker> "Review pass, <model>, round <n>: <one line; follow-ups filed>"
 bd sync
 ```

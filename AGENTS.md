@@ -19,9 +19,9 @@ If you were not given a role and are asked to change code, you are a builder wit
 
 ## Rules that never bend
 
-1. **Work on a claimed bead, in its own worktree, on `bead/<id>`.** Never edit, commit or check out branches in the main checkout. Docs and process changes the maintainer asks for go on a `review:exempt` bead (Markdown only) and land the same way. The one exception is the base commit in the slice 0 rulings.
+1. **Work on a claimed bead, in its own worktree, on `bead/<id>`.** Never edit, commit or check out branches in the main checkout: it stays on `main`, and only landing fast-forwards it. Docs and process changes the maintainer asks for go on a `review:exempt` bead (Markdown only) and land the same way. The one exception is the base commit in the slice 0 rulings.
 2. **A model from another vendor reviews every change** that isn't Markdown-only. Vendors come from `.agents/seats.json`, not from what anyone writes about themselves.
-3. **Only `scripts/land` moves `main`.** Never merge or push to `main` by hand.
+3. **Only `scripts/land` moves `main`.** Nobody else merges or pushes to `main`. Until `scripts/land` exists, only the orchestrator (in the Copilot app, its factory runner) lands, by hand, with the checks in `.agents/orchestration/README.md` (slice 0 ruling 2).
 4. **A broken `main` comes first.** While a bead labelled `main-broken` is open, nothing else lands.
 5. **Isolation from spi-code.** SPI Watch copies code and ideas from spi-code (MIT, same author) and owns the copies. It has no runtime, build or data link to spi-code: no import, path, script, submodule or package reference outside this repository. Copied files keep their header, and `docs/provenance.md` records the source commit.
 6. **This repository is public.** Never put credentials, tokens, email addresses, private-repository content, raw sweep output, runtime logs or conversation text in a commit message, a file, a bead or a review. Branches, CI logs and CI artifacts are public too. Beads live in a private repository, but treat them as if they might not.

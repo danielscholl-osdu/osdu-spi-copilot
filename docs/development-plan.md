@@ -150,7 +150,7 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 |---|---|---|
 | Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
 
-Windows specifics: Node 24 to match the embedded runtime, `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
+Windows specifics: Node 24 or later locally (this machine has 26); the embedded runtime and CI are Node 24, so product code uses only Node 24 APIs. `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
 
 ## 7. Risks
 

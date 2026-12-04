@@ -5,7 +5,7 @@ description: Land a reviewed SPI Watch bead on main with scripts/land. Use when 
 
 # Land a bead
 
-`scripts/land` is the only way onto `main`. Never commit, merge or push to `main` by hand; the only exception is the base commit in the slice 0 rulings.
+`scripts/land` is the only way onto `main`. Never commit, merge or push to `main` by hand; the exceptions are the base commit in the slice 0 rulings and, until `scripts/land` exists, the orchestrator's hand landing below.
 
 ```bash
 bd sync

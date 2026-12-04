@@ -35,8 +35,8 @@ Each bead is one behaviour: one worktree, one builder, one review, one landing. 
 - **Labels:** one of `gate:logic` or `gate:rendered` (picks the seat), and `risk:high` if it touches the exec allowlist or credentials; store, lease, checkpoint or draft durability; Send or other Copilot session-boundary code; loopback authorization; diagnostics exposure; or a path in `highPaths` (`.agents/seats.json`). Otherwise `risk:std`. A bead that creates a `risk:high` area adds its paths to `highPaths`. `review:exempt` only for Markdown the maintainer approved.
 - **Type:** `task` or `feature` for build work; `spike` for an answer that decides later beads (never lands; its note lands with the first bead that uses the answer); `decision` for the maintainer's calls.
 
-```bash
-bd create "<title>" -t task -p 1 --parent <epic> -l risk:std,gate:logic \
+```powershell
+bd create "<title>" -t task -p 1 --parent <epic> -l risk:std,gate:logic `
   -d "<description>" --acceptance "<acceptance>" --actor <worker>
 bd dep add <bead> <blocker>
 bd swarm validate <epic>        # the graph and its waves

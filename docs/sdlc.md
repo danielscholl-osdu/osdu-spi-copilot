@@ -12,7 +12,7 @@ define ─▶ design ─▶ VALIDATE ─▶ plan ─▶ APPROVE ─▶ build · 
 | Role | Who | Does | Decides |
 |---|---|---|---|
 | **Maintainer** | The human | Defines intent, validates designs, approves each epic's plan once, accepts at checkpoints, rules on questions | What is built, and whether it is done |
-| **Orchestrator** | Claude Code (Claude Opus 5.5), or the GitHub Copilot app on Copilot Fusion | Breaks down epics, dispatches seats, rules on disputes, records stages and syntheses, lands. Writes no product code and records no verdict or model | Who does what, and when |
+| **Orchestrator** | Claude Code (Claude Opus 5.5), or a GitHub Copilot app Project (Copilot Fusion), whose factory runner session acts in the main checkout | Breaks down epics, dispatches seats, rules on disputes, records stages and syntheses, lands. Writes no product code and records no verdict or model | Who does what, and when |
 | **Builder** | A Copilot model from `.agents/seats.json`, pinned, never Fusion | Builds one bead in its own worktree with evidence for each acceptance line | How to implement the bead |
 | **Reviewer** | A Copilot model from another vendor than every builder on the bead | Checks the evidence, runs its own probes, records its own verdict | Pass, or blocking findings |
 | **Council** | Two Copilot models from two vendors | Attacks a breakdown, a design or a process change before it is approved | Nothing; it advises |
@@ -73,7 +73,7 @@ The tier follows the diff, not only the label: `scripts/land` requires the `risk
 
 ## 5. Integration
 
-`scripts/land` is the only way onto `main`. It runs from the main checkout, so it runs the copy on `main`, and reads `.agents/seats.json` from `origin/main`. It takes a lock file, rebases, runs the static check, verifies the review (vendors derived from model ids, independence, the reviewed head, the tier the diff requires), waits for CI green on the exact commit, fast-forwards `main` and closes the bead.
+`scripts/land` is the only way onto `main`; until it exists, the orchestrator lands by hand with the same checks (slice 0 ruling 2). It runs from the main checkout, so it runs the copy on `main`, and reads `.agents/seats.json` from `origin/main`. It takes a lock file, rebases, runs the static check, verifies the review (vendors derived from model ids, independence, the reviewed head, the tier the diff requires), waits for CI green on the exact commit, fast-forwards `main` and closes the bead.
 
 Once the repository is public (rulesets need a paid plan on a private one), a GitHub ruleset on `main` requires the `check` status and blocks force pushes and deletion, with no bypass: every agent pushes under the maintainer's account, so a maintainer bypass would be an agent bypass. Until then, `scripts/land` is the only guard.
 

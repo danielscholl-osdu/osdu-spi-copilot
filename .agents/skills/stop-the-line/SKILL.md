@@ -15,8 +15,8 @@ A `main-broken` bead blocks every landing; don't open one to find out.
 
 ## 1. Open it
 
-```bash
-bd create "main broken: <what fails>" -t bug -p 0 -l main-broken,risk:std,gate:logic \
+```powershell
+bd create "main broken: <what fails>" -t bug -p 0 -l main-broken,risk:std,gate:logic `
   -d "<failing command and a summary of the failure; the commit that introduced it, if known>"
 ```
 

@@ -4,7 +4,7 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 
 ## Where you work
 
-- The main checkout is the first entry of `git worktree list`. Never edit, commit or `git checkout` there.
+- The main checkout is the first entry of `git worktree list`. It stays on `main`, clean. Only `scripts/land` changes it, by fast-forwarding after a landing; until `scripts/land` exists, the orchestrator or its runner does, landing by hand. Nobody else edits, commits or checks out there.
 - A builder works only in its own worktree, on `bead/<id>`. If you were not given one, stop and say so. Never rename or reset a branch someone else is on.
 - A reviewer changes nothing in the builder's worktree. It works in its own detached copy (`.worktrees/<id>--<model>`), which the orchestrator gives it, and removes nothing it didn't create.
 - Before removing any worktree, run `git status --ignored` in it. `node_modules/`, `dist/`, `*.tsbuildinfo` and `.seat/` (once its usage summary is on the bead) are safe to lose; anything else ignored is data: move it out first. Never `git worktree remove --force` without that check.
@@ -15,7 +15,7 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 - Never run `gh` or `glab` with an auth subcommand (`auth token`, `auth status`, `auth login`, `api user`), even with a fake config directory. Test sign-in behaviour only with fixture `gh` and `glab` scripts on a test `PATH`. Reading runs (`gh run list`, `gh run view`) is fine.
 - If a real credential appears in your output, stop, don't repeat it, and say so first in your reply.
 - Copilot debug logs and `.seat/` transcripts contain conversation content. Never attach, paste or commit them.
-- Push only your own `bead/<id>` branch. Never push `main`, never add or change a git remote. Only `scripts/land` moves `main`.
+- Push only your own `bead/<id>` branch. Never push `main`, never add or change a git remote. Only `scripts/land` moves `main`; until it exists, the orchestrator or its runner lands by hand (`AGENTS.md`, rule 3).
 - SPI Watch writes nothing to the programs it watches. No `gh`/`glab` write command, in code or in your own shell.
 
 ## Beads
@@ -31,7 +31,7 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 ## Commits
 
 - Conventional-commit subject, a body when the why isn't obvious, and the trailer `Bead: <id>`. No empty subject line.
-- No AI attribution: no `Co-authored-by` naming an agent, no "Generated with" line. Before you stop: `git log origin/main..HEAD --format=%B | grep -i co-authored-by` prints nothing.
+- No AI attribution: no `Co-authored-by` naming an agent, no "Generated with" line. Before you push: `git log origin/main..HEAD -i --grep=co-authored-by --grep="generated with" --format=%h` prints nothing.
 - New source files start with the MIT header in `AGENTS.md`. Code copied from spi-code keeps its header and gets a line in `docs/provenance.md` (source path and commit). No comments that narrate the change.
 
 ## Checks and load
@@ -48,11 +48,12 @@ This is one Windows machine shared by up to four agents and the Copilot app.
 
 ## This machine
 
-- Windows 11; shells are PowerShell and Git Bash. Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell in product scripts.
-- Node 24.x (the Copilot app embeds Node 24), pnpm, `core.autocrlf false` in every worktree.
+- Windows 11; shells are PowerShell 7 and Git Bash. Seats and the runner use PowerShell 7, so commands in these docs avoid `$(...)`, `\` line ends and `| grep` (one line, or a backtick line end). Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell in product scripts.
+- Node 24 or later (this machine has 26). The Copilot app embeds Node 24, so product code uses only Node 24 APIs and CI runs Node 24. Also pnpm, and `core.autocrlf false` in every worktree.
 - This machine's global npm config points at a corporate package proxy. The repository's `.npmrc` pins the public registry; never install with another registry or commit a lockfile that names one. The privacy scan fails on it.
 - A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile && pnpm build` before anything else.
 - The Copilot app and its extensions run here too. Never install, reload or uninstall an extension under `~/.copilot/extensions/` unless your bead says so; the maintainer may be using the app.
+- Every `copilot` session, seats included, loads the user's MCP servers, plugins and `~/.copilot/extensions/*`, and no flag skips extensions. Seats disable computer-use and browser-use; private-data servers stay disabled in the maintainer's settings.
 
 ## Scope
 
