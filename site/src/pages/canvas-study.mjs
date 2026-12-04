@@ -16,8 +16,8 @@ export const page = {
 export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-32 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('panel', 14)}Product &amp; Design · Canvas Study</span><span class="mono fs-12 r-pill p-3-10 bg-white b-line c-soft">Interactive v0.7 mockup</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-880">The SPI Watch panel beside Copilot chat</h1>
-<p class="m-0 fs-19 c-soft mw-740">Before any extension UI is built, we work out layout density and evidence hierarchy here. Switch between reading states, toggle 520 px and 360 px widths, and expand a service row to see how the Today view behaves.</p>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">The SPI Watch panel beside Copilot chat</h1>
+<p class="m-0 fs-19 c-soft">Before any extension UI is built, we work out layout density and evidence hierarchy here. Switch between reading states, toggle 520 px and 360 px widths, and expand a service row to see how the Today view behaves.</p>
 </section>
 
 <section class="mw-1120 mx-auto p-0-32-40" data-ui="canvas-study">

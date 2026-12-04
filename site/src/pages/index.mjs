@@ -21,8 +21,8 @@ export function body() {
 <span class="eco-pill">${icon('fork', 13, 'c-teal')}Azure SPI Services</span>
 </div>
 <h1 class="m-0 fs-52 lh-1_06 ls-n02 fw-700">Know what needs attention across your SPI Services</h1>
-<p class="m-0 fs-18 c-soft mw-540">OSDU is the energy industry's open-source data platform. The Azure SPI Services are its Azure service forks on GitHub, and keeping them in step with upstream OSDU on GitLab means watching sync pull requests, integration runs, upstream merge requests, shared environments, and security alerts.</p>
-<p class="m-0 fs-18 c-soft mw-540">SPI Watch is designed to bring that picture into the GitHub Copilot app as a read-only panel beside your conversation: what needs attention, which sources were actually read, and the evidence to start investigating with Copilot.</p>
+<p class="m-0 fs-18 c-soft">OSDU is the energy industry's open-source data platform. The Azure SPI Services are its Azure service forks on GitHub, and keeping them in step with upstream OSDU on GitLab means watching sync pull requests, integration runs, upstream merge requests, shared environments, and security alerts.</p>
+<p class="m-0 fs-18 c-soft">SPI Watch is designed to bring that picture into the GitHub Copilot app as a read-only panel beside your conversation: what needs attention, which sources were actually read, and the evidence to start investigating with Copilot.</p>
 <div class="d-flex wrap gap-12 ai-center">
 <a href="canvas-study.html" class="btn-primary">Explore the product design ${icon('arrowRight', 15)}</a>
 <a href="factory.html" class="btn-secondary">${icon('shield', 15, 'c-copilot-deep')}How we're building it</a>
@@ -67,23 +67,23 @@ export function body() {
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-10">
 ${eyebrow('The problem', 'c-muted')}
-<h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">Knowing the state of SPI shouldn't take an investigation</h2>
-<p class="m-0 c-soft mw-760">When something breaks across the services (a halted sync pull request, a red integration run, an upstream merge request blocking a fork, a shared environment stuck in maintenance), asking the question is the easy part. The hard part is gathering the facts first.</p>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Knowing the state of SPI shouldn't take an investigation</h2>
+<p class="m-0 c-soft">When something breaks across the services (a halted sync pull request, a red integration run, an upstream merge request blocking a fork, a shared environment stuck in maintenance), asking the question is the easy part. The hard part is gathering the facts first.</p>
 </div>
 <div class="d-grid cols-fit-260 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('layers', 18, 'c-azure')}<div class="fw-700 fs-18">Scattered sources</div><div class="c-soft fs-15">The answer is spread across GitHub forks, upstream GitLab, CI runs, and the shared environments.</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('terminal', 18, 'c-azure')}<div class="fw-700 fs-18">Manual gathering</div><div class="c-soft fs-15">Engineers rebuild the picture tab by tab before they can start fixing anything, then paste it into chat by hand.</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('alert', 18, 'c-amber')}<div class="fw-700 fs-18">Quiet gaps</div><div class="c-soft fs-15">An expired login or a timed-out API can make a page look clear when it simply wasn't read.</div></div>
 </div>
-<p class="m-0 fw-600 mw-760">SPI Watch aims to shorten the distance between spotting a problem and understanding what to do about it.</p>
+<p class="m-0 fw-600">SPI Watch aims to shorten the distance between spotting a problem and understanding what to do about it.</p>
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-10">
 ${eyebrow('The experience', 'c-azure')}
-<h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">A morning in the life of an SPI engineer</h2>
-<p class="m-0 c-soft mw-760">This is the morning SPI Watch is designed for. You want to know what happened across the services overnight, what is blocked, and where to focus. SPI Watch keeps the facts and Copilot holds the conversation. Both read the same saved evidence, and with <b>Ask about this</b> you review what goes into chat.</p>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">A morning in the life of an SPI engineer</h2>
+<p class="m-0 c-soft">This is the morning SPI Watch is designed for. You want to know what happened across the services overnight, what is blocked, and where to focus. SPI Watch keeps the facts and Copilot holds the conversation. Both read the same saved evidence, and with <b>Ask about this</b> you review what goes into chat.</p>
 </div>
 <ol class="m-0 p-0 d-grid cols-fit-260 gap-10" role="list" aria-label="How evidence flows">
 <li class="d-block bg-white b-line r-12 p-16"><div class="mono fs-12 c-muted">1 · Read only</div><div class="fw-700">GitHub and GitLab</div><div class="c-soft fs-14">A <b>sweep</b> reads the forks, upstream, and their runs. Nothing is written back.</div></li>
@@ -105,7 +105,7 @@ ${eyebrow('The experience', 'c-azure')}
 <div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
 <h2 class="m-0 fs-34 ls-n01">Never turn an unread source into a green check</h2>
 </div>
-<p class="m-0 mw-560 c-mist-2">Every number in SPI Watch is either exact, a proven lower bound, or unknown. A timed-out API or expired login can never quietly collapse into a zero or an "all clear" badge.</p>
+<p class="m-0 c-mist-2">Every number in SPI Watch is either exact, a proven lower bound, or unknown. A timed-out API or expired login can never quietly collapse into a zero or an "all clear" badge.</p>
 </div>
 <div class="d-grid cols-fit-210 gap-16">
 <div class="b-night-line bg-night-2 r-12 p-20"><div class="mono fs-64 lh-1 fw-600 c-teal-bright">0</div><div class="mt-12 fw-600">Exact zero</div><div class="c-mist-2 fs-15">Every required source succeeded and nothing actionable was found.</div></div>
@@ -121,7 +121,7 @@ ${eyebrow('The experience', 'c-azure')}
 <div class="d-flex col gap-10">
 ${eyebrow('Project objectives', 'c-teal')}
 <h2 class="m-0 fs-34 ls-n01">What we're setting out to prove</h2>
-<p class="m-0 c-soft mw-760">SPI Watch grows out of <b>SPI Code</b>, an earlier standalone desktop tool for the same services; its evidence model and a month of factory lessons carry over. Two questions drive the experiment, and a third tests how it is built. Work is planned as eleven <b>slices</b> (0 through 10). Each ends in a demonstration the maintainer accepts, except the last, which is the findings write-up.</p>
+<p class="m-0 c-soft">SPI Watch grows out of <b>SPI Code</b>, an earlier standalone desktop tool for the same services; its evidence model and a month of factory lessons carry over. Two questions drive the experiment, and a third tests how it is built. Work is planned as eleven <b>slices</b> (0 through 10). Each ends in a demonstration the maintainer accepts, except the last, which is the findings write-up.</p>
 </div>
 <div class="d-grid cols-fit-300 gap-20">
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
@@ -150,7 +150,7 @@ ${eyebrow('Project objectives', 'c-teal')}
 <div class="d-flex col gap-10">
 ${eyebrow('How we build', 'c-copilot-bright')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">Human-directed. Agent-executed. Evidence-validated.</h2>
-<p class="m-0 c-mist-2 mw-760">A person decides what to build and whether it is done. AI agents turn that intent into working software in small, scoped tasks, and every code change must carry evidence that it meets its acceptance criteria before it can land.</p>
+<p class="m-0 c-mist-2">A person decides what to build and whether it is done. AI agents turn that intent into working software in small, scoped tasks, and every code change must carry evidence that it meets its acceptance criteria before it can land.</p>
 </div>
 <div class="d-grid cols-fit-230 gap-16">
 <div class="bt-2-amber-bright pt-12 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-amber-bright">${icon('user', 14)}Human direction</div><div class="fw-700 fs-18">Define · Validate · Approve</div><div class="c-mist-2 fs-15">The maintainer sets the problem and target outcome, checks the design on real data, and approves each slice plan.</div></div>
@@ -167,7 +167,7 @@ ${eyebrow('How we build', 'c-copilot-bright')}
 <div class="d-flex col gap-10">
 ${eyebrow('The roadmap', 'c-azure')}
 <h2 class="m-0 fs-34 ls-n01">From design to working software</h2>
-<p class="m-0 c-soft mw-760">The eleven slices fall into four phases. Each ends with a check in the real app, except the last, which publishes the findings.</p>
+<p class="m-0 c-soft">The eleven slices fall into four phases. Each ends with a check in the real app, except the last, which publishes the findings.</p>
 </div>
 <div class="d-grid cols-fit-230 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Stand up the factory, and test whether long sweeps survive the app clearing or switching conversations.</div></div>
@@ -176,7 +176,7 @@ ${eyebrow('The roadmap', 'c-azure')}
 <div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 4</div><div class="fw-700 fs-19 lh-1_25">Evaluate and publish</div><div class="c-soft fs-15">Try the host's remaining features, then publish what the Copilot app can and can't do.</div></div>
 </div>
 <div class="d-flex wrap gap-8-24 ai-baseline jc-between">
-<p class="m-0 c-soft fs-15 mw-720"><b>Stopping early is a valid outcome.</b> If the platform can't carry the product, we stop and publish the findings.</p>
+<p class="m-0 c-soft fs-15"><b>Stopping early is a valid outcome.</b> If the platform can't carry the product, we stop and publish the findings.</p>
 <a href="factory.html#plan" class="fw-600 d-iflex ai-center gap-6 td-none">See the full build plan and stop rule ${icon('arrowRight', 15)}</a>
 </div>
 </div>
@@ -185,14 +185,14 @@ ${eyebrow('The roadmap', 'c-azure')}
 <section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-24">
 <div class="d-flex col gap-10">
 ${eyebrow('About this site', 'c-teal')}
-<h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">One project, two views: one for people, one for agents</h2>
-<p class="m-0 c-soft mw-760">This site brings the product vision, experience design, architecture, and delivery plan together for people to read, question, and approve. The agents work from the precise version: specifications and factory rules in the repository, and tasks, acceptance criteria, and review evidence in the factory's private bead database, where each <b>bead</b> is one scoped task.</p>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">One project, two views: one for people, one for agents</h2>
+<p class="m-0 c-soft">This site brings the product vision, experience design, architecture, and delivery plan together for people to read, question, and approve. The agents work from the precise version: specifications and factory rules in the repository, and tasks, acceptance criteria, and review evidence in the factory's private bead database, where each <b>bead</b> is one scoped task.</p>
 </div>
 <div class="d-grid cols-fit-290 gap-16">
 <div class="bg-white b-line r-12 p-22 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-teal fw-600">${icon('user', 14)}This site · for people</div><div class="fw-700 fs-19">Understand, challenge, and approve</div><div class="c-soft fs-15">See the problem, try the experience, question the decisions, and judge the outcome.</div></div>
 <div class="bg-white b-line r-12 p-22 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('code', 14)}Specs and beads · for agents</div><div class="fw-700 fs-19">Specify, build, and verify</div><div class="c-soft fs-15">Specifications, factory rules, scoped tasks, acceptance criteria, and the evidence each change must carry.</div></div>
 </div>
-<p class="m-0 c-muted fs-15 mw-760">The site is made outside the factory. When it and the specification disagree, the specification is right and the site is the bug.</p>
+<p class="m-0 c-muted fs-15">The site is made outside the factory. When it and the specification disagree, the specification is right and the site is the bug.</p>
 <h2 class="m-0 mt-14 fs-26 ls-n01">Explore the project</h2>
 <div class="d-grid cols-fit-290 gap-16">
 <div class="bg-white b-line r-12 p-24 d-flex col gap-10">

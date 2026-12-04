@@ -54,8 +54,8 @@ export function body() {
   const v = view();
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}Architecture &amp; Platform · Capabilities</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-900">What an external developer can ship in the GitHub Copilot app today</h1>
-<p class="m-0 fs-19 c-soft mw-740">Before writing the architecture, we probed the running desktop app and read the first-party plugins bundled inside it. The short answer: a canvas panel beside a conversation is open to outside developers (once approved by the user and permitted by their org), while app-wide sidebar extensions were closed on our test account.</p>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">What an external developer can ship in the GitHub Copilot app today</h1>
+<p class="m-0 fs-19 c-soft">Before writing the architecture, we probed the running desktop app and read the first-party plugins bundled inside it. The short answer: a canvas panel beside a conversation is open to outside developers (once approved by the user and permitted by their org), while app-wide sidebar extensions were closed on our test account.</p>
 <div class="mono fs-13 c-muted">Probed on Copilot desktop 1.6.1 (Windows) · bundle inspected on 1.5.0 (macOS)</div>
 <div class="d-flex wrap gap-8-18 fs-14 c-soft ai-center">
 <span><span class="mono fs-12 r-pill p-2-9 bg-teal-tint c-teal-deep">Observed</span> verified live in the app</span>
@@ -85,13 +85,13 @@ ${v.app.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-li
 
 <section class="bg-ink c-mist-3">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01 mw-820">Three assumptions the app bundle disproved</h2><span class="mono fs-12 r-pill p-3-10 bg-night-2 b-night-line c-mist-2">Read from app bundle</span></div>
+<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Three assumptions the app bundle disproved</h2><span class="mono fs-12 r-pill p-3-10 bg-night-2 b-night-line c-mist-2">Read from app bundle</span></div>
 <div class="d-grid cols-fit-280 gap-16">
 <div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">All first-party panels are app extensions.</div><div class="fw-700 fs-18 m-8-0">Only Azure DevOps is.</div><div class="c-mist-2 fs-15">The internal app-extension catalog has exactly one entry.</div></div>
 <div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">Word, Excel, and PowerPoint rely on private APIs.</div><div class="fw-700 fs-18 m-8-0">They are ordinary session extensions.</div><div class="c-mist-2 fs-15">They run on the same tier available to outside developers, using mostly public SDK calls.</div></div>
 <div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">PDF preview is a reusable extension.</div><div class="fw-700 fs-18 m-8-0">It is built directly into the app shell.</div><div class="c-mist-2 fs-15">External extensions cannot embed or reuse it.</div></div>
 </div>
-<p class="m-0 c-azure-light fw-600 mw-760">Bottom line: building a rich, document-grade operational panel does not require the closed app-extension tier. That is the opening SPI Watch builds on.</p>
+<p class="m-0 c-azure-light fw-600">Bottom line: building a rich, document-grade operational panel does not require the closed app-extension tier. That is the opening SPI Watch builds on.</p>
 </div>
 </section>
 
@@ -108,7 +108,7 @@ ${v.app.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-li
 <section class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
 <h2 class="m-0 fs-32 ls-n01">Four host realities shaping the architecture</h2>
-<p class="m-0 c-soft mw-760">Every constraint below turned directly into a structural rule in SPI Watch. Codes like F4 link to numbered entries on the <a href="findings.html#every">Findings</a> page.</p>
+<p class="m-0 c-soft">Every constraint below turned directly into a structural rule in SPI Watch. Codes like F4 link to numbered entries on the <a href="findings.html#every">Findings</a> page.</p>
 <div class="d-grid cols-fit-230 gap-20">
 ${v.terms.map((t) => `<div class="b-line bg-paper r-12 p-18 d-flex col gap-8"><div class="d-iflex ai-center gap-8 fw-700 fs-18">${icon(t.icon, 16, 'c-azure')}${e(t.title)}</div><div class="c-soft fs-15">${e(t.text)}</div><div class="mono fs-12 c-muted">${e(t.how)}</div><div class="mt-auto pt-6 fs-14 c-teal fw-600">${e(t.so)}</div></div>`).join('')}
 </div>

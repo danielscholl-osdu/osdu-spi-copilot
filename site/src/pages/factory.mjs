@@ -52,8 +52,8 @@ export function body(context) {
   const v = view(context);
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery · How We Build It</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-900">Multi-model development, checked before landing</h1>
-<p class="m-0 fs-19 c-soft mw-740">SPI Watch is built by a small AI software factory running inside GitHub Copilot. Because Copilot gives access to models from Anthropic, OpenAI, Microsoft, and Google, every code change is built by one model and reviewed by a model from a different provider. The human maintainer sets intent, approves each slice plan, and accepts the running extension. No model's work reaches main on its own say-so.</p>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">Multi-model development, checked before landing</h1>
+<p class="m-0 fs-19 c-soft">SPI Watch is built by a small AI software factory running inside GitHub Copilot. Because Copilot gives access to models from Anthropic, OpenAI, Microsoft, and Google, every code change is built by one model and reviewed by a model from a different provider. The human maintainer sets intent, approves each slice plan, and accepts the running extension. No model's work reaches main on its own say-so.</p>
 </section>
 
 <section class="bg-ink c-mist-3">
@@ -79,7 +79,7 @@ export function body(context) {
 <div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-azure fw-600">${icon('code', 14)}Pinned model</div><div class="fw-700 fs-19">Builder</div><div class="c-soft fs-15">Claims one bead in an isolated git worktree and submits tests or captures covering every acceptance criterion.</div></div>
 <div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-teal fw-600">${icon('shield', 14)}Other provider</div><div class="fw-700 fs-19">Reviewer</div><div class="c-soft fs-15">Audits the diff and evidence from an independent model provider, runs its own checks, and records pass or block on the exact SHA.</div></div>
 </div>
-<p class="m-0 c-soft mw-760">A <b>bead</b> is one self-contained task small enough for a single reviewer to reason through completely; the bead database is the factory's shared memory. <b>Pinned</b> means the exact model ID is specified up front so Copilot never routes silently to the wrong provider.</p>
+<p class="m-0 c-soft">A <b>bead</b> is one self-contained task small enough for a single reviewer to reason through completely; the bead database is the factory's shared memory. <b>Pinned</b> means the exact model ID is specified up front so Copilot never routes silently to the wrong provider.</p>
 </section>
 
 <section class="bg-white bt-line bb-line">
@@ -101,7 +101,7 @@ export function body(context) {
 
 <section id="land" class="mw-1120 mx-auto p-56-32-16 d-flex col gap-18">
 <div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Try the landing gate</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Simulation of the written rules · scripts/land arrives in Slice 0</span></div>
-<p class="m-0 c-soft mw-780">Pick which models wrote commits and who reviewed them to see whether the change is allowed onto main. It starts on the gap SPI Code hit 82 times: a follow-up fix pushed after the review passed.</p>
+<p class="m-0 c-soft">Pick which models wrote commits and who reviewed them to see whether the change is allowed onto main. It starts on the gap SPI Code hit 82 times: a follow-up fix pushed after the review passed.</p>
 <div class="d-flex wrap gap-20 ai-stretch" data-ui="land" data-props="${e(JSON.stringify(v.land))}">
 ${render(initial, v.land)}
 </div>
@@ -125,7 +125,7 @@ ${render(initial, v.land)}
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
 <h2 class="m-0 fs-32 ls-n01">The build plan: eleven slices, four phases</h2>
-<p class="m-0 c-soft mw-760">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
+<p class="m-0 c-soft">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
 </div>
 <div class="d-grid cols-fit-230 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1 · Slice 0</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Build the factory scripts and repo skeleton. A host-lifecycle checkpoint runs before any other Slice 0 work.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate: do checkpointed multi-minute sweeps survive <span class="mono">/clear</span> and conversation switches?</div></div>
@@ -133,13 +133,13 @@ ${render(initial, v.land)}
 <div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 3 · Slices 4 to 8</div><div class="fw-700 fs-19 lh-1_25">Ship the experience</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Ask about this, saved drafts, and the GitLab upstream collector.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate at Slice 6: which chat handoff mechanism works reliably?</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 4 · Slices 9 &amp; 10</div><div class="fw-700 fs-19 lh-1_25">Evaluate and publish</div><div class="c-soft fs-15">Test session-start hooks, slash commands, and workflows, then document the final verdict.</div></div>
 </div>
-<div class="bl-3-red bg-paper r-8 p-14-18 c-soft mw-820 fs-15"><b>Stopping early is a valid outcome.</b> We stop building and go straight to the findings write-up if the Slice 0 checkpoint shows the host kills or restarts extensions so often in normal use that sweeps rarely finish even with checkpoints; if no Send variant gets a question and its evidence into the conversation and the failing-service scenario also fails with Copy; or if, after Slice 6, the morning-check, failing-service, and agent-first scenarios don't all work because of the host.</div>
+<div class="bl-3-red bg-paper r-8 p-14-18 c-soft fs-15"><b>Stopping early is a valid outcome.</b> We stop building and go straight to the findings write-up if the Slice 0 checkpoint shows the host kills or restarts extensions so often in normal use that sweeps rarely finish even with checkpoints; if no Send variant gets a question and its evidence into the conversation and the failing-service scenario also fails with Copy; or if, after Slice 6, the morning-check, failing-service, and agent-first scenarios don't all work because of the host.</div>
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-18">
 <div class="d-flex wrap gap-12 ai-center"><h2 class="m-0 fs-32 ls-n01">How the factory will be scored</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Planned · no numbers yet</span></div>
-<p class="m-0 c-soft mw-760">Every bead will leave structured telemetry. When a slice epic closes, the orchestrator will publish a rollup so seat assignments and rules evolve based on real evidence.</p>
+<p class="m-0 c-soft">Every bead will leave structured telemetry. When a slice epic closes, the orchestrator will publish a rollup so seat assignments and rules evolve based on real evidence.</p>
 <div class="d-grid cols-fit-190 gap-12 fs-15">
 <div class="bg-ink c-mist-3 r-12 p-18"><b>Unique blockers caught</b><div class="c-mist-2">Defects a reviewer found that CI and the other reviewer missed. This decides whether a seat earns its keep.</div></div>
 <div class="bg-white b-line r-12 p-18"><b>Stage cycle time</b><div class="c-soft">Elapsed time from bead claim to main-branch landing.</div></div>
@@ -167,8 +167,8 @@ ${v.seats.map((s) => `<tr class="bt-line"><td class="p-14-18"><b>${e(s.seat)}</b
 <div class="bt-2-ink pt-10"><b>High-risk code: two reviewers, two providers</b><div class="c-soft fs-15">Covers credentials, the command allowlist, SQLite storage, chat Send, the localhost server, diagnostics, and the factory scripts.</div></div>
 <div class="bt-2-ink pt-10"><b>Process rules: council plus two passes</b><div class="c-soft fs-15">Changes to review or landing rules go through a council critique first, then require two exact-commit passes from other providers. Other Markdown approved by the maintainer may land unreviewed (still checked as Markdown-only for one exact commit outside high-risk paths).</div></div>
 </div>
-<p class="m-0 c-soft mw-760">A model's provider comes from the runtime metadata (called "vendor" in the repo's JSON), never from self-reported text. Because all agents share one local account, this guards against process slips rather than a malicious agent.</p>
-<div class="bl-3-azure bg-white b-line r-8 p-14-18 c-soft mw-820"><b>Why these specific models?</b> Over SPI Code's month, MAI Code 2 handled logic well but struggled with layout fixes (146 min median on large UI updates vs. 64 min for Opus). GPT-6.2 Sol averaged fewer fix rounds than MAI on high-risk beads (1.33 vs. 2.25 across four beads each, a small sample). Gemini 4 Neon starts with no history here; Slice 0 tracks unique blockers caught per reviewer and adjusts seats if Neon adds none.<div class="mono fs-12 c-muted mt-6">Measured in SPI Code · re-evaluated starting in Slice 0</div></div>
+<p class="m-0 c-soft">A model's provider comes from the runtime metadata (called "vendor" in the repo's JSON), never from self-reported text. Because all agents share one local account, this guards against process slips rather than a malicious agent.</p>
+<div class="bl-3-azure bg-white b-line r-8 p-14-18 c-soft"><b>Why these specific models?</b> Over SPI Code's month, MAI Code 2 handled logic well but struggled with layout fixes (146 min median on large UI updates vs. 64 min for Opus). GPT-6.2 Sol averaged fewer fix rounds than MAI on high-risk beads (1.33 vs. 2.25 across four beads each, a small sample). Gemini 4 Neon starts with no history here; Slice 0 tracks unique blockers caught per reviewer and adjusts seats if Neon adds none.<div class="mono fs-12 c-muted mt-6">Measured in SPI Code · re-evaluated starting in Slice 0</div></div>
 </section>
 
 <section class="bg-white bt-line">

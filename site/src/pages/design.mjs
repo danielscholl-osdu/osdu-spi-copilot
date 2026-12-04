@@ -45,8 +45,8 @@ export function body() {
   const v = view();
   return `<section class="mw-1120 mx-auto p-56-32-36 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('database', 14)}Architecture &amp; Platform · Architecture</span><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Designed · not built yet</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-820">One SQLite store feeding both the canvas and Copilot</h1>
-<p class="m-0 fs-19 c-soft mw-740">This is the architecture we plan to build and test against the real app. Because the Copilot desktop host can restart a session extension at any moment, SPI Watch is designed to keep nothing important in memory: a read-only collector checkpoints every sweep area into SQLite, and both the panel and Copilot's tools read from the same numbered snapshot.</p>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">One SQLite store feeding both the canvas and Copilot</h1>
+<p class="m-0 fs-19 c-soft">This is the architecture we plan to build and test against the real app. Because the Copilot desktop host can restart a session extension at any moment, SPI Watch is designed to keep nothing important in memory: a read-only collector checkpoints every sweep area into SQLite, and both the panel and Copilot's tools read from the same numbered snapshot.</p>
 </section>
 
 <section class="mw-1120 mx-auto p-0-32-40 d-flex wrap gap-10 ai-stretch">
@@ -90,7 +90,7 @@ export function body() {
 <h2 class="m-0 fs-32 ls-n01">Checkpointed sweeps that survive host restarts</h2>
 <a href="${REPO}/blob/main/docs/architecture.md#3-readings" class="mono fs-13">Spec: architecture §3 and §11</a>
 </div>
-<p class="m-0 c-soft mw-760">A full sweep takes several minutes, while the Copilot host may restart the extension mid-flight. Writing checkpoints per area means a killed sweep should lose at most the single area currently running, and publishes the finished reading all at once.</p>
+<p class="m-0 c-soft">A full sweep takes several minutes, while the Copilot host may restart the extension mid-flight. Writing checkpoints per area means a killed sweep should lose at most the single area currently running, and publishes the finished reading all at once.</p>
 ${v.rows.map((r) => `<div class="d-flex col gap-8">
 <div class="d-flex wrap gap-4-16 ai-baseline"><span class="mono fs-13 c-muted">${e(r.step)}</span><span class="fw-700">${e(r.title)}</span><span class="c-muted fs-15">${e(r.note)}</span></div>
 <div class="d-grid cols-fit-86 gap-6 fs-13">
@@ -110,7 +110,7 @@ ${r.cells.map(cell).join('')}
 <h2 class="m-0 fs-32 ls-n01">Keeping chat and the canvas on the same revision</h2>
 <a href="${REPO}/blob/main/docs/architecture.md#5-identity-and-consistency" class="mono fs-13">Spec: architecture §5</a>
 </div>
-<p class="m-0 c-soft mw-760">A fresh sweep can finish between two Copilot tool calls. Every follow-up tool call passes the revision it expects, so a mismatch is caught rather than blending facts from two different snapshots.</p>
+<p class="m-0 c-soft">A fresh sweep can finish between two Copilot tool calls. Every follow-up tool call passes the revision it expects, so a mismatch is caught rather than blending facts from two different snapshots.</p>
 <div class="ofx-auto">
 <div class="d-grid cols-lanes gap-8 minw-820 fs-14">
 <div></div>
@@ -165,7 +165,7 @@ ${r.cells.map(cell).join('')}
 <h2 class="m-0 fs-32 ls-n01 d-iflex ai-center gap-10">${icon('lock', 24, 'c-teal-bright')}Read-only by construction</h2>
 <a href="${REPO}/blob/main/docs/architecture.md#credentials-and-the-command-allowlist" class="mono fs-13 c-azure-light">Spec: architecture §3, full allowlist</a>
 </div>
-<p class="m-0 c-mist-2 mw-760">SPI Watch never reads, logs, or stores API tokens. Every CLI call is validated against an exact command allowlist and approved hostnames before spawning. These are all eight permitted shapes. This limits SPI Watch itself, not the rest of Copilot, because any extension running as you can reach the same gh and glab sign-ins.</p>
+<p class="m-0 c-mist-2">SPI Watch never reads, logs, or stores API tokens. Every CLI call is validated against an exact command allowlist and approved hostnames before spawning. These are all eight permitted shapes. This limits SPI Watch itself, not the rest of Copilot, because any extension running as you can reach the same gh and glab sign-ins.</p>
 <div class="d-grid cols-fit-300 gap-16 mono fs-14">
 <div class="b-night-line bg-night-2 r-12 p-20 d-flex col gap-8"><div class="sans fw-700 c-teal-bright d-iflex ai-center gap-6">${icon('check', 15)}Allowed shapes</div><div>gh api --hostname &lt;host&gt; &lt;path&gt; [--jq &lt;expr&gt;]</div><div>gh api --hostname &lt;host&gt; --paginate &lt;path&gt; --jq &lt;expr&gt;</div><div>gh api --hostname &lt;host&gt; --allow-escape-sequences &lt;path&gt;</div><div>gh api --hostname &lt;host&gt; graphql -f query=&lt;q&gt;</div><div>gh auth status --hostname &lt;host&gt;</div><div>glab api --hostname &lt;host&gt; &lt;path&gt;</div><div>glab api graphql --hostname &lt;host&gt; -f query=&lt;q&gt;</div><div>glab auth status --hostname &lt;host&gt;</div></div>
 <div class="b-dash-night-muted bg-night-2 r-12 p-20 d-flex col gap-8"><div class="sans fw-700 c-amber-bright d-iflex ai-center gap-6">${icon('stop', 15)}Blocked before execution</div><div>gh run …, and every other subcommand</div><div>-X, --method, -F, --input</div><div>-f on a REST path (turns a GET into a POST)</div><div>any GraphQL mutation, on either CLI</div></div>
