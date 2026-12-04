@@ -1,0 +1,2 @@
+# Pin LF in the repository and working tree so Windows checkouts and CI do not show CRLF-only changes.
+* text=auto eol=lf
