@@ -101,7 +101,7 @@ export const actions = {
   width: (state, px) => ({ ...state, width: Number(px) }),
   place: (state, place) => ({ ...state, notice: place === 'Today' ? '' : `Only Today is drawn in this study. ${place} is specified and follows the same page layout.` }),
   gap: say('The product would open Evidence, scoped to the one source that was not read.'),
-  forks: say('Only Yours is drawn in this study. Forks is a compact table of all thirteen services, with stopped ones first.'),
+  forks: say('Only Yours is drawn in this study. Forks is a compact table of every Azure SPI Service, with stopped ones first.'),
   toggle: (state, name) => ({ ...state, open: state.open === name ? '' : name, ask: false, notice: '' }),
   ask: (state) => ({ ...state, ask: true, notice: `The product would pack the evidence for this row against rev ${READING[state.scenario].rev} and save it as a draft before showing this panel. The question is yours to edit, and the evidence is listed under it.` }),
   keep: (state) => ({ ...state, ask: false, notice: 'Closing the panel keeps the draft. It is listed with the other open drafts and survives a restart.' }),
@@ -263,7 +263,7 @@ ${points.map((point) => `<li>${e(point)}</li>`).join('\n')}
 <div class="cs-canvas cs-w${state.width}${narrow ? ' cs-narrow' : ''}">
 
 <div class="d-flex wrap gap-4-12 ai-center jc-between p-10-14 bb-host-line">
-<div class="d-flex wrap gap-8 ai-center">${brandMark(20)}<span class="fw-700">SPI Watch</span><span class="c-host-muted">osdu-spi · 13 forks</span></div>
+<div class="d-flex wrap gap-8 ai-center">${brandMark(20)}<span class="fw-700">SPI Watch</span><span class="c-host-muted">Azure SPI Services</span></div>
 <span class="host-mono fs-12 c-host-muted nowrap">${first ? 'no reading yet' : `rev ${reading.rev} · swept ${reading.at}`}</span>
 </div>
 

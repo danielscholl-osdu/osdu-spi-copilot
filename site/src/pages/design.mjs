@@ -77,7 +77,7 @@ export function body() {
 
 <section class="mw-1120 mx-auto p-0-32-56">
 <div class="d-grid cols-fit-230 gap-12 fs-15">
-<div class="bt-2-ink pt-10"><b>Reading</b><div class="c-soft">One published snapshot of all 13 forks, keeping each source's own timestamp and failures intact (named by a SnapshotKey in the spec).</div></div>
+<div class="bt-2-ink pt-10"><b>Reading</b><div class="c-soft">One published snapshot of every Azure SPI Service, keeping each source's own timestamp and failures intact (named by a SnapshotKey in the spec).</div></div>
 <div class="bt-2-ink pt-10"><b>Sweep</b><div class="c-soft">One multi-minute pass across GitHub and GitLab that builds the next reading.</div></div>
 <div class="bt-2-ink pt-10"><b>Checkpoint</b><div class="c-soft">Writing an area's result to SQLite immediately so a process kill cannot wipe prior work.</div></div>
 <div class="bt-2-ink pt-10"><b>Lease</b><div class="c-soft">A time-bounded lock ensuring only one extension instance writes to the store at a time.</div></div>

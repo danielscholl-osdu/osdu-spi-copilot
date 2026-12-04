@@ -128,7 +128,7 @@ Copy from spi-code with its MIT header kept. Slice 1 creates `docs/provenance.md
 
 ### Profile
 
-A profile names a fleet: the stack repository that lists the services (spi-code uses `Azure/osdu-spi-stack` and 13 known services), the GitHub and GitLab hosts, and the operator's account on each. The first-run canvas asks for the profile and shows what will be read before anything runs.
+A profile names a fleet: the stack repository that lists the services (spi-code uses `Azure/osdu-spi-stack` and its list of Azure SPI Services), the GitHub and GitLab hosts, and the operator's account on each. The first-run canvas asks for the profile and shows what will be read before anything runs.
 
 ### Sweeps
 

@@ -5,7 +5,7 @@ import { brandMark, icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'index',
   title: 'SPI Watch: Azure OSDU SPI inside GitHub Copilot',
-  description: 'A read-only GitHub Copilot canvas extension for the 13 Azure OSDU SPI service forks: live fork health, honest evidence behind every count, and an AI software factory that builds it.',
+  description: 'A read-only GitHub Copilot canvas extension for the Azure SPI Services: live fork health, honest evidence behind every count, and an AI software factory that builds it.',
   source: 'Plan, architecture, and platform findings for the Azure OSDU SPI Copilot extension.',
   next: ['honest-counts.html', 'Next: honest counts'],
 };
@@ -16,10 +16,10 @@ export function body() {
 <div class="fx-1-1-420 minw-0 d-flex col gap-18">
 <div class="d-flex wrap gap-8 ai-center">
 <span class="eco-pill eco-pill-copilot">${icon('sparkle', 13)}GitHub Copilot Canvas Extension</span>
-<span class="eco-pill">${icon('fork', 13, 'c-teal')}Azure OSDU SPI · 13 Service Forks</span>
+<span class="eco-pill">${icon('fork', 13, 'c-teal')}Azure SPI Services</span>
 </div>
 <h1 class="m-0 fs-52 lh-1_06 ls-n02 fw-700">Fork health, right next to Copilot</h1>
-<p class="m-0 fs-18 c-soft mw-540">OSDU is an open-source data platform for the energy industry. Keeping 13 Azure OSDU service forks in step with upstream GitLab is noisy work. SPI Watch is designed as a read-only panel beside your GitHub Copilot conversation that shows what is blocked, tracks which sources were actually checked, and packs grounded context into chat.</p>
+<p class="m-0 fs-18 c-soft mw-540">OSDU is an open-source data platform for the energy industry. Keeping the Azure SPI Services in step with upstream GitLab is noisy work. SPI Watch is designed as a read-only panel beside your GitHub Copilot conversation that shows what is blocked, tracks which sources were actually checked, and packs grounded context into chat.</p>
 <div class="d-flex wrap gap-12 ai-center">
 <a href="canvas-study.html" class="btn-primary">Explore the canvas study ${icon('arrowRight', 15)}</a>
 <a href="factory.html" class="btn-secondary">${icon('shield', 15, 'c-copilot-deep')}How the AI factory works</a>
@@ -53,7 +53,7 @@ export function body() {
 <div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>entitlements</strong> · Sync halted<div class="c-muted fs-12">Stopped · GitHub read 2m ago</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
 <div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>storage</strong> · Integration checks failed<div class="c-muted fs-12">Stopped · GitHub read 2m ago</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
 <div class="b-dash-amber-line bg-amber-wash r-8 p-8-10 c-amber-ink d-flex jc-between ai-center gap-8"><span><strong>Upstream (GitLab)</strong> · sign-in expired</span><span class="mono c-amber fw-700">? unread</span></div>
-<div class="d-flex jc-between ai-center c-muted bt-line pt-10 fs-12"><span>13 Azure SPI services · read-only</span><span class="d-iflex ai-center gap-4 c-teal fw-600">${icon('refresh', 12)}Sweep now</span></div>
+<div class="d-flex jc-between ai-center c-muted bt-line pt-10 fs-12"><span>Azure SPI Services · read-only</span><span class="d-iflex ai-center gap-4 c-teal fw-600">${icon('refresh', 12)}Sweep now</span></div>
 </div>
 </div>
 </div>
@@ -128,7 +128,7 @@ export function body() {
 <div class="d-grid cols-fit-300 gap-20">
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
 <div class="d-iflex ai-center gap-8 mono c-azure fs-13 fw-600">${icon('layers', 15)}Question 1 · Operator workflow</div>
-<h3 class="m-0 fs-22 lh-1_25">Can you triage a 13-service fleet inside a chat panel and hand grounded questions to Copilot?</h3>
+<h3 class="m-0 fs-22 lh-1_25">Can you triage the Azure SPI Services inside a chat panel and hand grounded questions to Copilot?</h3>
 <p class="m-0 c-soft">We will test five real operator scenarios against live Azure OSDU SPI data, from morning triage to recovering from an expired GitLab token.</p>
 <div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Status:</b> Waiting on the Today view, planned for Slice 4.</div>
 </div>
