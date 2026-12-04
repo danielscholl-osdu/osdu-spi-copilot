@@ -79,7 +79,6 @@ ${body}
 <a class="d-iflex ai-center gap-6 fw-600 td-none" href="${page.next[0]}">${e(page.next[1])} ${icon('arrowRight', 14)}</a>
 </div>
 <div class="site-foot-row site-foot-fine">
-<span>The full specification lives in the repository. This site gives engineers and stakeholders the high-level view, and is maintained outside the factory.</span>
 <span>MIT · Copyright 2026, Daniel Scholl · <a href="${REPO}">Source on GitHub</a></span>
 </div>
 </footer>
