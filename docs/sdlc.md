@@ -23,7 +23,9 @@ Builders and reviewers always run on a **pinned** Copilot model, started by `scr
 
 Independence holds against honest mistakes (a wrong seat, a wrong model, a reviewer from the builder's vendor), not against a dishonest agent: every agent runs under the maintainer's account and could write any bead field. That is accepted for a one-person experiment.
 
-One bootstrap exception: until `scripts/seat` lands, the orchestrator dispatches by hand and copies each seat's model from the session's usage file. Nothing else about recording changes.
+One bootstrap exception: until `scripts/seat` lands, the orchestrator dispatches by hand through the tracked seat invocation in `.agents/orchestration/README.md`, and copies each seat's model from the session's usage file to the bead's seat metadata after the seat ends, including `build.model` for the builder. A seat that wrote no usage file records nothing and is not disposable. Nothing else about recording changes.
+
+Every agent shares one maintainer account, and a runner started with `--allow-all` can write any bead field and push any branch. The pinned model, the named job and the frozen scope are working agreements, not a sandbox; a more capable model is not greater authorization.
 
 ## 2. Lifecycle
 
@@ -57,7 +59,7 @@ Special beads: **epic** (one slice or design), **decision** (stops work until th
 
 Where the database lives: the main checkout's `.beads/`, git-ignored, found by every worktree through git's common directory. `bd sync` shares it through the private repository `danielscholl-osdu/osdu-spi-copilot-beads` (`refs/dolt/data`). This code repository is public; the beads stay private.
 
-A second machine: the same `bd` version; in the main checkout create `.beads/config.yaml` with `sync.remote` set to the private repository's URL (copy the line from the first machine); then `BD_NO_REMOTE_ADOPT=1 bd bootstrap`, which clones from that remote; check `bd show spiwatch-27d` before any write. Never run `bd init` or a plain `bd sync` first: with no remote configured, both adopt the git origin, which is the public code repository. Only the Windows machine lands.
+A second machine: the same `bd` version; in the main checkout create `.beads/config.yaml` with `sync.remote` set to the private repository's URL (copy the line from the first machine); then `$env:BD_NO_REMOTE_ADOPT = '1'; bd bootstrap`, which clones from that remote; check `bd show spiwatch-27d` before any write. Never run `bd init` or a plain `bd sync` first: with no remote configured, both adopt the git origin, which is the public code repository. Only the Windows machine lands.
 
 ## 4. Risk and review
 
@@ -65,7 +67,8 @@ A second machine: the same `bd` version; in the main checkout create `.beads/con
 |---|---|---|
 | `risk:std` | Everything else | One reviewer from another vendor. One round. A fix is read by that same reviewer seat, fix diff only |
 | `risk:high` | Exec allowlist and credentials; store, lease, checkpoints and drafts durability; the Send boundary and other Copilot session-boundary code; loopback authorization; diagnostics exposure; `scripts/land`, `scripts/seat`, `scripts/check`, `.github/` and `.agents/seats.json` | Two reviewers, from two vendors, both other than every builder's, on the same head at once, each recording its own verdict. One synthesis comment by the orchestrator, one fix round, both seats recheck the fix diff. The synthesis names the cut that lands if the recheck fails |
-| `review:exempt` | Markdown only, already approved by the maintainer | None; `scripts/land` checks the diff is Markdown |
+| `review:exempt` | Markdown only, already approved by the maintainer, that does not govern the process | None; the landing step checks the diff is Markdown and outside `highPaths` |
+| Process-governing Markdown | `AGENTS.md`, `docs/sdlc.md`, `.agents/**`: review, landing, authority and recording rules | The council attacks the change before it lands, and a model from another vendor reviews it. `review:exempt` never bypasses this, and no tier above is reduced |
 
 Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Everything else goes to the epic's sweep bead. After round 1, only a blocker buys another cycle.
 
@@ -73,7 +76,7 @@ The tier follows the diff, not only the label: `scripts/land` requires the `risk
 
 ## 5. Integration
 
-`scripts/land` is the only way onto `main`; until it exists, the orchestrator lands by hand with the same checks (slice 0 ruling 2). It runs from the main checkout, so it runs the copy on `main`, and reads `.agents/seats.json` from `origin/main`. It takes a lock file, rebases, runs the static check, verifies the review (vendors derived from model ids, independence, the reviewed head, the tier the diff requires), waits for CI green on the exact commit, fast-forwards `main` and closes the bead.
+`scripts/land` is the only way onto `main`; until it exists, the orchestrator lands by hand with the procedure in `.agents/skills/bead-land/SKILL.md` (Bootstrap hand landing): one named runner, one landing at a time, the exact reviewed head, no rebase, a quoted fast-forward push and crash recovery (slice 0 ruling 2). Before `spiwatch-27d.3` there is no workflow or check script, so no CI exists: only Markdown-only, review-exempt changes outside `highPaths` land by hand, and nothing claims a CI pass. `spiwatch-27d.3` runs its own candidate checks before any branch push and needs CI on the exact SHA before it lands. The script, once it exists, runs from the main checkout, so it runs the copy on `main`, and reads `.agents/seats.json` from `origin/main`. It takes a lock file, rebases, runs the static check, verifies the review (vendors derived from model ids, independence, the reviewed head, the tier the diff requires), waits for CI green on the exact commit, fast-forwards `main` and closes the bead.
 
 Once the repository is public (rulesets need a paid plan on a private one), a GitHub ruleset on `main` requires the `check` status and blocks force pushes and deletion, with no bypass: every agent pushes under the maintainer's account, so a maintainer bypass would be an agent bypass. Until then, `scripts/land` is the only guard.
 
@@ -81,7 +84,7 @@ CI runs on Windows for `bead/**` and `land/**` pushes. Builders run `scripts/che
 
 ## 6. Stop the line
 
-When `main` breaks, open a P0 `main-broken` bead. `scripts/land` refuses everything else until its fix lands. Revert if the cause isn't clear within about 30 minutes. The fix adds the check that would have caught it. See `.agents/skills/stop-the-line/SKILL.md`.
+When `main` breaks, open a P0 `main-broken` bead. Landing refuses everything else, while that bead is in any status but closed, until its fix lands. Revert if the cause isn't clear within about 30 minutes. The fix adds the check that would have caught it. See `.agents/skills/stop-the-line/SKILL.md`.
 
 ## 7. Measuring the process
 
@@ -89,7 +92,7 @@ The process is an engineering system: it is measured and changed through beads l
 
 - **Stage time** per bead, from `stage:*` label changes (`bd history`).
 - **Fix rounds** and **review rounds** per bead, from verdict comments.
-- **Cost** per seat, from Copilot's `--usage-output-file`, which `scripts/seat` writes into `.worktrees/<id>/.seat/` and summarizes on the bead (credits and tokens, never prompts).
+- **Cost** per seat, from Copilot's `--usage-output-file`, which `scripts/seat` writes into `.worktrees/<id>/.seat/` and summarizes on the bead (credits and tokens, never prompts). When a seat's cost is unknown (no usage file), it is recorded as unknown, never estimated or zero.
 - **Size** in product lines, from `git diff --stat` at landing.
 - **CI** runs and failures, from GitHub Actions.
 

@@ -53,13 +53,13 @@ Breakdown changes no files and needs no worktree. Put long batches of `bd dep ad
 
 ## 3. Council
 
-Run both council seats by hand, read-only, in a detached copy, given the epic id and `bd children <epic>`; deny them file writes, pushes, `gh`/`glab` and `bd` writes. They look for: what the slice delivers that no bead covers, beads too big or too small, wrong or missing dependencies, acceptance that cannot fail, the case the code cannot prove left unsaid, scope beyond the slice, and anything that would leak private data into this public repository. Fix what holds up; push back on what doesn't. Record a one-comment synthesis on the epic. To drop a bead, remove its dependencies first, then `bd close <bead> --reason "dropped in breakdown review: <why>"`.
+Run both council seats by hand through the tracked seat invocation in `.agents/orchestration/README.md`, read-only, in a detached copy, given the epic id and `bd children <epic>`; deny them file writes, pushes, `gh`/`glab` and `bd` writes. They look for: what the slice delivers that no bead covers, beads too big or too small, wrong or missing dependencies, acceptance that cannot fail, the case the code cannot prove left unsaid, scope beyond the slice, and anything that would leak private data into this public repository. Fix what holds up; push back on what doesn't. Record a one-comment synthesis on the epic. To drop a bead, remove its dependencies first, then `bd close <bead> --reason "dropped in breakdown review: <why>"`.
 
 ## 4. Approval
 
-Give the maintainer, in one message: the waves, the `risk:high` beads, what CI cannot prove and who proves it, and every ruling on the decision bead with your recommendation. Stop. When they approve, record the answers on the decision bead, close it, then:
+Give the maintainer, in one message: the waves, the `risk:high` beads, what CI cannot prove and who proves it, and every ruling on the decision bead with your recommendation. The approved plan freezes the scope: anything added after kickoff is a new bead or job, not an edit to a running one. Stop. When they approve, record the answers on the decision bead, close it, then:
 
-```bash
+```powershell
 bd label add <epic> breakdown:approved
 bd update <epic> --status in_progress
 bd sync

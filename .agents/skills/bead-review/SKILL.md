@@ -11,21 +11,21 @@ You are a pinned Copilot model whose vendor differs from every model in the bead
 
 The orchestrator gives you a detached copy at the head under review (`.worktrees/<id>--<model>`). In it:
 
-```bash
+```powershell
 git rev-parse HEAD             # the head your brief names
 git config core.autocrlf false
 pnpm install --frozen-lockfile
 pnpm build
 ```
 
-Mutations and probes run here. Rebuild a package you mutate before a dependent's test can see it.
+Mutations and probes run here. Rebuild a package you mutate before a dependent's test can see it. A Markdown-only diff needs neither the install nor the build, and before `spiwatch-27d.3` lands there is no workspace to install: skip both and say so in the verdict.
 
 ## What to read
 
 - **Intent:** `bd sync`, `bd show <id>`, and the architecture or plan section it names.
 - **Diff:** `git diff <base>...HEAD` (the base is in the builder's evidence note).
 - **Evidence:** the bead note's line per acceptance item. For stores, state machines, parsing and gates, repeat at least one mutation yourself, and every one that looks weak.
-- **CI:** once, `gh run view <run id>`. Red blocks a pass; running is fine. Don't wait. Don't run the full `scripts/check`.
+- **CI:** once, `gh run view <run id>`, when the note names a run id. Red blocks a pass; running is fine. Don't wait. Don't run the full `node scripts\check.mjs`. When the note says `CI: not yet enabled`, there is no run to view: record that in the verdict, never ask for a run id, and don't treat it as a pass or a failure.
 - **Checks:** run the bead's own test files and your probes (`pnpm vitest run <path>`).
 
 ## What to look for
@@ -69,7 +69,7 @@ Something outside acceptance isn't a finding.
 |---|---|
 | `risk:std` | One reviewer. One round. Every fix comes back to the same seat as a fix-only read |
 | `risk:high` | Two seats, two vendors, both other than every builder's, on the same head at once. Each records its own verdict; the orchestrator writes one synthesis comment. One fix round; both seats recheck the fix diff |
-| `review:exempt` | None. Markdown approved by the maintainer; `scripts/land` checks the diff is Markdown |
+| `review:exempt` | None, for Markdown the maintainer approved that does not govern the process. The landing step checks the diff is Markdown and outside the high-risk paths. Markdown that changes how the factory builds, reviews or lands (`AGENTS.md`, `.agents/**`, `docs/sdlc.md`) is process-governing: it gets the council and a review from a model of another vendor, even though it is Markdown |
 
 ### `risk:high` seat
 
@@ -86,12 +86,15 @@ The brief gives the reviewed head, the new head and the findings to confirm.
 
 ## Record the verdict
 
-Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record a pass when no blocking finding remains, at the head you reviewed. Run `git rev-parse HEAD`, then put that sha in one single-line `bd update`:
+Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record a pass when no blocking finding remains, at the head you reviewed. Run `git rev-parse HEAD`, then put that sha in one single-line `bd update`. Write a multi-line or quoted note through a single-quoted here-string, so `$` and backticks arrive as written:
 
 ```powershell
 git rev-parse HEAD
 bd update <id> --actor <worker> --set-metadata review.verdict=pass --set-metadata review.head=<that sha>
-bd comment <id> --actor <worker> "Review pass, <model>, round <n>: <one line; follow-ups filed>"
+$note = @'
+Review pass, <model>, round <n>: <one line; follow-ups filed>
+'@
+bd comment <id> --actor <worker> $note
 bd sync
 ```
 
@@ -99,4 +102,4 @@ On `risk:high`, use your slot: seat 2 writes `review2.verdict` and `review2.head
 
 Without a pass, record the findings as one comment and leave the metadata alone. Then `bd sync`.
 
-`scripts/land` lands only the reviewed head rebased onto `main`, and refuses when the rebase changed any file the bead touched. Anything written after the pass voids it and goes back to the reviewer seat.
+`scripts/land` lands only the reviewed head rebased onto `main`, and refuses when the rebase changed any file the bead touched. Until it exists, the orchestrator lands by hand with the procedure in `.agents/skills/bead-land/SKILL.md` (Bootstrap hand landing), which lands the exact reviewed head and never rebases it. Anything written after the pass voids it and goes back to the reviewer seat.

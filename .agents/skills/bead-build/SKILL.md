@@ -12,37 +12,42 @@ One bead, one worktree, one branch. You build it, a reviewer from another vendor
 Stop before claiming if:
 
 - the bead's epic (`bd show <id>` names the parent) lacks `breakdown:approved`. A `main-broken` bead is the exception;
-- a `main-broken` bead is open and this isn't it;
+- a `main-broken` bead is in any non-closed status (open, in_progress, blocked or deferred) and this isn't it (`bead-land`, "Bootstrap hand landing", has the JSON query that checks every one);
 - your model is not the builder the orchestrator's brief names. Run on the pinned model you were given, never `auto`.
 
 Pick a worker name once (your model plus four hex characters, `sol-7f3a`) and pass it as `--actor` on every `bd` write. A repeat claim by the same actor succeeds, so never share a name.
 
-```bash
+```powershell
+$env:BD_NO_REMOTE_ADOPT = '1'
 bd sync
 bd show <id>
 bd update <id> --claim --actor <worker>
 bd sync
 ```
 
-Stop if the claim fails. Don't write `build.model`: `scripts/seat` records the model the runtime reported, and appends a second model when an alternate commits in a fix round. `scripts/land` derives every vendor from `.agents/seats.json`.
+Stop if the claim fails. Don't write `build.model`: the runner or `scripts/seat` records the model the runtime reported (the usage file's `modelMetrics` keys), never one inferred from a brief, and appends a second model when an alternate commits in a fix round. It is provenance for every commit kept on the branch: nobody clears it as stale reviewer state, and a builder session whose model cannot be verified from runtime evidence blocks advancement to review. `scripts/land` derives every vendor from `.agents/seats.json`.
 
 ## 2. Worktree
 
 `scripts/seat` or the orchestrator usually made it already. If not, from the main checkout:
 
-```bash
-git worktree add .worktrees/<id> -b bead/<id> <base the brief names, else main>
+```powershell
+git worktree add --no-track -b bead/<id> .worktrees\<id> <base the brief names, else main>
 ```
+
+`--no-track` keeps the branch from tracking `main`, so a bare `git push` can never aim at it.
 
 In the worktree:
 
-```bash
-git status -sb                 # clean, on bead/<id>
-git log --oneline <base>..HEAD # nothing yet, unless this is a fix round
+```powershell
+git status -sb                  # clean, on bead/<id>
+git log --oneline <base>..HEAD  # nothing yet, unless this is a fix round
 git config core.autocrlf false
 pnpm install --frozen-lockfile
 pnpm build
 ```
+
+Until `spiwatch-27d.3` there is no package manifest. Markdown-only bootstrap work skips `pnpm install` and `pnpm build` (`rules.md`, "Checks and load") and says so in its evidence.
 
 Never edit files in the main checkout.
 
@@ -57,7 +62,7 @@ Never edit files in the main checkout.
 - A `spike` bead's only output is an answer. Push its branch, write its findings on the bead (no raw output, no conversation text), and stop. It never lands.
 - Commit with a conventional subject and the trailer:
 
-  ```bash
+  ```powershell
   git commit -m "<type>(<scope>): <what>" --trailer "Bead: <id>"
   ```
 
@@ -65,24 +70,43 @@ Never edit files in the main checkout.
 
 ## 4. Check, push and write evidence
 
+Run this as one script (`pwsh -NoProfile -File <scratch>\push-<id>.ps1`, or one `& { ... }` block), never as separate pasted lines: a failed line must stop everything after it, above all the push.
+
 ```powershell
-git fetch origin && git rebase <base>   # origin/main, or the base your brief names
-scripts/check --quick                   # ten-minute timeout
-git log origin/main..HEAD -i --grep=co-authored-by --grep="generated with" --format=%h   # prints nothing
-git push origin bead/<id>
+$ErrorActionPreference = 'Stop'
+function Run {
+  $rest = @($args | Select-Object -Skip 1)
+  $out = & $args[0] @rest
+  if ($LASTEXITCODE -ne 0) { throw "$($args -join ' ') failed (exit $LASTEXITCODE)" }
+  $out
+}
+$id = '<id>'
+$base = 'origin/main'                                  # or the base your brief names
+Run git fetch origin
+Run git rebase $base
+Run node scripts\check.mjs --quick                     # ten-minute timeout; spiwatch-27d.3 runs its own candidate's copy; pre-27d.3 bootstrap work omits this line
+$head = Run git rev-parse HEAD
+$hits = Run git log "$base..$head" -i --grep='co-authored-by' --grep='generated with' --format=%h
+if ($hits) { throw "attribution match in $hits" }
+Run git push origin "${head}:refs/heads/bead/$id"
 ```
 
-Until `spiwatch-27d.3` adds `scripts/check` and CI, skip `--quick` and say so in the evidence note.
+The scan covers the exact revision pushed and fails closed on a `git` failure and on any match. If the rebase stops on a conflict, resolve it or `git rebase --abort`, and run the script again from the top.
 
-Don't hand off while `--quick` fails. Don't run the full `scripts/check`; CI runs it on your push (`gh run list --branch bead/<id> --limit 1` gives the run id). Don't wait for CI unless the bead touches the renderer or canvas: then wait for the run, because the reviewer judges its captures.
+Until `spiwatch-27d.3` adds `scripts/check` and CI, the named pre-`spiwatch-27d.3` bootstrap work (maintainer-approved Markdown, and the non-landing spike) omits the check line, reviews its own candidate by hand for private content and attribution, and says so in the evidence: `CI: not yet enabled`. `spiwatch-27d.3` itself cannot take that exception: it runs its own candidate's privacy and static checks (once they exist in its candidate) before any branch push, and needs green branch CI on the exact SHA it lands.
 
-Write the evidence a reviewer will check:
+Don't hand off while `--quick` fails. Don't run the full `scripts/check`; CI runs it on your push. Once CI exists, find your run with `gh run list --branch bead/<id> --limit 1`; before then there is no run and none is invented. Don't wait for CI unless the bead touches the renderer or canvas: then wait for the run, because the reviewer judges its captures.
 
-```bash
-bd note <id> --actor <worker> "Built <sha> on <base sha>. CI run <run id>.
+Write the evidence a reviewer will check. Put it in a single-quoted here-string and pass that as the one argument, so `$`, backticks and quotes in it survive:
+
+```powershell
+$note = @'
+Built <sha> on <base sha>. CI: <run id, or "not yet enabled">.
 1. <acceptance line>: <test file:line, result>; for stores, state machines, parsing and gates: fails when <the break you made>.
 2. ...
-Not proven: <what no test shows, and why>."
+Not proven: <what no test shows, and why>.
+'@
+bd note <id> --actor <worker> $note
 ```
 
 - **Break and restore** only for stores, state machines, parsing and gates: break the guarded code, run that test, see it fail, restore (`git checkout -- <file>`). When the test runs against a built package, rebuild after breaking and after restoring.
@@ -93,7 +117,7 @@ Not proven: <what no test shows, and why>."
 
 ## 5. Hand off
 
-`bd sync`. Reply to the orchestrator with the worktree path, branch, head, CI run id and the evidence note, and keep the claim. Stop. The orchestrator sends the reviewer.
+`bd sync`. Reply to the orchestrator with the worktree path, branch, head, CI (the run id, or `CI: not yet enabled`) and the evidence note, and keep the claim. Stop. The orchestrator sends the reviewer.
 
 ## Fix rounds
 
@@ -102,6 +126,6 @@ A fix round is a new session in the bead's existing worktree, under your own `--
 - Change only what the findings name; add no behaviour outside acceptance.
 - Add a line per finding to the evidence note: the test and result (break and restore only for stores, state machines, parsing and gates).
 - `risk:high`: the brief names each seat's probe file. Add every row to the bead's tests; push only when all pass. If a ruling makes a row fail, stop and say so.
-- `scripts/check --quick`, push, hand off as in step 5. A reviewer seat reads every fix; you never record a pass.
+- Check, push and hand off as in steps 4 and 5. A reviewer seat reads every fix; you never record a pass. Never clear or rewrite `build.model`; the runner appends the model of the session that committed the fix.
 
 If you stop early, leave `bd note <id> "<where you got to>"` and keep the claim.

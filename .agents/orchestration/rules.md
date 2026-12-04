@@ -4,18 +4,19 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 
 ## Where you work
 
-- The main checkout is the first entry of `git worktree list`. It stays on `main`, clean. Only `scripts/land` changes it, by fast-forwarding after a landing; until `scripts/land` exists, the orchestrator or its runner does, landing by hand. Nobody else edits, commits or checks out there.
+- The main checkout is the first entry of `git worktree list`. It stays on `main`, clean. Only `scripts/land` changes it, by fast-forwarding after a landing; until `scripts/land` exists, the named factory runner does, landing by hand by the one procedure in `.agents/skills/bead-land/SKILL.md` ("Bootstrap hand landing"). Nobody else edits, commits or checks out there.
 - A builder works only in its own worktree, on `bead/<id>`. If you were not given one, stop and say so. Never rename or reset a branch someone else is on.
 - A reviewer changes nothing in the builder's worktree. It works in its own detached copy (`.worktrees/<id>--<model>`), which the orchestrator gives it, and removes nothing it didn't create.
-- Before removing any worktree, run `git status --ignored` in it. `node_modules/`, `dist/`, `*.tsbuildinfo` and `.seat/` (once its usage summary is on the bead) are safe to lose; anything else ignored is data: move it out first. Never `git worktree remove --force` without that check.
+- Before removing any worktree, run `git status --ignored` in it. `node_modules/`, `dist/`, `*.tsbuildinfo` and `.seat/` (once it has been audited and its sanitized summary saved, `orchestration/README.md`, "After each worker") are safe to lose; anything else ignored is data: move it out first. A `.seat/` from a seat that failed or has no usage file is not disposable until audited. Never `git worktree remove --force` without that check.
 
 ## Secrets, privacy and remotes
 
 - This repository is public, and so are its branches, CI logs and CI artifacts. Never write credentials, tokens, email addresses, private-repository content, raw sweep or `gh`/`glab` output, runtime logs or conversation text into a file, commit message, bead, note or comment. (Commit author metadata is the maintainer's call and is left as configured.) Synthetic values only in tests and probes; L3 screenshots render fixtures only. `scripts/check` scans every change for tokens, email addresses and private hostnames, and a hit fails the check before anything is pushed.
 - Never run `gh` or `glab` with an auth subcommand (`auth token`, `auth status`, `auth login`, `api user`), even with a fake config directory. Test sign-in behaviour only with fixture `gh` and `glab` scripts on a test `PATH`. Reading runs (`gh run list`, `gh run view`) is fine.
 - If a real credential appears in your output, stop, don't repeat it, and say so first in your reply.
-- Copilot debug logs and `.seat/` transcripts contain conversation content. Never attach, paste or commit them.
-- Push only your own `bead/<id>` branch. Never push `main`, never add or change a git remote. Only `scripts/land` moves `main`; until it exists, the orchestrator or its runner lands by hand (`AGENTS.md`, rule 3).
+- Copilot debug logs and `.seat/` transcripts contain conversation content. Never attach, paste or commit them. A builder or reviewer reads only its own worktree and the files its brief names: never another seat's or session's logs or transcripts, and never shared TEMP, the harness's files or anything else outside the scratch directory its job assigns. A designated auditor reads exactly the worker artifacts it is assigned (`orchestration/README.md`, "After each worker").
+- A summary of a private transcript or a worker audit, wherever it is posted (bead, epic comment, review, commit), reports counts, timings and repository-relative locations only. Ordinary sanitized task evidence (a test result, a command and its output with nothing private in it) and review findings are not covered by that limit and stay as the skills describe.
+- Push only your own `bead/<id>` branch. Never push `main`, never add or change a git remote. Only `scripts/land` moves `main`; until it exists, the named factory runner lands by hand by `.agents/skills/bead-land/SKILL.md` ("Bootstrap hand landing", `AGENTS.md`, rule 3).
 - SPI Watch writes nothing to the programs it watches. No `gh`/`glab` write command, in code or in your own shell.
 
 ## Beads
@@ -23,24 +24,26 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 - The bead database is the main checkout's `.beads/`, git-ignored; every worktree finds it through git's common directory. It syncs with `bd sync` to the private `osdu-spi-copilot-beads` repository.
 - Before you claim: `bd sync`, `bd show <id>` (still free?), claim, `bd sync`.
 - After a handoff's writes (evidence note, verdict, ruling, stage, new bead): `bd sync`, once.
-- Give `bd` commands a two-minute timeout and never kill one that is waiting: a sync makes the others wait silently. Exit 0 is published; exit 3 is a lost race, run it again; exit 2 (conflict) or 4 (stuck working set): stop and tell the orchestrator.
+- Give `bd` commands a two-minute wait threshold: it is a non-terminating progress threshold, not a kill timer. A sync makes the others wait silently, so await the original `bd sync` process's real exit, and never kill or blindly retry a sync that may be publishing. Exit 0 is published; exit 3 is a lost race, run it again; exit 2 (conflict) or 4 (stuck working set): stop and tell the orchestrator.
 - Never run `bd dolt push --force`, and never add, change or remove the Dolt remote.
-- Set `BD_NO_REMOTE_ADOPT=1` in every shell that runs `bd`. Without a Dolt remote, `bd sync` adopts the git origin, which is this public repository. A second machine is set up only as `docs/sdlc.md` section 3 says.
+- In PowerShell, run `$env:BD_NO_REMOTE_ADOPT = '1'` in every shell that runs `bd`. Without a Dolt remote, `bd sync` adopts the git origin, which is this public repository. A second machine is set up only as `docs/sdlc.md` section 3 says.
 - Use a worker name of your own on every write: your model plus four hex characters (`sol-7f3a`), as `--actor`.
+- Put code, `$`, backticks or quotes in a note or comment only through a single-quoted here-string (`@'` and `'@` on lines of their own) passed as the one argument, never an interpolated double-quoted string.
 
 ## Commits
 
 - Conventional-commit subject, a body when the why isn't obvious, and the trailer `Bead: <id>`. No empty subject line.
-- No AI attribution: no `Co-authored-by` naming an agent, no "Generated with" line. Before you push: `git log origin/main..HEAD -i --grep=co-authored-by --grep="generated with" --format=%h` prints nothing.
+- No AI attribution: no `Co-authored-by` naming an agent, no "Generated with" line. Before you push, scan the exact revision you are about to push, failing closed on a `git` failure and on any match (`.agents/skills/bead-build/SKILL.md`, step 4, has the command). Never push after a scan that did not run cleanly.
 - New source files start with the MIT header in `AGENTS.md`. Code copied from spi-code keeps its header and gets a line in `docs/provenance.md` (source path and commit). No comments that narrate the change.
 
 ## Checks and load
 
-`scripts/<name>` in these docs means `node scripts/<name>.mjs` (also `pnpm <name>`). `scripts/land` and `scripts/seat` run from the main checkout, so they run the copy on `main`, never a branch's.
+`scripts/<name>` in these docs means `node scripts\<name>.mjs` (also `pnpm <name>`); in an executable PowerShell example it is written that way. `scripts/land` and `scripts/seat` run from the main checkout, so they run the copy on `main`, never a branch's.
 
 This is one Windows machine shared by up to four agents and the Copilot app.
 
-- A builder runs `scripts/check --quick` (lint, typecheck, license headers, the tests the diff reaches). Give it a ten-minute timeout. It pushes its branch; CI runs the full check.
+- **Bootstrap, before `spiwatch-27d.3`.** There is no package manifest, `scripts/check` or CI yet. A Markdown-only builder or reviewer skips `pnpm install`, `pnpm build` and the tests, says so in its evidence, and writes `CI: not yet enabled`: it never invents a run id or a check result. Only the named pre-`spiwatch-27d.3` bootstrap work (maintainer-approved Markdown, and the non-landing spike) is exempt; `spiwatch-27d.3` itself and everything after it follow the lines below, and `spiwatch-27d.3` runs its own candidate's privacy and static checks before any branch push.
+- A builder runs `node scripts\check.mjs --quick` (lint, typecheck, license headers, the tests the diff reaches). Give it a ten-minute timeout. It pushes its branch; CI runs the full check.
 - A reviewer runs only the bead's own test files and its probes (`pnpm vitest run <path>`, after `pnpm build`), and pushes nothing.
 - Nobody runs the full `scripts/check` locally. CI on Windows runs it on every `bead/**` and `land/**` push, and `scripts/land` lands only a commit CI passed.
 - A test outside your diff that fails on a timeout is load: rerun that file alone and report both results. Never rerun everything for it.
@@ -51,13 +54,13 @@ This is one Windows machine shared by up to four agents and the Copilot app.
 - Windows 11; shells are PowerShell 7 and Git Bash. Seats and the runner use PowerShell 7, so commands in these docs avoid `$(...)`, `\` line ends and `| grep` (one line, or a backtick line end). Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell in product scripts.
 - Node 24 or later (this machine has 26). The Copilot app embeds Node 24, so product code uses only Node 24 APIs and CI runs Node 24. Also pnpm, and `core.autocrlf false` in every worktree.
 - This machine's global npm config points at a corporate package proxy. The repository's `.npmrc` pins the public registry; never install with another registry or commit a lockfile that names one. The privacy scan fails on it.
-- A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile && pnpm build` before anything else.
+- A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile && pnpm build` before anything else, except for Markdown-only bootstrap work as above, where there is nothing to install or build.
 - The Copilot app and its extensions run here too. Never install, reload or uninstall an extension under `~/.copilot/extensions/` unless your bead says so; the maintainer may be using the app.
 - Every `copilot` session, seats included, loads the user's MCP servers, plugins and `~/.copilot/extensions/*`, and no flag skips extensions. Seats disable computer-use and browser-use; private-data servers stay disabled in the maintainer's settings.
 
 ## Scope
 
-- Build or review exactly the bead's description and acceptance. Something else you notice is a follow-up (`bead-review`, "Follow-ups").
+- Build or review exactly the bead's description and acceptance. Scope freezes at kickoff: something else you notice, or anything added after it, is a follow-up or a new job (`bead-review`, "Follow-ups"), not an addition.
 - About 800 changed product lines is the cap; tests, fixtures and smoke don't count.
 - When code cannot prove something (an order, a read, a membership), it reports the quieter, honest state: not read, unknown, `?`. Never a zero, green or "No action needed" it can't prove. Test that case.
 - Don't edit a package's `index.ts` or `package.json`, root config, `vitest.config.ts` or `pnpm-lock.yaml` unless your bead owns it. Don't add a dependency unless the bead can't be done without it.
