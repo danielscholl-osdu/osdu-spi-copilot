@@ -102,7 +102,14 @@ ${eyebrow('The problem', 'c-muted')}
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('alert', 18, 'c-amber')}<div class="fw-700 fs-18">Quiet gaps</div><div class="c-soft fs-15">An expired login or a timed-out API can make a page look clear when it simply wasn't read.</div></div>
 </div>
 <p class="m-0 c-soft">Once the facts are in one place, bringing in GitHub Copilot to work the problem is the natural next step. The context that makes the state clear to an engineer is the same intelligence an agent needs to help: explain a failure, find where the fix belongs, and work it through with the engineer or DevOps lead who owns it.</p>
-<p class="m-0 fw-600">SPI Watch aims to shorten the distance between spotting a problem, understanding it, and acting on it with Copilot.</p>
+<div class="bg-azure-tint b-azure-line bl-3-azure r-12 p-22 d-flex col gap-14">
+<p class="m-0 fs-20 lh-1_4 fw-600">SPI Watch aims to shorten the distance between spotting a problem, understanding it, and acting on it with Copilot.</p>
+<ol class="m-0 p-0 d-flex wrap ai-center gap-8 fs-14 fw-600" role="list" aria-label="From problem to action">
+<li class="d-iflex ai-center gap-8"><span class="d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 c-azure">${icon('alert', 14)}Spot it</span></li>
+<li class="d-iflex ai-center gap-8">${icon('arrowRight', 14, 'c-muted')}<span class="d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 c-teal-deep">${icon('database', 14)}Understand it</span></li>
+<li class="d-iflex ai-center gap-8">${icon('arrowRight', 14, 'c-muted')}<span class="d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 c-copilot-deep">${icon('sparkle', 14)}Act on it</span></li>
+</ol>
+</div>
 </div>
 </section>
 
