@@ -66,6 +66,24 @@ const PATHS = {
   lock: {
     d: '<rect x="3.2" y="7" width="9.6" height="6.8" rx="1.6"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/>',
   },
+  plus: {
+    d: '<path d="M8 3v10M3 8h10"/>',
+  },
+  arrowUp: {
+    d: '<path d="M8 13V3M3.8 7.2L8 3l4.2 4.2"/>',
+  },
+  mic: {
+    d: '<rect x="5.6" y="1.8" width="4.8" height="8" rx="2.4"/><path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v2"/>',
+  },
+  list: {
+    d: '<path d="M2.5 4h1M2.5 8h1M2.5 12h1M6 4h7.5M6 8h7.5M6 12h7.5"/>',
+  },
+  book: {
+    d: '<path d="M8 4.2C6.6 3 4.4 2.6 1.8 2.8v9.6c2.6-.2 4.8.2 6.2 1.4 1.4-1.2 3.6-1.6 6.2-1.4V2.8c-2.6-.2-4.8.2-6.2 1.4zM8 4.2v9.6"/>',
+  },
+  clock: {
+    d: '<circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/>',
+  },
   arrowRight: {
     d: '<path d="M3 8h10M8.8 3.8L13 8l-4.2 4.2"/>',
   },

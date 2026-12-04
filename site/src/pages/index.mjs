@@ -30,24 +30,46 @@ export function body() {
 <p class="m-0 fs-15 c-muted">Follow the design and development of SPI Watch, from product concept through architecture and delivery.</p>
 </div>
 
-<div class="fx-1_2-1-480 minw-0 cp-window" role="region" aria-label="Illustrative mockup of GitHub Copilot chat beside the SPI Watch panel using sample data">
-<div class="cp-titlebar">
-<div class="cp-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('sparkle', 13, 'c-copilot-bright')}GitHub Copilot</div>
-<span class="cp-tag-preview">Design preview · sample data</span>
-</div>
+<div class="fx-1_2-1-480 minw-0 d-flex col gap-8">
+<div class="cp-window cp-anim" role="region" aria-label="Illustrative mockup of a GitHub Copilot app session beside the SPI Watch canvas, using sample data">
 <div class="d-flex wrap">
-<div class="fx-1-1-200 minw-0 p-18 d-flex col gap-12 c-mist-3 fs-13 bg-night">
-<div class="d-iflex ai-center gap-6 fs-12 fw-600 c-copilot-bright">${icon('sparkle', 12)}Copilot Chat</div>
-<div class="as-end bg-night-2 b-night-line r-10 p-8-12">What's blocked across our OSDU SPI forks today?</div>
-<div class="cp-tool">${icon('code', 12)}spi_brief → rev 42</div>
-<div class="lh-1_5 c-mist-2">At least <strong class="c-white">2 forks</strong> are blocked (<strong class="c-white">entitlements</strong> sync halted; <strong class="c-white">storage</strong> integration checks failed). GitLab sign-in expired overnight, so upstream is unread (<strong class="c-white">?</strong>) and the fleet blocked count is a lower bound (<strong class="c-white">2+</strong>).</div>
-<div class="mt-auto bg-night-2 b-night-line r-8 p-8-12 c-mist fs-12 d-flex jc-between ai-center"><span>Ask Copilot about rev 42…</span>${icon('arrowRight', 13)}</div>
+<div class="cp-chat">
+<div class="cp-head" aria-hidden="true"><span class="cp-dots"><i></i><i></i><i></i></span>${icon('panel', 14)}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('fork', 13, 'cp-branch')}SPI triage</span></div>
+<div class="cp-thread">
+<div class="cp-msg-user cp-a-user">What's blocked today?</div>
+<div class="cp-stack">
+<div class="cp-working cp-a-work" aria-hidden="true">Working<i></i><i></i><i></i></div>
+<div class="cp-tool cp-a-tool">${icon('code', 12)}spi_brief → rev 42</div>
 </div>
-<div class="fx-1_5-1-260 minw-0 bg-white c-ink p-18 d-flex col gap-12 fs-13">
+<div class="cp-answer">
+<p class="cp-a-ans1">At least <strong>2 forks</strong> are blocked:</p>
+<ul>
+<li class="cp-a-ans2"><strong>entitlements</strong>: upstream sync halted</li>
+<li class="cp-a-ans3"><strong>storage</strong>: integration checks failed</li>
+</ul>
+<p class="cp-a-ans4">GitLab sign-in expired overnight, so upstream is unread and the count is a lower bound (<strong>2+</strong>).</p>
+</div>
+</div>
+<div class="cp-composer" aria-hidden="true">
+<div class="cp-input">
+<div class="cp-stack"><span class="cp-placeholder cp-a-ph">Delegate a task. Use / …</span><span class="cp-typed cp-a-type">What's blocked today?</span></div>
+<div class="d-flex ai-center gap-8">${icon('plus', 14)}<span class="fx-1-1-auto"></span>${icon('mic', 14)}<span class="cp-send cp-a-send">${icon('arrowUp', 13)}</span></div>
+</div>
+<div class="cp-modes">${icon('github', 11)}Copilot Fusion<span>Autopilot</span></div>
+</div>
+</div>
+<div class="cp-canvas">
+<div class="cp-tabs" aria-hidden="true">
+<span class="cp-tab">${icon('list', 13)}<span>Overview</span></span>
+<span class="cp-tab">${icon('book', 13)}<span>Library</span></span>
+<span class="cp-tab">${icon('clock', 13)}<span>Automations</span></span>
+<span class="cp-tab cp-tab-on">${brandMark(14)}<span>SPI Watch</span></span>
+<span class="cp-tab-add">${icon('plus', 13)}</span>
+</div>
+<div class="fx-1-1-auto bg-white c-ink p-18 d-flex col gap-12 fs-13">
 <div class="d-flex jc-between ai-center gap-8">
 <span class="d-iflex ai-center gap-8 fw-700">${brandMark(20)}SPI Watch</span>
-<span class="mono fs-11 c-muted bg-paper b-line r-pill p-2-9">rev 42 · swept 2m ago</span>
+<span class="mono fs-11 c-muted bg-paper b-line r-pill p-2-9 cp-a-rev">rev 42 · swept 2m ago</span>
 </div>
 <div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Today</span><span class="p-6-0">Service</span><span class="p-6-0">Env</span><span class="p-6-0">Upstream</span><span class="p-6-0">Evidence</span></div>
 <div class="d-flex jc-between ai-center gap-8">
@@ -60,6 +82,9 @@ export function body() {
 <div class="d-flex jc-between ai-center c-muted bt-line pt-10 fs-12"><span>Azure SPI Services · read-only</span><span class="d-iflex ai-center gap-4 c-teal fw-600">${icon('refresh', 12)}Sweep now</span></div>
 </div>
 </div>
+</div>
+</div>
+<p class="m-0 mono fs-11 c-muted">Design preview with sample data, shown in the GitHub Copilot app layout.</p>
 </div>
 </section>
 </div>
