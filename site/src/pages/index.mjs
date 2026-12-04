@@ -27,7 +27,6 @@ export function body() {
 <a href="canvas-study.html" class="btn-primary">Explore the product design ${icon('arrowRight', 15)}</a>
 <a href="factory.html" class="btn-secondary">${icon('shield', 15, 'c-copilot-deep')}How we're building it</a>
 </div>
-<p class="m-0 fs-15 c-muted">Follow the design and development of SPI Watch, from product concept through architecture and delivery.</p>
 </div>
 
 <div class="fx-1_2-1-480 minw-0 d-flex col gap-8">
@@ -94,14 +93,16 @@ export function body() {
 <div class="d-flex col gap-10">
 ${eyebrow('The problem', 'c-muted')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">Knowing the state of SPI shouldn't take an investigation</h2>
-<p class="m-0 c-soft">When something breaks (a halted sync pull request, a red integration run, an upstream change blocking a fork), asking the question is easy. Gathering the facts is the hard part.</p>
+<p class="m-0 c-soft">Even knowing that something broke takes work. Across more than twenty repositories on GitHub and GitLab, was a new issue opened overnight? A pull request? Did a GitHub Actions run fail?</p>
+<p class="m-0 c-soft">Knowing why is harder. Is a fork blocked by its own change or by one upstream? Is the shared test environment in maintenance, and who is using it right now? Which security alerts reach across several services? Asking the question is easy. Gathering the facts is the hard part.</p>
 </div>
 <div class="d-grid cols-fit-260 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('layers', 18, 'c-azure')}<div class="fw-700 fs-18">Scattered sources</div><div class="c-soft fs-15">Forks, upstream GitLab, CI runs, and shared environments each hold part of the answer.</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('terminal', 18, 'c-azure')}<div class="fw-700 fs-18">Manual gathering</div><div class="c-soft fs-15">Engineers rebuild the picture tab by tab, then paste it into chat by hand.</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-6">${icon('alert', 18, 'c-amber')}<div class="fw-700 fs-18">Quiet gaps</div><div class="c-soft fs-15">An expired login or a timed-out API can make a page look clear when it simply wasn't read.</div></div>
 </div>
-<p class="m-0 fw-600">SPI Watch aims to shorten the distance between spotting a problem and understanding what to do about it.</p>
+<p class="m-0 c-soft">Once the facts are in one place, bringing in GitHub Copilot to work the problem is the natural next step. The context that makes the state clear to an engineer is the same intelligence an agent needs to help: explain a failure, find where the fix belongs, and work it through with the engineer or DevOps lead who owns it.</p>
+<p class="m-0 fw-600">SPI Watch aims to shorten the distance between spotting a problem, understanding it, and acting on it with Copilot.</p>
 </div>
 </section>
 
