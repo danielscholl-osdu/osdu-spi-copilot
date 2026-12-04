@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPI Watch probe</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font: 14px/1.5 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+    color: var(--text-color-default, CanvasText);
+    background: var(--background-color-default, Canvas);
+  }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 16px; opacity: .8; }
+  section { border: 1px solid var(--border-color-default, #8884); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; opacity: .75; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+  dt { opacity: .7; }
+  dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, input {
+    font: inherit;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color-default, #8886);
+    background: transparent;
+    color: inherit;
+  }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--outline-color-focus-default, Highlight); outline-offset: 2px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 8px 0 0; max-height: 240px; overflow: auto; }
+  #status { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<h1>SPI Watch probe</h1>
+<p class="lead">Spike 2: app-tier host fit. Illustrative and read-only.</p>
+
+<section aria-labelledby="h-process">
+  <h2 id="h-process">Process</h2>
+  <dl id="process"></dl>
+</section>
+
+<section aria-labelledby="h-attention">
+  <h2 id="h-attention">Sidebar attention</h2>
+  <div class="row">
+    <label for="label">Label</label>
+    <input id="label" maxlength="80" value="SPI Watch probe: 3 decisions blocked">
+    <button id="raise" type="button">Raise attention</button>
+    <button id="clear" type="button">Clear attention</button>
+  </div>
+  <pre id="attention"></pre>
+</section>
+
+<section aria-labelledby="h-cli">
+  <h2 id="h-cli">CLI reachability</h2>
+  <div class="row"><button id="cli" type="button">Check gh and glab (exit codes only)</button></div>
+  <pre id="cli-result"></pre>
+</section>
+
+<section aria-labelledby="h-theme">
+  <h2 id="h-theme">Theme self-check</h2>
+  <div class="row"><button id="check" type="button">Run self-check</button></div>
+  <pre id="theme"></pre>
+</section>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script src="/page.js"></script>
+</body>
+</html>

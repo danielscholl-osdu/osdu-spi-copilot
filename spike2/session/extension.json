@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "initialization": "module",
+  "tools": [
+    {
+      "name": "spi_probe_app_state",
+      "description": "SPI Watch spike 2: report what the app-tier SPI Watch probe package recorded (activation, host API shape, canvas opens, sidebar attention results, theme self-checks, CLI reachability) plus this session extension's own process and session identity. Read-only.",
+      "parameters": { "type": "object", "properties": {}, "additionalProperties": false },
+      "skipPermission": true
+    }
+  ]
+}

@@ -1,8 +1,15 @@
 # SPI Watch: visual and interaction design
 
-**Design v0.5.1 - design study, revised after the host-fit spike - 4 December 2026**
+**Design v0.5.1 - design study, revised after the host-fit spike - 3 December 2026**
 
 Companions: [Architecture](architecture.md), [clickable prototype](prototype.html) and [spike results](spike-results.md).
+
+> **Partly superseded by architecture v0.7 (3 December 2026).** The visual language, layout, screens, evidence semantics, reading states and accessibility rules still apply. Where this document conflicts with v0.7, v0.7 wins:
+> - **Readings come from SPI Watch's own sweeps, not imported recordings.** Recording import, "Load newer reading", origin and placement labels, and the Entry & recovery storyboards for import and schema refusal no longer apply. The footer offers **Sweep now** and shows sweep progress.
+> - **Drafts are one per (profile, subject), not one per conversation.** `draft_occupied`, adopting drafts from other conversations, and move notices no longer apply. The draft area lists open drafts.
+> - **"Ask about this" offers Send as well as Copy** (§6).
+>
+> These sections will be revised when slices 4–7 build the screens.
 
 ## 1. The visual idea
 
