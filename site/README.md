@@ -29,7 +29,7 @@ The build fails on a broken internal link or anchor.
 | `build.mjs` | Renders every page into `dist/` and checks links |
 | `src/layout.mjs` | The shell: stage strip, navigation, footer. The project's stage is stated once, here |
 | `src/pages/*.mjs` | One module per page: `page` (title, description, footer) and `body()` |
-| `src/ui/*.mjs` | The four demos. Each exports `initial`, `render(state)` and `actions`; the build calls `render` for the first paint and the browser runs the same module |
+| `src/ui/*.mjs` | The four demos plus `icons.mjs` (inline SVG brand mark and icons). Each demo exports `initial`, `render(state)` and `actions`; the build calls `render` for the first paint and the browser runs the same module |
 | `src/ui/mount.mjs` | Wires a demo's `data-act` controls to its actions |
 | `src/data/findings.mjs` | The findings and open questions, mirrored from `docs/findings.md` |
 | `src/assets/site.css` | Tokens, shell, utilities (one declaration each), demo components |
@@ -44,12 +44,17 @@ The build fails on a broken internal link or anchor.
 
 ## Rules the pages follow
 
-- **Every claim says how far it has got.** Pages and sections carry a tag: Designed, Planned,
-  Observed, Documented, Measured, Unproven or Illustrative. A demo says it is a simulation.
-- **Solid means read, saved or built. Dashed means not read, refused or not built yet.**
-- **Amber** means partial or unknown for evidence; elsewhere it marks something waiting on a
-  person. Red is for a stop. Teal is for what holds.
-- **Monospace** is for evidence and its labels: counts, revisions, times, tags.
+- **State the project phase once, and tag empirical claims accurately.** The top phase bar
+  states where the build stands. Empirical findings and host capabilities carry explicit tags
+  (Observed, Documented, Measured, Open, Unproven), and simulations say so clearly.
+- **Brand color bridge:** GitHub Primer neutrals for chrome, OSDU deep petrol and emerald for
+  domain identity and verified states, Azure blue for links and primary actions, and Copilot
+  violet sparingly for chat, agent tools, and AI model seats.
+- **Solid means read, saved, or built. Dashed means not read, refused, or not built yet.**
+- **Amber** means partial or unknown for evidence; elsewhere it marks a human approval gate.
+  Red is for a stop. Emerald teal is for what holds.
+- **Monospace** is for evidence and its labels: counts, revisions, timestamps, and tags.
 - **"Model provider", not "vendor".** Copilot offers models from several providers. The
   repository's files say vendor; the site says provider.
-- Plain words. A term the reader has not met is defined where it first appears on the page.
+- Direct, plain American engineering prose. No em-dashes; define project-specific terms where
+  a reader first meets them.

@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: MIT
 import { REPO } from '../layout.mjs';
 import { e } from '../ui/html.mjs';
+import { icon } from '../ui/icons.mjs';
 import { initial, render } from '../ui/land.mjs';
 
 export const page = {
   slug: 'factory',
   title: 'How we build it',
-  description: 'SPI Watch is built by a factory of AI models on GitHub Copilot: one model builds a change, a model from another provider reviews it, and a script lands it. Try the landing rules yourself.',
-  source: `<span class="mono fs-13">Spec: <a href="${REPO}/blob/main/docs/sdlc.md">the process</a> and <a href="${REPO}/tree/main/.agents">.agents/, the rules the agents follow</a></span>`,
+  description: 'How an AI software factory inside GitHub Copilot builds SPI Watch: human approval gates, cross-provider model reviews, exact-commit landing checks, and seat assignments.',
+  source: `<span class="mono fs-13">Spec: <a href="${REPO}/blob/main/docs/sdlc.md">SDLC process</a> and <a href="${REPO}/tree/main/.agents">.agents/ rules</a></span>`,
   next: ['index.html', 'Back to the overview'],
   demos: ['land'],
 };
@@ -18,11 +19,11 @@ const PROVIDER = { openai: 'OpenAI', anthropic: 'Anthropic', microsoft: 'Microso
 
 // Plain-language names for the seats in .agents/seats.json, in the order the page lists them.
 const SEAT = {
-  logic: ['Logic', 'Ordinary risk, proven by tests'],
-  rendered: ['Rendered', 'Ordinary risk, proven by a screen capture'],
-  high: ['High risk', 'Any high-risk bead'],
-  spike: ['Spike', 'Produces an answer only; never lands'],
-  council: ['Council', 'Attacks a plan, a design or a rule change'],
+  logic: ['Logic', 'Ordinary risk, verified by automated tests'],
+  rendered: ['Rendered UI', 'Ordinary risk, verified by screen capture'],
+  high: ['High risk', 'Credentials, command allowlist, SQLite store, Send, localhost server, diagnostics, factory scripts'],
+  spike: ['Spike', 'Research answer only; never lands on main'],
+  council: ['Council', 'Challenges plans, architecture, and process rule changes'],
 };
 
 function view(context) {
@@ -50,118 +51,118 @@ function view(context) {
 export function body(context) {
   const v = view(context);
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="mono fs-13 ls-06 upper c-teal">The factory · How we build it</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in slice 0</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-900">Copilot builds it. A model from another provider reviews it. A script lands it.</h1>
-<p class="m-0 fs-19 c-soft mw-740">SPI Watch is a read-only panel for the GitHub Copilot app that shows what is blocked across thirteen service forks. It is built by a small factory of AI models on GitHub Copilot, directed from the Copilot app. Copilot offers models from several providers, here Anthropic, OpenAI, Microsoft and Google, and the factory uses that: the model that reviews a change comes from a different provider than the model that wrote it. One person decides what gets built and whether it is done. No model's work reaches the main branch on its own say-so.</p>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}The Factory · How We Build It</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-900">Multi-model development, checked before landing</h1>
+<p class="m-0 fs-19 c-soft mw-740">SPI Watch is built by a small AI software factory running inside GitHub Copilot. Because Copilot gives access to models from Anthropic, OpenAI, Microsoft, and Google, every code change is built by one model and reviewed by a model from a different provider. The human maintainer sets intent, approves each slice plan, and accepts the running extension. No model's work reaches main on its own say-so.</p>
 </section>
 
 <section class="bg-ink c-mist-3">
 <div class="mw-1120 mx-auto p-48-32 d-flex wrap gap-24-56 ai-center">
-<div class="fx-1-1-360 minw-0"><div class="mono fs-84 lh-1 fw-600 c-paper">82 of 204</div><div class="mt-14 fs-20 fw-700 lh-1_3">fixes to ordinary-risk changes landed with nobody reviewing the final commit.</div><div class="mt-8 c-mist-2">That was measured in SPI Code, the earlier standalone tool this experiment grew out of, where the same factory idea ran for a month. The rule here: a reviewer passes one exact commit, and nothing else may land.</div></div>
+<div class="fx-1-1-360 minw-0"><div class="mono fs-84 lh-1 fw-600 c-paper">82 of 204</div><div class="mt-14 fs-20 fw-700 lh-1_3">ordinary-risk follow-up fixes landed without anyone reviewing the final commit.</div><div class="mt-8 c-mist-2">We measured that over one month running an earlier factory on SPI Code. Here, a review pass is bound to one exact commit SHA; push a new fix and it must be re-reviewed before landing.</div></div>
 <div class="fx-1-1-320 minw-0 d-flex col gap-16">
-<div><span class="mono fs-30 fw-600">92%</span><div class="c-mist-2 fs-15">of changes over 800 lines needed a fix round. So a unit of work here aims for 300 to 600 lines and is capped at 800.</div></div>
-<div><span class="mono fs-30 fw-600">2</span><div class="c-mist-2 fs-15">times, both reviewers came from one model provider. The rule forbids it today. From slice 0 a script checks it, so it stops resting on trust.</div></div>
+<div><span class="mono fs-30 fw-600 c-azure-light">92%</span><div class="c-mist-2 fs-15">of changes over 800 lines required a fix round. Tasks here target 300 to 600 lines and cap out at 800.</div></div>
+<div><span class="mono fs-30 fw-600 c-amber-bright">2</span><div class="c-mist-2 fs-15">times, both reviewers came from the same model provider. Starting in Slice 0, scripts/land will enforce provider independence automatically.</div></div>
 </div>
 <div class="fx-1-1-100pct d-grid cols-fit-260 gap-12 fs-15">
-<div class="b-night-line r-10 p-14"><div class="mono fs-12 c-mist">Measured</div>The three numbers above, in SPI Code, over one month.</div>
-<div class="b-teal-bright r-10 p-14"><div class="mono fs-12 c-teal-bright">In force today</div>Written rules, and one named runner who lands by hand following them.</div>
-<div class="b-dash-amber-bright r-10 p-14"><div class="mono fs-12 c-amber-bright">Not built yet</div>The landing script and CI that enforce the rules. They arrive in slice 0. Every agent shares one account, so none of this is a security boundary.</div>
+<div class="b-night-line bg-night-2 r-10 p-14"><div class="mono fs-12 c-mist">Measured</div>The three metrics above come from one month of running SPI Code.</div>
+<div class="b-teal-bright bg-night-2 r-10 p-14"><div class="mono fs-12 c-teal-bright">Active today</div>Written SDLC rules plus one named runner following the landing checklist by hand.</div>
+<div class="b-dash-amber-bright bg-night-2 r-10 p-14"><div class="mono fs-12 c-amber-bright">Arriving in Slice 0</div>The automated landing script and CI checks. All agents share one developer account, so these guardrails catch mistakes rather than acting as a hostile sandbox.</div>
 </div>
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-20">
-<h2 class="m-0 fs-32 ls-n01">Who does what</h2>
+<h2 class="m-0 fs-32 ls-n01">Roles in the factory</h2>
 <div class="d-grid cols-fit-230 gap-16">
-<div class="bg-amber-tint b-amber-line r-12 p-20"><div class="mono fs-13 c-amber-deep">The human</div><div class="fw-700 fs-19">Maintainer</div><div class="c-soft fs-15">Decides intent, approves each plan once, accepts the result in the real app.</div></div>
-<div class="bg-white b-line r-12 p-20"><div class="mono fs-13 c-muted">A model</div><div class="fw-700 fs-19">Orchestrator</div><div class="c-soft fs-15">Splits work into beads, dispatches the others and lands. Writes no product code and records no verdict.</div></div>
-<div class="bg-white b-line r-12 p-20"><div class="mono fs-13 c-muted">A pinned model</div><div class="fw-700 fs-19">Builder</div><div class="c-soft fs-15">Implements one bead in its own checkout, with evidence for every acceptance line.</div></div>
-<div class="bg-white b-line r-12 p-20"><div class="mono fs-13 c-muted">A pinned model, other provider</div><div class="fw-700 fs-19">Reviewer</div><div class="c-soft fs-15">Checks the evidence, runs its own probes, and records its own verdict.</div></div>
+<div class="bg-amber-tint b-amber-line r-12 p-20 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-amber-deep fw-600">${icon('user', 14)}Human</div><div class="fw-700 fs-19">Maintainer</div><div class="c-soft fs-15">Sets product direction, approves each slice plan once, and accepts the finished build in the real app.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('sparkle', 14)}Agent</div><div class="fw-700 fs-19">Orchestrator</div><div class="c-soft fs-15">Breaks slices into beads, dispatches builders and reviewers, and lands approved work. Never writes product code or verdicts.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-azure fw-600">${icon('code', 14)}Pinned model</div><div class="fw-700 fs-19">Builder</div><div class="c-soft fs-15">Claims one bead in an isolated git worktree and submits tests or captures covering every acceptance criterion.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-teal fw-600">${icon('shield', 14)}Other provider</div><div class="fw-700 fs-19">Reviewer</div><div class="c-soft fs-15">Audits the diff and evidence from an independent model provider, runs its own checks, and records pass or block on the exact SHA.</div></div>
 </div>
-<p class="m-0 c-soft mw-760">A <b>bead</b> is one self-contained change that a single reviewer can hold in their head. The shared record of beads is the factory's memory. <b>Pinned</b> means the model is named in advance and never chosen by the runtime: the provider rule cannot be checked if Copilot picks the model silently.</p>
+<p class="m-0 c-soft mw-760">A <b>bead</b> is one self-contained task small enough for a single reviewer to reason through completely; the bead database is the factory's shared memory. <b>Pinned</b> means the exact model ID is specified up front so Copilot never routes silently to the wrong provider.</p>
 </section>
 
 <section class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-20">
-<h2 class="m-0 fs-32 ls-n01">The life of one bead</h2>
+<h2 class="m-0 fs-32 ls-n01">Lifecycle of one bead</h2>
 <div class="d-flex wrap gap-10 ai-stretch">
-<div class="fx-1-1-180 minw-0 b-line r-12 p-18"><div class="mono fs-13 c-teal">stage:build</div><div class="fw-700 m-6-0">Build</div><div class="c-soft fs-15">A builder implements it and pushes a branch.</div></div>
-<div aria-hidden="true" class="d-flex ai-center mono fs-24 c-muted">→</div>
-<div class="fx-1-1-180 minw-0 b-line r-12 p-18"><div class="mono fs-13 c-teal">stage:review</div><div class="fw-700 m-6-0">Review</div><div class="c-soft fs-15">A model from another provider passes or blocks one exact commit.</div></div>
-<div aria-hidden="true" class="d-flex ai-center mono fs-24 c-muted">→</div>
-<div class="fx-1-1-180 minw-0 b-line r-12 p-18"><div class="mono fs-13 c-teal">stage:ready</div><div class="fw-700 m-6-0">Ready</div><div class="c-soft fs-15">The pass names the commit. A different commit is not covered.</div></div>
-<div aria-hidden="true" class="d-flex ai-center mono fs-24 c-muted">→</div>
-<div class="fx-1-1-180 minw-0 b-2-dash-teal r-12 p-17"><div class="mono fs-13 c-teal">scripts/land · not built yet</div><div class="fw-700 m-6-0">Land</div><div class="c-soft fs-15">Will check the reviewers' providers, wait for green CI on that commit, then move main.</div></div>
+<div class="fx-1-1-180 minw-0 bg-paper b-line r-12 p-18"><div class="mono fs-13 c-azure fw-600">stage:build</div><div class="fw-700 m-6-0">Build</div><div class="c-soft fs-15">Builder implements the task in its own worktree and pushes a branch.</div></div>
+<div aria-hidden="true" class="d-flex ai-center c-muted">${icon('arrowRight', 20)}</div>
+<div class="fx-1-1-180 minw-0 bg-paper b-line r-12 p-18"><div class="mono fs-13 c-copilot-deep fw-600">stage:review</div><div class="fw-700 m-6-0">Review</div><div class="c-soft fs-15">An independent-provider reviewer passes or blocks one exact commit SHA.</div></div>
+<div aria-hidden="true" class="d-flex ai-center c-muted">${icon('arrowRight', 20)}</div>
+<div class="fx-1-1-180 minw-0 bg-paper b-line r-12 p-18"><div class="mono fs-13 c-teal fw-600">stage:ready</div><div class="fw-700 m-6-0">Ready</div><div class="c-soft fs-15">The recorded pass pins that commit; any later push invalidates it.</div></div>
+<div aria-hidden="true" class="d-flex ai-center c-muted">${icon('arrowRight', 20)}</div>
+<div class="fx-1-1-180 minw-0 b-2-dash-azure bg-azure-tint r-12 p-17"><div class="mono fs-13 c-azure fw-600">scripts/land · not built yet</div><div class="fw-700 m-6-0">Land</div><div class="c-soft fs-15">Will verify reviewer providers, wait for green CI on that SHA, then fast-forward main.</div></div>
 </div>
-<div class="d-flex wrap gap-8-16 ai-baseline bg-paper b-ink r-10 p-14-18"><span class="mono fw-600">↩ stage:fix</span><span class="fx-1-1-520">If the reviewer blocks: the builder makes one fix, and the same reviewer reads only that fix and passes or blocks the new commit. On high-risk work both reviewers read it. If the fix does not clear the blocker, the next attempt goes to a different builder model, and a second failure of the same kind goes to the maintainer.</span></div>
-<div class="b-line r-10 p-14-18 c-soft fs-15"><b>Today, before the landing script and CI exist:</b> one named runner lands by hand, following the written procedure. Until CI exists, only a Markdown-only change the maintainer approved for one exact commit can land, and it never claims a CI pass.</div>
+<div class="d-flex wrap gap-8-16 ai-baseline bg-paper b-line-strong r-10 p-14-18"><span class="mono fw-600 c-amber-deep">↩ stage:fix</span><span class="fx-1-1-520">When a reviewer blocks, the builder pushes a targeted fix and the same reviewer audits that new commit (both reviewers on high-risk work). If the blocker still fails, the task switches to an alternate builder model; a second repeat escalates to the maintainer.</span></div>
+<div class="b-line r-10 p-14-18 c-soft fs-15"><b>Before Slice 0 lands the scripts:</b> one named runner executes the same checklist manually. Until CI exists, only Markdown changes approved by the maintainer for an exact commit can land, and they never claim a CI pass.</div>
 </div>
 </section>
 
 <section id="land" class="mw-1120 mx-auto p-56-32-16 d-flex col gap-18">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Try to land a change</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Simulation of the written rules · the script that enforces them is not built yet</span></div>
-<p class="m-0 c-soft mw-780">Choose who wrote a change and who reviewed it, then see whether it may reach the main branch. If a second model wrote a fix, select it as well. It opens on the case SPI Code measured 82 times: a fix pushed after the review had passed.</p>
+<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Try the landing gate</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Simulation of the written rules · scripts/land arrives in Slice 0</span></div>
+<p class="m-0 c-soft mw-780">Pick which models wrote commits and who reviewed them to see whether the change is allowed onto main. It starts on the gap SPI Code hit 82 times: a follow-up fix pushed after the review passed.</p>
 <div class="d-flex wrap gap-20 ai-stretch" data-ui="land" data-props="${e(JSON.stringify(v.land))}">
 ${render(initial, v.land)}
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-14">
-<h2 class="m-0 fs-32 ls-n01">Seven stages, three maintainer gates</h2>
+<h2 class="m-0 fs-32 ls-n01">Seven SDLC stages, three human gates</h2>
 <div class="d-grid cols-fit-140 gap-8">
-<div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">1</div><b>Define</b><div class="fs-14 c-soft">The problem and the outcome</div></div>
-<div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">2</div><b>Design</b><div class="fs-14 c-soft">Alternatives and throwaway spikes</div></div>
-<div class="bg-amber-tint b-amber-line r-10 p-14"><div class="mono fs-13 c-amber-deep">3 · gate</div><b>Validate</b><div class="fs-14 c-soft">Try the prototype on real data</div></div>
-<div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">4</div><b>Plan</b><div class="fs-14 c-soft">Beads, attacked by a council</div></div>
-<div class="bg-amber-tint b-amber-line r-10 p-14"><div class="mono fs-13 c-amber-deep">5 · gate</div><b>Approve</b><div class="fs-14 c-soft">Once per slice of work</div></div>
-<div class="bg-teal-tint b-teal-line r-10 p-14"><div class="mono fs-13 c-teal-deep">6 · per bead</div><b>Build, review, land</b><div class="fs-14 c-soft">The loop above</div></div>
-<div class="bg-amber-tint b-amber-line r-10 p-14"><div class="mono fs-13 c-amber-deep">7 · gate</div><b>Accept</b><div class="fs-14 c-soft">Judge the result in the real app</div></div>
+<div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">1</div><b>Define</b><div class="fs-14 c-soft">Problem &amp; target outcome</div></div>
+<div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">2</div><b>Design</b><div class="fs-14 c-soft">Tradeoffs &amp; spikes</div></div>
+<div class="bg-amber-tint b-amber-line r-10 p-14"><div class="mono fs-13 c-amber-deep fw-600">3 · Gate</div><b>Validate</b><div class="fs-14 c-soft">Test prototype on real data</div></div>
+<div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">4</div><b>Plan</b><div class="fs-14 c-soft">Beads attacked by council</div></div>
+<div class="bg-amber-tint b-amber-line r-10 p-14"><div class="mono fs-13 c-amber-deep fw-600">5 · Gate</div><b>Approve</b><div class="fs-14 c-soft">Sign off once per slice</div></div>
+<div class="bg-teal-tint b-teal-line r-10 p-14"><div class="mono fs-13 c-teal-deep fw-600">6 · Loop</div><b>Build &amp; land</b><div class="fs-14 c-soft">Per-bead factory loop</div></div>
+<div class="bg-amber-tint b-amber-line r-10 p-14"><div class="mono fs-13 c-amber-deep fw-600">7 · Gate</div><b>Accept</b><div class="fs-14 c-soft">Verify in the real app</div></div>
 </div>
 <p class="m-0 c-soft">The maintainer approves plans and outcomes, not every diff.</p>
 </section>
 
 <section class="mw-1120 mx-auto p-16-32-40 d-flex col gap-18">
-<div class="d-flex wrap gap-12 ai-center"><h2 class="m-0 fs-32 ls-n01">How the factory will be judged</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Planned · no numbers yet</span></div>
-<p class="m-0 c-soft mw-760">The factory is an experiment too. Every bead leaves a record, and when a group of beads (an epic) closes, the orchestrator posts one summary from it. Seats and rules change only when those numbers support it.</p>
+<div class="d-flex wrap gap-12 ai-center"><h2 class="m-0 fs-32 ls-n01">How the factory will be scored</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Planned · no numbers yet</span></div>
+<p class="m-0 c-soft mw-760">Every bead will leave structured telemetry. When a slice epic closes, the orchestrator will publish a rollup so seat assignments and rules evolve based on real evidence.</p>
 <div class="d-grid cols-fit-190 gap-12 fs-15">
-<div class="bg-ink c-mist-3 r-12 p-18"><b>Blockers only one reviewer caught</b><div class="c-mist-2">What each reviewing model found that CI and the other reviewer missed. This decides whether a seat earns its place.</div></div>
-<div class="bg-white b-line r-12 p-18"><b>Time per stage</b><div class="c-soft">From claim to landing, for each bead.</div></div>
-<div class="bg-white b-line r-12 p-18"><b>Review and fix rounds</b><div class="c-soft">Per bead, by the model that built it.</div></div>
-<div class="bg-white b-line r-12 p-18"><b>Model cost</b><div class="c-soft">Per seat. A missing figure is recorded as unknown, never zero.</div></div>
-<div class="bg-white b-line r-12 p-18"><b>Size and CI</b><div class="c-soft">Lines changed at landing, CI runs and failures.</div></div>
+<div class="bg-ink c-mist-3 r-12 p-18"><b>Unique blockers caught</b><div class="c-mist-2">Defects a reviewer found that CI and the other reviewer missed. This decides whether a seat earns its keep.</div></div>
+<div class="bg-white b-line r-12 p-18"><b>Stage cycle time</b><div class="c-soft">Elapsed time from bead claim to main-branch landing.</div></div>
+<div class="bg-white b-line r-12 p-18"><b>Fix rounds</b><div class="c-soft">Review-to-fix iterations per bead, grouped by builder model.</div></div>
+<div class="bg-white b-line r-12 p-18"><b>Model cost</b><div class="c-soft">Tracked per seat; missing figures stay recorded as unknown, never zero.</div></div>
+<div class="bg-white b-line r-12 p-18"><b>Diff size &amp; CI</b><div class="c-soft">Lines landed, CI retries, and failure rates.</div></div>
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-16-32-56 d-flex col gap-20">
 <div class="d-flex wrap gap-8-32 jc-between ai-baseline">
-<h2 class="m-0 fs-32 ls-n01">The default seats</h2>
+<h2 class="m-0 fs-32 ls-n01">Default model seats</h2>
 <a href="${REPO}/blob/main/.agents/seats.json" class="mono fs-13">Rendered from .agents/seats.json</a>
 </div>
 <div class="ofx-auto bg-white b-line r-12">
 <table class="collapse w-full minw-640 fs-15">
-<thead><tr class="ta-left mono fs-13 c-muted"><th class="p-14-18 fw-500">Kind of work</th><th class="p-14-18 fw-500">Builder</th><th class="p-14-18 fw-500">Reviewers</th></tr></thead>
+<thead><tr class="ta-left mono fs-13 c-muted"><th class="p-14-18 fw-500">Seat</th><th class="p-14-18 fw-500">Builder</th><th class="p-14-18 fw-500">Reviewers</th></tr></thead>
 <tbody>
 ${v.seats.map((s) => `<tr class="bt-line"><td class="p-14-18"><b>${e(s.seat)}</b><div class="c-muted fs-14">${e(s.when)}</div></td><td class="p-14-18">${e(s.builder)}<div class="mono fs-12 c-muted">${e(s.bv)}</div></td><td class="p-14-18">${e(s.reviewers)}<div class="mono fs-12 c-muted">${e(s.rv)}</div></td></tr>`).join('')}
 </tbody>
 </table>
 </div>
 <div class="d-grid cols-fit-280 gap-16">
-<div class="bt-2-ink pt-10"><b>Ordinary code: one reviewer.</b><div class="c-soft fs-15">From a different provider than every model that wrote a commit on the bead.</div></div>
-<div class="bt-2-ink pt-10"><b>High-risk code: two reviewers, two providers.</b><div class="c-soft fs-15">Credentials, the store, Send, the local server, and the factory's own scripts.</div></div>
-<div class="bt-2-ink pt-10"><b>The rules themselves: a council, then two passes.</b><div class="c-soft fs-15">A change to how the factory reviews or lands is attacked by a council first, then needs two passes on the exact commit from two providers other than the builder's. Other Markdown the maintainer approved may land unreviewed.</div></div>
+<div class="bt-2-ink pt-10"><b>Ordinary code: one reviewer</b><div class="c-soft fs-15">Must come from a different provider than every model that authored a commit on the bead.</div></div>
+<div class="bt-2-ink pt-10"><b>High-risk code: two reviewers, two providers</b><div class="c-soft fs-15">Covers credentials, the command allowlist, SQLite storage, chat Send, the localhost server, diagnostics, and the factory scripts.</div></div>
+<div class="bt-2-ink pt-10"><b>Process rules: council plus two passes</b><div class="c-soft fs-15">Changes to review or landing rules go through a council critique first, then require two exact-commit passes from other providers. Other Markdown approved by the maintainer may land unreviewed (still checked as Markdown-only for one exact commit outside high-risk paths).</div></div>
 </div>
-<p class="m-0 c-soft mw-760">A model's provider is read from what the runtime reported, never from what a model says about itself. The repository's files call a provider a vendor. This guards against honest mistakes, not a dishonest agent: every agent runs under one account.</p>
-<div class="bl-3-teal p-4-0-4-16 c-soft mw-820"><b>Why these models sit in these seats.</b> In SPI Code's month, MAI held up on logic and struggled with layout: a median of 146 minutes to fix a large window change against 64 for Opus. Sol needed fewer fix rounds than MAI on high-risk work, 1.33 against 2.25, though on four changes each, which is weak evidence. Gemini 4 Neon has no review record yet. Slice 0 logs the blockers each reviewer alone catches, and the table changes if Neon adds none.<div class="mono fs-12 c-muted mt-6">Measured in SPI Code · not yet measured here</div></div>
+<p class="m-0 c-soft mw-760">A model's provider comes from the runtime metadata (called "vendor" in the repo's JSON), never from self-reported text. Because all agents share one local account, this guards against process slips rather than a malicious agent.</p>
+<div class="bl-3-azure bg-white b-line r-8 p-14-18 c-soft mw-820"><b>Why these specific models?</b> Over SPI Code's month, MAI Code 2 handled logic well but struggled with layout fixes (146 min median on large UI updates vs. 64 min for Opus). GPT-6.2 Sol averaged fewer fix rounds than MAI on high-risk beads (1.33 vs. 2.25 across four beads each, a small sample). Gemini 4 Neon starts with no history here; Slice 0 tracks unique blockers caught per reviewer and adjusts seats if Neon adds none.<div class="mono fs-12 c-muted mt-6">Measured in SPI Code · re-evaluated starting in Slice 0</div></div>
 </section>
 
 <section class="bg-white bt-line">
 <div class="mw-1120 mx-auto p-48-32 d-flex col gap-16">
-<h2 class="m-0 fs-26">Rules that never bend</h2>
+<h2 class="m-0 fs-26">Non-negotiable rules</h2>
 <div class="d-grid cols-fit-230 gap-12-24">
-<div>Only the landing script moves the main branch. Until it exists, the orchestrator lands by hand, by one written procedure.</div>
-<div>A broken main comes first. Nothing else lands until it is green.</div>
-<div>Nothing here may write to the programs it watches.</div>
-<div>No AI attribution in any commit.</div>
+<div>Only scripts/land moves main (or the orchestrator following the written procedure until Slice 0 lands the script).</div>
+<div>A broken main stops the line. Nothing else lands until main is green.</div>
+<div>Nothing in this repository may ever write to GitHub or GitLab OSDU programs.</div>
+<div>No AI attribution or Co-authored-by trailers in commits.</div>
 </div>
 </div>
 </section>`;

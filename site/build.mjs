@@ -6,6 +6,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from './src/layout.mjs';
+import { MARK_SVG } from './src/ui/icons.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, 'src');
@@ -21,6 +22,7 @@ const context = {
 await rm(dist, { recursive: true, force: true });
 await mkdir(join(dist, 'assets'), { recursive: true });
 await cp(join(src, 'assets'), join(dist, 'assets'), { recursive: true });
+await writeFile(join(dist, 'assets', 'mark.svg'), MARK_SVG);
 // Demos run the same modules in the browser that render them here.
 await cp(join(src, 'ui'), join(dist, 'assets', 'ui'), { recursive: true });
 await cp(join(src, 'data'), join(dist, 'assets', 'data'), { recursive: true });

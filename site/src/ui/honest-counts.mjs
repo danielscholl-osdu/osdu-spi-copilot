@@ -1,6 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { e } from './html.mjs';
+import { brandMark } from './icons.mjs';
 
 const SOURCES = [
   { id: 'gh', label: 'GitHub pull requests' },
@@ -93,7 +94,7 @@ ${v.allRead ? '' : `<div class="mt-auto bg-red-tint c-red-deep r-8 p-10-12 fs-15
 </div>
 
 <div class="fx-1-1-250 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-10" aria-live="polite">
-<div class="mono fs-13 c-mist">SPI Watch</div>
+<div class="d-iflex ai-center gap-8 mono fs-13 c-mist">${brandMark(18)}SPI Watch</div>
 <div class="mono fs-112 lh-1 fw-600 ${v.honestTone}">${e(v.honest)}</div>
 <div class="fs-20 fw-700">${e(v.honestLabel)}</div>
 <div class="d-flex col gap-4 fs-14 c-mist-2 bt-night-line pt-10 mt-6">

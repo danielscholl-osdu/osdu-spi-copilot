@@ -1,6 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { e } from './html.mjs';
+import { brandMark, icon } from './icons.mjs';
 
 // A drawing of the Today view (docs/visual-design.md), not the extension. All data is illustrative.
 
@@ -109,7 +110,7 @@ export const actions = {
     return { ...rest, ask: false, sent: false, notice: `The product would delete the saved draft for ${name}. This button is the only thing that removes a draft.` };
   },
   copy: say('Nothing was copied here. The product would report "Copied; nothing sent". Clipboard writes worked in the probe, so Copy is the fallback if Send cannot be proven.'),
-  send: (state) => ({ ...state, sent: true, notice: 'Nothing was sent here. What the product reports depends on which way of sending survives slice 6: a direct send would say "Queued", never "Answered"; staging would say "Staged in composer".' }),
+  send: (state) => ({ ...state, sent: true, notice: 'Nothing was sent here. What the product reports depends on which way of sending survives Slice 6: a direct send would say "Queued", never "Answered"; staging would say "Staged in composer".' }),
   sweep: (state) => ({
     ...state,
     notice: state.scenario === 'first'
@@ -118,11 +119,16 @@ export const actions = {
   }),
 };
 
+export function after(act, root) {
+  if (act === 'ask') root.querySelector('textarea[data-model]')?.focus();
+  else if (act === 'keep' || act === 'del') root.querySelector('[data-act="ask"]')?.focus();
+}
+
 function askPanel(state, row, reading, partial) {
   const evidence = partial ? row.evidence : [...row.evidence, ['Upstream merge request', row.upstream]];
   const packed = partial ? `${evidence.length} rows · 1 omitted` : `${evidence.length} rows · nothing omitted`;
-  return `<div class="b-teal r-8 p-10 d-flex col gap-8 bg-white">
-<div class="d-flex wrap gap-4-10 jc-between ai-baseline"><span class="fw-600">Ask about this</span><button type="button" data-act="keep" class="minh-32 p-0-8 b-0 bg-none c-host-muted">Keep draft</button></div>
+  return `<div class="b-azure r-8 p-10 d-flex col gap-8 bg-white">
+<div class="d-flex wrap gap-4-10 jc-between ai-baseline"><span class="fw-600 d-iflex ai-center gap-6">${icon('sparkle', 13, 'c-copilot')}Ask about this</span><button type="button" data-act="keep" class="minh-32 p-0-8 b-0 bg-none c-host-muted">Keep draft</button></div>
 <div class="d-flex wrap gap-0-8 host-mono fs-12 c-host-muted"><span class="nowrap">${e(row.name)} · Service</span><span class="nowrap">rev ${reading.rev} · swept ${reading.at}</span></div>
 <textarea rows="3" aria-label="Your question, editable" data-model="${draftKey(row.name)}" class="b-host-line r-6 p-8 bg-host-surface c-host-ink resize-v w-full bbox">${e(state[draftKey(row.name)] ?? row.question)}</textarea>
 <div class="d-flex wrap gap-4-10 jc-between fs-12 c-host-muted"><span>Question saved</span><span>Evidence · ${packed}</span></div>
@@ -132,7 +138,7 @@ ${evidence.map(([what, fact]) => `<div><span class="c-host-muted">${e(what)}</sp
 ${partial ? '<div class="bl-3-amber-line pl-8 c-amber-deep fs-12">Omitted: the upstream merge request. GitLab was not read, and the question says so.</div>' : ''}
 <div class="d-flex wrap gap-8 jc-between">
 <button type="button" data-act="del" data-arg="${e(row.name)}" class="minh-40 p-0-10 b-0 bg-none c-red">Delete draft</button>
-<span class="d-flex gap-8"><button type="button" data-act="copy" class="minh-40 p-0-14 r-6 b-host-line bg-host-surface c-host-ink fw-600">Copy</button><button type="button" data-act="send" class="minh-40 p-0-16 r-6 b-teal bg-teal c-white fw-600">Send</button></span>
+<span class="d-flex gap-8"><button type="button" data-act="copy" class="minh-40 p-0-14 r-6 b-host-line bg-host-surface c-host-ink fw-600">Copy</button><button type="button" data-act="send" class="minh-40 p-0-16 r-6 b-azure bg-azure c-white fw-600">Send</button></span>
 </div>
 </div>`;
 }
@@ -144,7 +150,7 @@ function fleetRow(state, group, row, reading, partial) {
 <div><div class="fs-12 c-host-muted">Known evidence</div>${e(row.known(reading.at))}</div>
 <div class="${partial ? 'bl-3-amber-line pl-8 c-amber-deep' : 'c-host-muted'}"><div class="fs-12">Missing evidence</div>${partial ? 'The upstream merge request on GitLab. That source was not read in this sweep.' : 'None. Every source behind this claim was read.'}</div>
 <div><div class="fs-12 c-host-muted">Next step</div>Inspect the first failed attempt, or ask Copilot.</div>
-${state.ask ? askPanel(state, row, reading, partial) : '<div><button type="button" data-act="ask" class="minh-40 p-0-14 r-6 b-teal bg-white c-teal fw-600">Ask about this</button></div>'}
+${state.ask ? askPanel(state, row, reading, partial) : '<div><button type="button" data-act="ask" class="minh-40 p-0-14 r-6 b-azure bg-white c-azure fw-600">Ask about this</button></div>'}
 </div>`;
   return `<div class="cs-row${open ? ' open' : ''}">
 <button type="button" class="cs-head" data-act="toggle" data-arg="${e(row.name)}" aria-expanded="${open}">
@@ -183,7 +189,7 @@ ${Array.from({ length: 11 }, (_, i) => `<span class="cs-area${i < 4 ? ' done' : 
 ${rail.map(([stage, value, tone]) => `<div><span class="c-host-muted">${stage}</span><span class="${tone}">${value}</span></div>`).join('\n')}
 </div>
 
-<div class="d-flex gap-14 bb-host-line" role="group" aria-label="Today lists"><span class="p-6-0 fw-600 bb-2-teal">Yours</span><button type="button" data-act="forks" class="minh-32 p-0 b-0 bg-none c-host-muted">Forks</button></div>
+<div class="d-flex gap-14 bb-host-line" role="group" aria-label="Today lists"><span class="p-6-0 fw-600 bb-2-azure">Yours</span><button type="button" data-act="forks" class="minh-32 p-0 b-0 bg-none c-host-muted">Forks</button></div>
 
 ${calm ? `<div class="p-18-4 d-flex col gap-4"><span class="fs-15 fw-600">No action needed</span><span class="c-host-muted">All sources read at ${reading.at}. Nothing blocked, nothing to do.</span></div>` : GROUPS.map((group) => `<div class="d-flex col gap-6">
 <div class="d-flex gap-8 ai-baseline fs-12 fw-600 c-host-muted upper ls-04"><span>${group.name}</span><span class="tnum">${group.rows.length}${plus}</span></div>
@@ -220,13 +226,13 @@ ${[520, 360].map((px) => `<button type="button" class="pill pill-night" data-act
 
 <div class="fx-1-1-240 minw-0 d-flex col gap-16">
 
-<div class="fx-1-1-auto minh-280 b-dash-grey r-10 p-16 d-flex col gap-12">
-<div class="mono fs-12 c-soft">Copilot conversation · owned by the app · illustrative</div>
-<div class="as-end mw-85pct bg-paper-3 r-10 p-8-12 fs-15">What's blocked in SPI today?</div>
-<div class="mono fs-13 c-soft">tool · spi_brief → ${first ? 'no reading yet' : `rev ${reading.rev}`}</div>
+<div class="fx-1-1-auto minh-280 b-copilot-line bg-white r-10 p-16 d-flex col gap-12">
+<div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('sparkle', 13)}Copilot conversation · owned by host · sample data</div>
+<div class="as-end mw-85pct bg-paper-2 b-line r-10 p-8-12 fs-15">What's blocked in SPI today?</div>
+<div class="mono fs-12 c-copilot-deep bg-copilot-tint b-copilot-line r-6 p-4-12 as-start">${icon('code', 12)} spi_brief → ${first ? 'no reading yet' : `rev ${reading.rev}`}</div>
 <div class="fs-15 mw-90pct">${e(CHAT[sc])}</div>
 <div class="fs-14 c-teal fw-600">${first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, rev ${reading.rev}.`}</div>
-${state.sent ? '<div class="b-dash-amber bg-amber-tint c-amber-ink r-10 p-12 fs-14"><b>Your question and its evidence would arrive here.</b> How it appears, and whether the model uses the evidence, is unproven until slice 6.</div>' : ''}
+${state.sent ? '<div class="b-dash-amber bg-amber-tint c-amber-ink r-10 p-12 fs-14"><b>Your question and its evidence would arrive here.</b> How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>' : ''}
 <div class="mt-auto b-line-strong bg-paper r-10 p-12 fs-14 c-muted">The app's own message box. SPI Watch never adds a second one.</div>
 </div>
 
@@ -256,8 +262,8 @@ ${points.map((point) => `<li>${e(point)}</li>`).join('\n')}
 
 <div class="cs-canvas cs-w${state.width}${narrow ? ' cs-narrow' : ''}">
 
-<div class="d-flex wrap gap-4-12 ai-baseline jc-between p-10-14 bb-host-line">
-<div class="d-flex wrap gap-4-10 ai-baseline"><span class="fw-700">SPI Watch</span><span class="c-host-muted">osdu-spi · 13 forks</span></div>
+<div class="d-flex wrap gap-4-12 ai-center jc-between p-10-14 bb-host-line">
+<div class="d-flex wrap gap-8 ai-center">${brandMark(20)}<span class="fw-700">SPI Watch</span><span class="c-host-muted">osdu-spi · 13 forks</span></div>
 <span class="host-mono fs-12 c-host-muted nowrap">${first ? 'no reading yet' : `rev ${reading.rev} · swept ${reading.at}`}</span>
 </div>
 

@@ -1,6 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { e } from './html.mjs';
+import { icon } from './icons.mjs';
 
 // A simulation of the written landing rules (docs/sdlc.md, .agents/seats.json "rules").
 // `props.models` is [{ id, label, provider }], taken from .agents/seats.json when the site is built.
@@ -88,7 +89,7 @@ ${group('CI on that commit', 'ci', [
 ])}
 </div>
 <div class="fx-1-1-340 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-14 as-start" aria-live="polite">
-<div class="mono fs-13 c-mist">The landing check</div>
+<div class="d-iflex ai-center gap-6 mono fs-13 c-mist">${icon('shield', 14, failed ? 'c-paper' : 'c-teal-bright')}Landing gate result</div>
 <div class="mono fs-64 lh-1 fw-600 ${failed ? 'c-paper' : 'c-teal-bright'}">${failed ? 'Refused' : 'Lands'}</div>
 <div class="fs-16">${e(failed ? failed.why : 'Every check holds. The main branch moves to this commit and the bead closes.')}</div>
 <div class="d-flex col gap-8 bt-night-line pt-14">

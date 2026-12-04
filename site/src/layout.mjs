@@ -1,20 +1,20 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { e } from './ui/html.mjs';
+import { brandMark, icon } from './ui/icons.mjs';
 
 export const REPO = 'https://github.com/danielscholl-osdu/osdu-spi-copilot';
 
-/** The one place the project's stage is stated. Every page shows it. */
+/** Single source of truth for the project's current phase. Shown once in the top bar. */
 const STAGE = {
-  headline: 'Design stage. No product code yet.',
-  detail:
-    'Pages, and the claims on them that need it, are marked with how far they have got: designed, documented, observed or unproven.',
+  headline: 'Design stage',
+  detail: 'Next milestone: Slice 0 host probe (no product code yet).',
 };
 
 export const TRACKS = [
   { name: 'Start', pages: [['index', 'Overview']] },
   { name: 'The extension', pages: [['honest-counts', 'Honest counts'], ['canvas-study', 'Canvas study']] },
-  { name: 'The platform', pages: [['platform', 'What you can build'], ['findings', 'Findings'], ['design', 'The design']] },
+  { name: 'The platform', pages: [['platform', 'What you can build'], ['findings', 'Findings'], ['design', 'Architecture']] },
   { name: 'The factory', pages: [['factory', 'How we build it']] },
 ];
 
@@ -58,13 +58,14 @@ export function layout(page, body) {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="stage"><div class="stage-in"><b>${e(STAGE.headline)}</b> ${e(STAGE.detail)}</div></div>
+<div class="stage"><div class="stage-in"><div class="stage-lead"><span class="stage-dot" aria-hidden="true"></span><span><b>${e(STAGE.headline)}</b> · ${e(STAGE.detail)}</span></div><a class="stage-link" href="index.html#roadmap">View 11-slice plan ${icon('arrowRight', 13)}</a></div></div>
 <header class="site-head">
 <div class="site-head-in">
-<a class="brand" href="index.html"><span class="brand-mark">2+</span>SPI Watch</a>
+<a class="brand" href="index.html">${brandMark(34)}<span class="brand-text"><span class="brand-name">SPI Watch</span><span class="brand-sub">Azure OSDU · Copilot Extension</span></span></a>
 <nav class="site-nav" aria-label="Site">
 ${nav(page.slug)}
 </nav>
+<a class="gh-pill" href="${REPO}">${icon('github', 15)}GitHub</a>
 </div>
 </header>
 <main id="main">
@@ -73,10 +74,10 @@ ${body}
 <footer class="site-foot">
 <div class="site-foot-row">
 <span>${page.source}</span>
-<a href="${page.next[0]}">${e(page.next[1])}</a>
+<a class="d-iflex ai-center gap-6 fw-600 td-none" href="${page.next[0]}">${e(page.next[1])} ${icon('arrowRight', 14)}</a>
 </div>
 <div class="site-foot-row site-foot-fine">
-<span>The specification lives in the repository. This site explains it, and is made outside the factory.</span>
+<span>The full specification lives in the repository. This site gives engineers and stakeholders the high-level view, and is maintained outside the factory.</span>
 <span>MIT · Copyright 2026, Daniel Scholl · <a href="${REPO}">Source on GitHub</a></span>
 </div>
 </footer>
