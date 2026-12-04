@@ -17,6 +17,8 @@ GitHub Copilot app
 └────────────────┴───────────────────────────┴──────────────────────────────────┘
 ```
 
+**New here? Start with the site:** <https://danielscholl-osdu.github.io/osdu-spi-copilot/>. It explains the extension, what the Copilot app lets you build, and the software factory that builds this, with working demos. The Markdown in this repository is the specification the site explains.
+
 ## What SPI Watch gives you
 
 - **Five focused operational views:** **Today** (Blocked, To do, Automation, Backlog, Activity, and a Forks matrix), **Service**, **Environment**, **Upstream**, and first-class **Evidence**.

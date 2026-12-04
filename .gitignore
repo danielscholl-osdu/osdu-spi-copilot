@@ -22,3 +22,6 @@ Desktop.ini
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Built site (published by .github/workflows/pages.yml, never committed)
+site/dist/
