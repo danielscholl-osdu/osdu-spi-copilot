@@ -1,18 +1,28 @@
 # SPI Watch: development plan
 
-**Status:** v0.4, 3 December 2026, written against [architecture v0.7](architecture.md). Replaces v0.3: the host probes are folded into the slices instead of a separate probe step, and work is tracked in beads (§4). No product code exists yet.
+*Part 5 of the [SPI Watch documentation](README.md). Builds on [Visual and interaction design](visual-design.md).*
 
-**The problem this plan solves.** The canvas renders inside the Copilot app, where neither a terminal agent nor CI can see it. So almost every check runs outside the app, against a real browser and a fake SDK. What only the host can show is small, scripted and read through a diagnostics tool. Because SPI Watch is an experiment, the host questions are answered by the real extension as early as each design needs them, and every result lands in the [findings log](findings.md).
+**Status:** Design v0.7, 3 December 2026, aligned with [architecture.md](architecture.md). Work is tracked in a private bead database ([§4](#4-work-tracking)). No product code exists yet.
 
-**Weight.** This is an experiment, not a product. One CI platform, no soak runs, no screenshot baselines, and no release gates. The architecture's §12 checks guide the tests; its §13 scenarios and stop rule decide whether to keep going.
+## The big picture
 
-## 1. Checks behind this plan
+**Why this plan is structured the way it is.** The SPI Watch canvas renders inside the Copilot desktop app, where neither a terminal agent nor CI can see it. Because of that, almost all verification runs *outside* the app against a fake Copilot SDK, real `node:sqlite`, recorded `gh`/`glab` fixtures, and Playwright in headless Edge. Only the pieces that genuinely require the real Copilot desktop host run inside the app: small, scripted checks measured through a read-only diagnostics tool (`spi_watch_diagnostics`).
 
-From plan v0.1 (one Windows machine, Copilot CLI 1.0.120, app runtime 1.0.119-3):
+**Build order at a glance ([§5](#5-slices)):**
+1. **Prove the host won't break the design first (Slice 0):** build the repo skeleton, fake-SDK dev host, CI, and a standalone process-model probe to verify whether multi-minute checkpointed sweeps survive `/clear` and session switches.
+2. **Port the core & take a live reading (Slices 1–3):** copy and prune the `spi-code` domain/collectors, wire up SQLite + per-area sweep checkpoints, run the first live sweep, and verify light/dark/narrow layout in the real Copilot app.
+3. **Build the operator experience (Slices 4–8):** Today, Evidence, Service, Environment, **Ask about this** (settling the native **Send** variant at Slice 6), durable drafts, and Upstream/GitLab.
+4. **Push the host boundaries & write up the verdict (Slices 9–10):** probe session-start hooks, `/spi` commands, and Dynamic Workflows, then complete [findings.md](findings.md).
+
+**Weight.** This is an experiment, not a production release: one CI platform (`windows-latest`), no soak runs, no pixel-diff baselines, and no release gates. Architecture [§12](architecture.md#12-checks) guides the tests; [§13](architecture.md#13-goal-1-scenarios-and-stop-rule) (scenarios and stop rule) decides whether to keep going.
+
+## 1. Early host checks behind this plan
+
+Verified on one Windows machine (Copilot CLI 1.0.120, app runtime 1.0.119-3). Check IDs are stable references; gaps reflect checks retired or folded into later items:
 
 | ID | Finding | Status |
 |---|---|---|
-| V1 | The built spike runs under a fake SDK; its canvas renders in headless Edge at 360, 520 and 960 px in both themes | Verified |
+| V1 | A built extension bundle runs under a fake SDK; its canvas renders in headless Edge at 360, 520 and 960 px in both themes | Verified |
 | V2 | axe-core runs inside the page despite the strict CSP | Verified |
 | V4 | Playwright can use system Edge (`channel: "msedge"`); no browser download | Verified |
 | V5 | `copilot -p` starts a dormant extension when its tool is called. One run: 29 s, one premium request. `--output-format json` gives JSONL | Verified |
@@ -68,17 +78,17 @@ There is no `SPI_CODE_DIR` and no sibling checkout. Copied code lives here with 
 | `pnpm test` | L0, L1, L2 |
 | `pnpm test:ui` | L3 |
 | `pnpm test:runtime` | L4 (opt-in; spends premium requests) |
-| `scripts/check --quick` | Lint, typecheck, headers, source scans and the tests the diff reaches. What a builder runs before pushing |
-| `scripts/check --static` | Lint, typecheck, headers, source scans; no tests. What `scripts/land` runs after its rebase |
-| `scripts/check` | Everything: `test` and `test:ui`. CI runs it; nobody runs it locally |
+| `node scripts/check.mjs --quick` | Lint, typecheck, headers, source scans and the tests the diff reaches. What a builder runs before pushing |
+| `node scripts/check.mjs --static` | Lint, typecheck, headers, source scans; no tests. What `scripts/land` runs after its rebase |
+| `node scripts/check.mjs` | Everything: `test` and `test:ui`. CI runs it; nobody runs it locally |
 | `pnpm sweep:live` | One live sweep from the dev host against your real `gh`/`glab` sign-in; prints duration, GraphQL cost, calls and per-area time |
-| `pnpm capture` | Records `gh`/`glab` output from a live sweep into `fixtures/exec/`, redacted, for L2 replay |
+| `pnpm capture` | Records `gh`/`glab` output from a live sweep to a local, git-ignored scratch folder with credentials redacted. Raw live captures are never committed; checked-in replay fixtures under `fixtures/exec/` preserve the exact JSON response shapes using entirely synthetic values |
 | `pnpm run install:user` | Builds and copies to `~/.copilot/extensions/spi-watch` |
 | `pnpm run uninstall` | Removes the install and keeps the data folder |
 
 ### Fake-SDK dev host
 
-`testkit` grows spike 1's fake SDK into a reusable host. It:
+`testkit` provides a reusable fake-SDK dev host. It:
 
 - loads the **built** `extension.mjs` with the SDK import pointed at the fake;
 - sets `COPILOT_HOME` to a temporary folder;
@@ -110,14 +120,13 @@ Never chat content, tokens, canvas URLs, environment values or file contents. An
 
 ## 4. Work tracking
 
-Work moves the way it does in spi-code, scaled to a one-machine experiment. The process is copied and owned here, like the code: `AGENTS.md` points each role to its start, `docs/sdlc.md` has the flow, `.agents/orchestration/` the orchestrator guide and rules, `.agents/seats.json` who builds and reviews, `.agents/skills/` the steps.
+Work moves through a small, bead-driven workflow scaled to a one-machine experiment. See [How we build it (SDLC)](sdlc.md) for the full roles, review tiers, and landing rules, and `.agents/` for the executable agent instructions and model seats.
 
-- **Beads.** `bd`, prefix `spiwatch`. One epic per slice, created up front. An epic is broken into beads only when it starts.
-- **Where the beads live.** The working copy is the main checkout's `.beads/`, git-ignored; every worktree finds it through git's common directory. It syncs with `bd sync` to the private repository `osdu-spi-copilot-beads` (`refs/dolt/data`). This code repository will be public, so nothing from the beads is ever copied into it.
-- **Machines.** Any machine with the same `bd` version can sync. Landing happens on the Windows machine, where the Copilot app runs.
-- **Flow.** Breakdown → attacked by a two-vendor council → your approval once per epic → builders (pinned Copilot models) in their own worktrees → review by another vendor (`risk:high`: two seats from two vendors) → `scripts/land`. The orchestrator is Claude Code or the Copilot app on Fusion; it never builds or records a pass.
-- **Host questions** become beads in the slice that needs the answer. Their in-app runs happen at a `decision` checkpoint bead, which blocks the next wave and checks the stop rule (architecture §13).
-- **Probes** that only produce an answer are `spike` beads: they push a branch, write the answer on the bead, and never land.
+- **Beads.** We track work in a private bead database (`bd`), kept completely separate from this public code repository. Nothing from the bead database (or its contents) is ever committed here.
+- **One epic per slice.** Each slice below is tracked as a single epic and broken down into implementation beads only when that slice starts.
+- **Flow.** Breakdown → attacked by a two-vendor council → maintainer approval once per epic → builders (pinned Copilot models) in isolated worktrees → independent review by another vendor (`risk:high`: two seats from two vendors) → `scripts/land`. Landing happens on the Windows machine where the Copilot desktop app runs.
+- **Host questions and checkpoints.** Unverified host questions become probe beads in the slice that needs the answer. Their in-app runs happen at a `decision` checkpoint bead that blocks the next wave and checks the stop rule ([architecture §13](architecture.md#13-goal-1-scenarios-and-stop-rule)).
+- **Spikes.** Probes that only produce an answer are non-landing `spike` beads: they push a branch, record the finding, and never land.
 
 | Host question (architecture §14) | Answered in |
 |---|---|
@@ -132,15 +141,15 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 
 | # | Slice | Delivers | Proven at | Demonstration |
 |---|---|---|---|---|
-| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer` and token-cost spikes. `spike/` and `spike2/` deleted | L0, L2, L5, L6 | First, a stop-rule checkpoint on a spike: do sweep-length jobs complete across `/clear` and conversation switches? Then the empty canvas opens in the app; `defer` and token cost recorded in findings |
+| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer` and token-cost spikes | L0, L2, L5, L6 | First, a stop-rule checkpoint on a spike: do sweep-length jobs complete across `/clear` and conversation switches? Then the empty canvas opens in the app; `defer` and token cost recorded in findings |
 | 1 | **Copied domain and store** | `domain` and `store` packages, the ADE replacements (architecture §2), golden fixtures, migrations, snapshot publish and read, read tools answering from a fixture snapshot | L1, L2 | A tool and the canvas header report the same key; golden tests green |
 | 2 | **First live reading** | Exec adapter and allowlist, consent screen, profile setup, GitHub collectors (`fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `template`, `security`, `auth`), lease, per-area checkpoints and resume, sweep job with progress, cadence from measured duration, recorded-exec tests | L0, L1, L2, live | `pnpm sweep:live` publishes a real reading. A sweep killed mid-run resumes. Duration, GraphQL cost and projection time recorded |
 | 3 | **Host walking skeleton** | `run_self_check`, the L5 prompt file, first host run sheet | L4, L5, L6 | Light, dark and narrowest width recorded; a live sweep inside the host, timed |
-| 4 | **Today** | Today (Yours and Forks), inline rows, footer with sweep time and **Sweep now**, all reading states | L1, L3, axe | S1 and S5 run in the app |
+| 4 | **Today** | Today (Yours and Forks), inline rows, footer with sweep time and **Sweep now**, all reading states | L1, L3, axe | S1 runs live in the app; S5 runs against a missing-source fixture (and GitHub auth gap) until live GitLab lands in slice 8 |
 | 5 | **Evidence, Service, Environment** | Evidence page with its return contract; Service overview; Environment | L1, L3 | Notice → inspect → evidence → back, on a live reading |
 | 6 | **Ask about this** | `spi_pack_context`, review panel, **Send** with a switch between the three variants, **Copy**, stale-context Send, Send receipts and uncertain outcomes | L2, L3, L5 | Checkpoint: the Send variant chosen; S2 and S4 run in the app; stop rule checked |
 | 7 | **Durable drafts** | Per-subject drafts, conditional writes, save states, drafts list, delete by hand | L2 (kill and two-process), L3, L6 | A draft survives a kill and an app restart |
-| 8 | **Upstream and the rest** | GitLab collector (`upstream`), `radar`, release notes, security cadence; Upstream view | L1, L2, L3, live | S3 runs in the app |
+| 8 | **Upstream and the rest** | GitLab collector (`upstream`), `radar`, release notes, security cadence; Upstream view | L1, L2, L3, live | S3 and live GitLab S5 run in the app |
 | 9 | **Boundary features** | Session-start hook (opt-in eager build), `/spi` commands, investigation workflow: each probed first as a spike bead | L2, L5 | Each feature demonstrated, or its limit recorded |
 | 10 | **Findings write-up** | `docs/findings.md` complete, with the §13 scenario results: what the Copilot app can and can't do for a product like this | Review | Read by you; decision on what's next |
 
@@ -150,7 +159,7 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 |---|---|---|
 | Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
 
-Windows specifics: Node 24 or later locally (this machine has 26); the embedded runtime and CI are Node 24, so product code uses only Node 24 APIs. `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
+Windows specifics: Node 24 or later locally; the embedded runtime and CI are Node 24, so product code uses only Node 24 APIs. `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
 
 ## 7. Risks
 
@@ -166,3 +175,7 @@ Windows specifics: Node 24 or later locally (this machine has 26); the embedded 
 | Projection blocks the event loop on a live fleet | Move it to a `worker_thread` |
 | Debug logs hold conversation content (V10) | Diagnostics are the only evidence channel. Never attach logs |
 | App updates change the extension API (it is experimental) | Re-run L4 and the L6 sheet on each app update; re-check `external_app_extensions` |
+
+---
+
+**Next:** [How we build it (SDLC)](sdlc.md) (roles, bead workflow, cross-vendor review tiers, and landing rules), plus the living [Findings log](findings.md).

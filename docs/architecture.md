@@ -1,17 +1,27 @@
 # SPI Watch: architecture
 
-**Status:** v0.7, 3 December 2026. Replaces v0.6 after an adversarial review (per-area sweep checkpoints, host questions answered early, exact allowlist, Send variants, experiment weight). v0.5.1 history is in the [design review](design-review.md). No product code yet. `spike/` and `spike2/` are throwaway probes.
+*Part 3 of the [SPI Watch documentation](README.md). Builds on [Product description](product-description.md).*
+
+**Status:** Design v0.7, 3 December 2026. No product code yet. Platform research and host-probe findings live in [research.md](research.md).
 
 ## What SPI Watch is
 
-SPI Watch is an **experiment**. It takes the domain work and concepts proven in the SPI Code ADE and rebuilds them as a GitHub Copilot app canvas extension. It has two goals:
+SPI Watch is an **experiment** that rebuilds the domain views and evidence model from **SPI Code** as a **GitHub Copilot desktop app canvas extension**. For the day-to-day user experience, start with [product-description.md](product-description.md).
 
-1. Find out how well the SPI concept works when Copilot owns the conversation and SPI owns the program's facts. §13 lists the operator scenarios that answer this.
-2. Push the boundaries of what a Copilot canvas extension can do, and record what the host allows.
+This design answers two questions:
 
-**Success** means the §13 scenarios run end to end on data SPI Watch read itself, and a [findings log](findings.md) records host capabilities and limits, each with evidence.
+1. Does the SPI model work when Copilot owns the conversation and SPI Watch owns the program's facts? ([§13](#13-goal-1-scenarios-and-stop-rule) lists the five operator scenarios that test this.)
+2. How far can a Copilot canvas extension be pushed, and where are the host's real limits?
 
-This is not a production rollout. There is no marketplace rollout gate, no operator-group sign-off and no ADE replacement decision. The checks in §12 guide the tests; they are not release gates.
+**Success** means the §13 scenarios run end to end on live readings SPI Watch took itself, and [findings.md](findings.md) documents what the host allows and blocks with concrete evidence. Because this is an experiment (not a production rollout), there are no marketplace release gates or ADE replacement sign-offs; the checks in [§12](#12-checks) guide tests rather than gate releases.
+
+### How it fits together (in one minute)
+
+When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches SPI Watch as a **session extension** (`extension.mjs`) running inside its embedded Node 24 runtime. There is no background daemon and no separate helper process. Instead:
+
+- **One shared SQLite database** in `<copilot-home>/extension-data/spi-watch/` holds everything durable (profiles, checkpointed sweep areas, published snapshots, and editable drafts), so nothing breaks when Copilot restarts an extension process on `/clear` or a session switch.
+- **One leased collector** runs read-only `gh` and `glab` commands (against a strict allowlist), checkpoints each of the 11 sweep areas as it finishes, and publishes one atomic snapshot at the end.
+- **Both surfaces read the same snapshot:** the webview canvas (served over an authenticated loopback HTTP + SSE server) and Copilot's native read tools (`spi_brief`, `spi_inspect`, `spi_evidence`, etc.) both cite the exact same `SnapshotKey`.
 
 ## Decisions
 
@@ -19,8 +29,8 @@ This is not a production rollout. There is no marketplace rollout gate, no opera
 |---|---|---|
 | Relationship to spi-code | **None at runtime or build time.** Code and concepts are copied from spi-code (MIT, same author) and owned here. Assume spi-code is not installed | SPI Watch should be shaped by its own purpose, not constrained by the ADE's layout |
 | Source of readings | **SPI Watch sweeps itself**, read-only, through `gh` and `glab` | No ADE, so no recordings to import |
-| Sweep durability | **Checkpoint each area as it finishes; publish one snapshot at the end** | Sweeps take minutes (43–718 s measured) and the host kills extensions with no grace period |
-| Extension tier | **Session extension** (`joinSession`), user-scoped | Spike 2: external app-tier packages are behind the `external_app_extensions` feature flag, which is off for this account ([findings](findings.md)) |
+| Sweep durability | **Checkpoint each area as it finishes; publish one snapshot at the end** | Sweeps take minutes (43–718 s measured) and the host kills extensions with no grace period on Windows (and 5 s `SIGTERM` grace on macOS/Linux) |
+| Extension tier | **Session extension** (`joinSession`), user-scoped | External app-tier packages are behind the `external_app_extensions` feature flag, which is off for this account ([research](research.md), [findings](findings.md)) |
 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
 | Hand-off | **Native Send**, with the variant chosen at the slice 6 checkpoint, plus Copy as fallback. Never `source: "system"` | A question the operator reviewed is a user message |
@@ -32,18 +42,18 @@ This is not a production rollout. There is no marketplace rollout gate, no opera
 
 | Source | Finding | Status |
 |---|---|---|
-| Spike 1 | Canvas opens from the agent. Loopback page, token in the URL fragment, authenticated `fetch` streaming. Agent drives the canvas through actions | Observed |
-| Spike 1 | Host theme variables reach the page only with `style-src 'unsafe-inline'`. 12 of 12 resolved in light mode | Observed, light mode only |
-| Spike 1 | `node:sqlite` works. `<copilot-home>/extension-data/` is writable. Contracts validated a 2.4 MB snapshot in 235–294 ms | Observed |
-| Spike 1 | Each reload starts a new process for the same conversation. The old one sees `stdin` end | Observed twice |
-| Spike 1 | `process.execPath` is `copilot.exe`, which refuses to run scripts, so no helper process is possible | Observed |
-| Spike 1 | `gh auth status` and `glab auth status` succeed from the extension process | Observed, one machine |
-| Spike 1 | One plain `session.send` was admitted | Admission only |
-| Spike 2 | External app-tier packages are not scanned. `external_app_extensions` is in the app's feature-flag table; no local override exists | Observed |
+| Host probe | Canvas opens from the agent. Loopback page, token in the URL fragment, authenticated `fetch` streaming. Agent drives the canvas through actions | Observed ([research](research.md)) |
+| Host probe + bundle | Host theme variables are injected as inline `<style>` tags and reach the page only with `style-src 'unsafe-inline'`. 12 of 12 resolved in light mode; 305 tokens documented in bundled `create-canvas` skill | Observed, light mode only |
+| Host probe | `node:sqlite` works. `<copilot-home>/extension-data/` is writable. Contracts validated a 2.4 MB snapshot in 235–294 ms | Observed |
+| Host probe | Each reload starts a new process for the same conversation. The old one sees `stdin` end | Observed twice |
+| Host probe | `process.execPath` is `copilot.exe`, which refuses to run scripts directly, so no standalone helper daemon is possible | Observed |
+| Host probe | `gh auth status` and `glab auth status` succeed from the extension process | Observed, one machine |
+| Host probe | One plain `session.send` was admitted | Admission only |
+| Host probe + bundle | External app-tier packages are not scanned. `external_app_extensions` is in the app's feature-flag table; no local override exists. First-party Word, Excel, and PowerPoint ship as session extensions inside plugins | Observed |
 | SDK docs | Extensions attach to the foreground session and reload on `/clear` or foreground-session replacement. Windows stops them with no grace period | Documented for the CLI; app behavior assumed the same until the slice 0 checkpoint |
 | SDK docs | Hooks, background observers and workflows must not depend on request-driven activation. An unknown `extension.json` field produces a diagnostic and forces eager start | Documented |
 | SDK docs | The host strips `GITHUB_TOKEN` from extension processes | Documented |
-| SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.extensions.sendAttachmentsToMessage`, which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented, not probed |
+| SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`), which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented; `sendAttachmentsToMessage` observed in first-party Excel |
 | spi-code sweep log | 13 sweeps on one machine: 43–718 s (median about 110 s; the first, cold sweep was the longest). GraphQL cost 45–114 points, 15–71 calls, nothing deferred | Measured in the ADE, not in this host |
 | Measured | Reading, hashing and parsing a 2.5 MB snapshot takes 15–25 ms | Measured off-host on Node 26; the host runs Node 24 |
 | Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; sweep duration inside the host | Slice checkpoints (§14) |
@@ -86,6 +96,7 @@ flowchart TB
 | `store` | SQLite access, migrations, leases, sweep checkpoints, snapshots, drafts | No |
 | `extension` | `joinSession`, tools, canvas, commands, Send, loopback server | Yes |
 | `renderer` | Copied views and the watch store, React, built by Vite | Browser only |
+| `testkit` | Fake SDK, dev host, recorded exec replay, theme fixtures (tests only, never bundled in `extension.mjs`) | Fake only |
 
 ## 2. What is copied, and what is not
 
@@ -95,12 +106,12 @@ Copy from spi-code with its MIT header kept. Slice 1 creates `docs/provenance.md
 |---|---|---|
 | Schemas | `packages/contracts` | `ViewSnapshotSchema` and the types the views need |
 | Domain rules | `packages/core`: `model`, `readings`, `brief`, `inspect`, `evidence`, `facts`, `config` | Prune to what the views, tools and packer reach |
-| Collection | `core/collect`, `core/sweep`, `core/forge.ts` (GraphQL budget, query-only check), `core/exec` (port, redaction, recorded exec for tests) | Read paths only |
-| Snapshot commit | `host/src/store/snapshots.ts` | The fenced commit. Adapt it to publish from checkpointed areas (§3) |
-| Lease use | `host/src/sweep/service.ts:548-671` | Acquire, renew during the sweep, guard every write, release. Copy the logic, not the service class |
-| Store primitives | `host/src/store/open.ts` `connect`, `shm.ts` (Windows SHM retry), `leases.ts` | Not `openStore`: it runs the ADE's migrations. spi-code sets `busy_timeout` to 5,000 ms (`open.ts:27`, `leases.ts:26`); SPI Watch sets 250 ms (§4) |
-| Projection | `host/watch/project.ts` and helpers | `projectReleases` reads notes from a file; move that to the store |
-| Tools and packing | `host/tools/spi-reads.ts`, `spi-guide.ts`, `host/threads/context/` (sweep, chip, draft, knowledge) | Keep the 6,000-byte chip and 12,000-byte result limits |
+| Collection | `packages/core/src/collect`, `sweep`, `forge.ts` (GraphQL budget, query-only check), `exec` (port, redaction, recorded exec for tests) | Read paths only |
+| Snapshot commit | `packages/host/src/store/snapshots.ts` | The fenced commit. Adapt it to publish from checkpointed areas (§3) |
+| Lease use | `packages/host/src/sweep/service.ts:548-671` | Acquire, renew during the sweep, guard every write, release. Copy the logic, not the service class |
+| Store primitives | `packages/host/src/store/open.ts` `connect`, `shm.ts` (Windows SHM retry), `leases.ts` | Not `openStore`: it runs the ADE's migrations. spi-code sets `busy_timeout` to 5,000 ms (`open.ts:27`, `leases.ts:26`); SPI Watch sets 250 ms (§4) |
+| Projection | `packages/host/src/watch/project.ts` and helpers | `projectReleases` reads notes from a file; move that to the store |
+| Tools and packing | `packages/host/src/tools/spi-reads.ts`, `spi-guide.ts`, `packages/host/src/threads/context/` (sweep, chip, draft, knowledge) | Keep the 6,000-byte chip and 12,000-byte result limits |
 | Views | `apps/window`: Today, Service, Environment, Evidence, `store/watch.ts` | Cut `threads/AskAboutThis.tsx` → `app/routes.tsx` in the copy (Today drops from 178 to ~62 files). Map `data-theme` tokens to host variables |
 
 **Replace, don't copy.** The copied code expects ADE pieces SPI Watch doesn't have:
@@ -140,14 +151,14 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 
 | Pattern | Use (spi-code `forge.ts`) | Constraint |
 |---|---|---|
-| `gh api <path>` or `gh api <path> --jq <expr>` | REST reads (`:352`, `:444`) | REST path only; no `-X`, `--method`, `-f`, `-F`, `--input` |
-| `gh api --paginate <path> --jq <expr>` | Paged REST reads (`:361`) | Same |
-| `gh api --allow-escape-sequences <path>` | Raw reads (`:368`) | Same |
-| `gh api graphql -f query=<q>` | GraphQL (`:388`) | `-f query=` is the only field; `q` must pass the query-only check |
-| `gh auth status --hostname github.com` | Sign-in check (`:435`) | Exact |
+| `gh api --hostname <host> <path>` or `gh api --hostname <host> <path> --jq <expr>` | REST reads (`:352`, `:444`) | Host from the consented profile; REST path only; no `-X`, `--method`, `-f`, `-F`, `--input` |
+| `gh api --hostname <host> --paginate <path> --jq <expr>` | Paged REST reads (`:361`) | Same |
+| `gh api --hostname <host> --allow-escape-sequences <path>` | Raw reads (`:368`) | Same |
+| `gh api --hostname <host> graphql -f query=<q>` | GraphQL (`:388`) | Host from the profile; `-f query=` is the only field; `q` must pass the query-only check |
+| `gh auth status --hostname <host>` | Sign-in check (`:435`) | Host from the consented profile; verifies the expected operator account |
 | `glab api --hostname <host> <path>` | REST reads (`:454`) | Host from the profile; same flag limits as `gh api` |
 | `glab api graphql --hostname <host> -f query=<q>` | GraphQL (`:462`) | Same query-only check. spi-code checks only `gh` queries; SPI Watch checks both |
-| `glab auth status --hostname <host>` | Sign-in check (`:480`) | Host from the profile |
+| `glab auth status --hostname <host>` | Sign-in check (`:480`) | Host from the consented profile; verifies the expected operator account |
 
 - `-f` turns `gh api` into a POST, so "GET only" is not the rule; the patterns above are. `gh run` and every other subcommand are refused.
 - The first sweep for a profile asks for consent in the canvas: which hosts, which accounts, read-only.
@@ -188,7 +199,7 @@ type SnapshotKey = {
 ```
 
 - Every tool result, canvas fetch and context record carries the `SnapshotKey`.
-- `spi_inspect`, `spi_evidence` and `spi_pack_context` take an `expectedKey` and return `snapshot_changed` on a mismatch. They never answer silently from another revision.
+- **Reconciling agent and canvas reads.** Top-level read tools such as `spi_brief` read the latest committed snapshot and return its `SnapshotKey`. Follow-up tools (`spi_inspect`, `spi_evidence`, `spi_pack_context`) take an `expectedKey` and return `snapshot_changed` on a mismatch, never answering silently from another revision. Because the extension process polls the store every 5 s and announces new keys over SSE, the canvas can trail a new publish by up to one 5 s poll; on mismatch (or when the canvas fetches the newer key), both sides reconcile explicitly by key rather than mixing two revisions.
 - **Renderer cursor.** The copied `store/watch.ts` installs a snapshot only if its cursor is higher than the last one (`watch.ts:253` in spi-code). The cursor is the store revision, so every process agrees on it. The renderer store resets on a profile or epoch change.
 - **No acknowledgement from agent reads.** Do not serve `view.acknowledge` to tools. Only a visible human action marks Today as seen.
 - **Change detection.** While a canvas is open its process polls the store every 5 s for the profile's latest revision. On change it fetches the full snapshot. There is no cross-process event bus.
@@ -240,7 +251,7 @@ Each starts as a probe in the slice that needs it. What works becomes a feature;
 | Session-start brief | `onSessionStart` returning additional context. **Needs eager start** | New conversations start knowing today's SPI state. A separate, opt-in build; default off. Measure token cost and process cost |
 | Slash commands | `CommandDefinition` | `/spi today`, `/spi sweep`, `/spi ask <subject>` |
 | Dynamic Workflows | `defineWorkflow` | A multi-step investigation of one service across sources |
-| Canvas actions | `createCanvas` actions | The agent selects, expands and prepares drafts in the canvas (proven in spike 1) |
+| Canvas actions | `createCanvas` actions | The agent selects, expands and prepares drafts in the canvas (proven in host probe) |
 
 **Send variants** (all with the default user source; never `source: "system"`):
 
@@ -248,7 +259,7 @@ Each starts as a probe in the slice that needs it. What works becomes a feature;
 |---|---|---|
 | A. Inline | `session.send({prompt, mode: "enqueue"})` with the evidence in the prompt text | How it appears; whether the model uses the evidence |
 | B. Attached | `session.send` with an `ExtensionContextAttachment` | Whether it's accepted without the runtime stamping `extensionId` and `capturedAt`, and how it appears |
-| C. Staged | `session.extensions.sendAttachmentsToMessage` stages the evidence; the operator sends | Whether the question text can be staged too, and what the operator has to do |
+| C. Staged | `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`) stages the evidence; the operator sends | Whether the question text can be staged too, and what the operator has to do |
 
 The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever wins.
 
@@ -274,10 +285,14 @@ The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever w
 ## 8. Canvas and transport
 
 - Loopback only, ephemeral port per process. A random capability token goes in the URL fragment, is exchanged for in-memory authorization and removed from history.
-- Routes come in three classes, because a browser's first navigation carries neither the fragment nor an `Origin` header. The **inert shell** (HTML and static assets) is served with no token, holds no data and checks `Host`. The **token exchange** is one `POST` carrying the fragment token with `Origin` equal to the loopback origin. **Authenticated** routes (every data route and the stream) check `Host`, `Origin` and the exchanged authorization. A reload, or a second webview for the same canvas, gets a fresh token from the host's next `createCanvas` call; the old authorization stays valid until its process exits. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
+- Routes come in three classes, because a browser's first navigation and same-origin `GET` requests normally carry neither the fragment nor an `Origin` header:
+  1. **Inert shell (`GET` HTML and static assets):** served with no token, holds no operational data, and checks `Host`.
+  2. **Token exchange (`POST`):** carries the fragment token, checks `Host`, exact loopback `Origin`, and `Content-Type: application/json`, and returns an in-memory authorization bearer token.
+  3. **Authenticated routes:** `GET` data routes and the SSE stream check `Host`, exchanged `Authorization: Bearer`, and reject any foreign `Origin` if present; state-changing `POST` routes check `Host`, exact loopback `Origin`, `Content-Type: application/json`, and exchanged `Authorization: Bearer`.
+  A reload, or a second webview for the same canvas, gets a fresh token from the host's next `open()` call (rehydration); the old authorization stays valid until its process exits. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. Inline styles are allowed only because host theme variables need them.
 - Change notifications use SSE framing over authenticated `fetch`. Subscribe, fetch the full snapshot, fetch again when a newer key is announced.
-- Budgets (self-imposed; the host's are undocumented): `canvas.open` under 1 s and never waiting on the store; actions and tools under 2 s; at most 4 host calls in flight per process, the fifth refused with `extension_busy`.
+- Budgets (self-imposed ceilings kept well below the host's documented `canvas_failure_isolation` limits of 30 s open, 5 s action/close, 8 calls in flight, and 1 GiB memory; see [research.md §4.4](research.md#44-agent-surface-and-getting-context-into-chat)): `canvas.open` under 1 s and never waiting on the store; actions and tools under 2 s; at most 4 host calls in flight per process, the fifth refused with `extension_busy`.
 - Layout is container-based: works at 520 px, usable at 360 px. Theme comes from host variables with system fallbacks.
 
 ## 9. Security and privacy
@@ -320,7 +335,7 @@ What the tests aim at. A failing check is a bug or a finding, not a release gate
 2. A missing or failed source never produces `0`, green or "No action needed".
 3. A killed sweep loses at most the area in flight, never publishes a partial snapshot, and leaves the last reading intact.
 4. Only one process collects per profile; a process that lost its lease cannot write.
-5. Tool results and the canvas header show the same `SnapshotKey`.
+5. On a steady reading (and after the canvas refreshes following a new publish), tool results and the canvas header show the same `SnapshotKey`; before refresh, follow-up reads against the prior key return `snapshot_changed`.
 6. Reads against a different revision return `snapshot_changed`.
 7. An edited draft survives reload and app restart, and a concurrent writer gets `draft_changed`, never a silent overwrite.
 8. Prepare never overwrites edited text; Send never re-packs silently.
@@ -375,3 +390,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 - `packages/host/src/sweep/service.ts:548-671`: lease acquire, renew, guard, release.
 - `apps/window/src/views/`, `components/evidence/`, `store/watch.ts`.
 - `%APPDATA%/@spi-code/desktop/sweep-budget.jsonl`: the ADE's sweep log (source of the measured durations and costs).
+
+---
+
+**Next:** [Visual and interaction design](visual-design.md) (screens, responsive breakpoints, host theming, **Ask about this**, failure states, and accessibility).

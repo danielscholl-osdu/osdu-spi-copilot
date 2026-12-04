@@ -11,10 +11,6 @@ Desktop.ini
 # Local logs
 *.log
 
-# Spike build output
-spike/node_modules/
-spike/dist/
-
 # Beads working copy (synced with bd, never committed) and bead worktrees
 .beads/
 .worktrees/

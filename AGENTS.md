@@ -32,9 +32,9 @@ If you were not given a role and are asked to change code, you are a builder wit
 
 | Path | What |
 |---|---|
-| `docs/` | Product description, architecture, development plan, findings log, sdlc |
+| `docs/` | Product description, Copilot app research, architecture, visual design, development plan, findings log, sdlc |
 | `.agents/` | Orchestration guide, rules every agent follows, seats, skills |
-| `.beads/` | The bead database's local copy (git-ignored). Synced with `bd sync` to the private `osdu-spi-copilot-beads` repository |
+| `.beads/` | The bead database's local copy (git-ignored). Synced with `bd sync` to a separate private beads repository |
 | `packages/` | `domain`, `collect`, `store`, `extension`, `renderer`, `testkit` (from slice 0) |
 | `scripts/` | `check`, `land`, `seat` and build scripts (from slice 0); run as `node scripts/<name>.mjs` |
 

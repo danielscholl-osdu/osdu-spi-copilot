@@ -1,8 +1,12 @@
-# How work moves in SPI Watch
+# How we build SPI Watch (SDLC)
 
-SPI Watch is built by a small software factory: the maintainer decides, an orchestrator runs the work, builder and reviewer agents on Copilot models do it, beads hold the record, and a script decides what reaches `main`. The process is copied from spi-code's, which built a 100,000-line app in a month, and tuned with what that month measured. It is owned here; change it through a bead.
+*Part 6 of the [SPI Watch documentation](README.md). Builds on [Development plan](development-plan.md).*
 
-```
+SPI Watch is built with a small, structured agent factory: a human maintainer sets direction and accepts outcomes, an orchestrator coordinates slices, pinned builder and reviewer models implement and audit changes in isolated worktrees, a private bead database holds the work record, and a landing script enforces checks before anything reaches `main`.
+
+The workflow adapts the process that built `spi-code`, tuned from what that run measured. It is owned here and changes through the same reviewed bead process as product code.
+
+```text
 define ─▶ design ─▶ VALIDATE ─▶ plan ─▶ APPROVE ─▶ build · review · land ─▶ ACCEPT
                     maintainer          maintainer      (per bead)           maintainer
 ```
@@ -11,96 +15,120 @@ define ─▶ design ─▶ VALIDATE ─▶ plan ─▶ APPROVE ─▶ build · 
 
 | Role | Who | Does | Decides |
 |---|---|---|---|
-| **Maintainer** | The human | Defines intent, validates designs, approves each epic's plan once, accepts at checkpoints, rules on questions | What is built, and whether it is done |
-| **Orchestrator** | Claude Code (Claude Opus 5.5), or a GitHub Copilot app Project (Copilot Fusion), whose factory runner session acts in the main checkout | Breaks down epics, dispatches seats, rules on disputes, records stages and syntheses, lands. Writes no product code and records no verdict or model | Who does what, and when |
-| **Builder** | A Copilot model from `.agents/seats.json`, pinned, never Fusion | Builds one bead in its own worktree with evidence for each acceptance line | How to implement the bead |
-| **Reviewer** | A Copilot model from another vendor than every builder on the bead | Checks the evidence, runs its own probes, records its own verdict | Pass, or blocking findings |
-| **Council** | Two Copilot models from two vendors | Attacks a breakdown, a design or a process change before it is approved | Nothing; it advises |
-| **CI and `scripts/land`** | GitHub Actions on Windows; the land script | Run every check on the exact commit; serialize landings | Whether a commit may reach `main` |
-| **Beads** | `bd`, prefix `spiwatch` | Hold claims, stages, evidence, rulings, verdicts and landed commits | Nothing; it is the shared memory |
+| **Maintainer** | The human | Defines intent, validates designs, approves each epic's plan once, accepts at checkpoints, and rules on open questions | What gets built and whether it is done |
+| **Orchestrator** | Claude Code or a GitHub Copilot app Project (Copilot Fusion) running the factory session in the main checkout | Breaks down epics, dispatches seats, rules on disputes, records stages and syntheses, and lands reviewed commits. Never writes product code or records a verdict or model | Who does what, and when |
+| **Builder** | A pinned Copilot model from `.agents/seats.json` (never Fusion or `auto`) | Implements one bead in its own git worktree with evidence for every acceptance criterion | How to implement the bead |
+| **Reviewer** | A pinned Copilot model from a different vendor than every builder on the bead | Checks the evidence, runs its own probes, and records its own verdict | Pass, or blocking findings |
+| **Council** | Two pinned Copilot models from two different vendors | Attacks a breakdown, a design, or a process change before approval | Nothing; advises the maintainer |
+| **CI and `scripts/land`** | GitHub Actions on Windows and the landing script | Run checks on the exact commit SHA and serialize landings onto `main` | Whether a commit may reach `main` |
+| **Bead database** | `bd` (maintained privately outside this public repository) | Holds claims, stages, evidence, rulings, verdicts, and landed commits | Nothing; shared memory for the factory |
 
-Builders and reviewers always run on a **pinned** Copilot model, started by `scripts/seat`, which records the model the runtime reported. Independence is judged by the model's vendor, and Copilot Fusion (`auto`) hides which model ran, so it may orchestrate but never build or review.
+### Model pinning and trust boundaries
 
-Independence holds against honest mistakes (a wrong seat, a wrong model, a reviewer from the builder's vendor), not against a dishonest agent: every agent runs under the maintainer's account and could write any bead field. That is accepted for a one-person experiment.
-
-One bootstrap exception: until `scripts/seat` lands, the orchestrator dispatches by hand through the tracked seat invocation in `.agents/orchestration/README.md`, and copies each seat's model from the session's usage file to the bead's seat metadata after the seat ends, including `build.model` for the builder. A seat that wrote no usage file records nothing and is not disposable. Nothing else about recording changes.
-
-Every agent shares one maintainer account, and a runner started with `--allow-all` can write any bead field and push any branch. The pinned model, the named job and the frozen scope are working agreements, not a sandbox; a more capable model is not greater authorization.
+- **Pinned models only for builders and reviewers.** Independence is judged by model vendor (derived from `.agents/seats.json`), not self-reporting. Copilot Fusion (`auto`) hides which underlying model ran, so it may orchestrate but never build or review.
+- **Runtime model recording.** `scripts/seat` launches each seat and records the model actually reported by the runtime (`--usage-output-file`). Until `scripts/seat` lands, the orchestrator dispatches seats by hand using the tracked invocation in `.agents/orchestration/README.md` and copies the runtime-reported model from the session usage file to the bead metadata; a seat with no usage file records nothing and is audited before disposal.
+- **Working agreements, not a sandbox.** Every agent runs under the maintainer's local account, so vendor independence guards against honest mistakes (a wrong seat, a wrong model, or a same-vendor review), not a malicious agent. Pinned models, named jobs, and frozen scope are working agreements; a stronger model never grants extra authority.
 
 ## 2. Lifecycle
 
 | Stage | What happens | Who |
 |---|---|---|
-| 1 Define | The problem and the outcome wanted, from the running app or the design | Maintainer and orchestrator |
-| 2 Design | Alternatives, critique, and for anything a user sees a throwaway prototype (a `spike` or prototype bead, never landed) | Orchestrator, council, a builder |
-| 3 **Validate** | Run the prototype on real data. Accept or redraw | Maintainer |
-| 4 Plan | Break the epic into beads (`epic-breakdown`); a council attacks the plan | Orchestrator, council |
-| 5 **Approve** | Approve the breakdown and its decision bead, once per epic. The epic gets `breakdown:approved` | Maintainer |
-| 6 Build, review, land | Per bead: build → review → one fix round → land | Seats, CI, `scripts/land` |
-| 7 **Accept** | At the epic's checkpoint bead: judge the result in the Copilot app against the outcome | Maintainer |
+| 1. **Define** | State the problem and desired outcome from the running app or design | Maintainer and orchestrator |
+| 2. **Design** | Explore alternatives, run critiques, and build throwaway prototypes (`spike` beads, never landed) for anything user-facing | Orchestrator, council, builder |
+| 3. **Validate** | Exercise the prototype on real data; accept or redraw | Maintainer |
+| 4. **Plan** | Break the active slice epic into parallelizable beads (`epic-breakdown`), then let a two-vendor council attack the plan | Orchestrator and council |
+| 5. **Approve** | Approve the breakdown and its decision checkpoints once per epic (`breakdown:approved`) | Maintainer |
+| 6. **Build, review, land** | Per bead: build in a worktree → cross-vendor review → at most one fix round → land on `main` | Seats, CI, `scripts/land` |
+| 7. **Accept** | At the epic's checkpoint bead, judge the real result inside the Copilot desktop app against the slice outcome | Maintainer |
 
-The maintainer approves plans and outcomes, not individual changes. Questions outside an agent's authority come back as `decision` beads, batched by the orchestrator.
+The maintainer approves **plans and outcomes**, not every individual diff. Decisions outside an agent's authority come back batched as `decision` beads.
 
 ## 3. Beads
 
-A bead is one behaviour that one reviewer can hold: about 300–600 changed product lines is the sweet spot, 800 the cap (tests, fixtures and smoke don't count). In spi-code, beads under 150 lines cost 8.8 fix rounds per 1,000 lines and paid the fixed review-and-CI cost over and over; beads over 800 needed a fix 92% of the time.
+A **bead** is one self-contained behavior that a single reviewer can hold in their head: roughly **300–600 changed product lines** is the target, with **800 lines** as the cap (tests, fixtures, and smoke scripts do not count). Earlier experience in `spi-code` showed that tiny beads under 150 lines paid repeated review/CI overhead and triggered more fix rounds per thousand lines, while beads over 800 lines needed a fix round 92% of the time.
+
+### What a bead records
 
 | Field | Holds |
 |---|---|
-| Title | What exists afterwards ("Loopback server refuses unauthorized calls"), not the activity |
-| Description | Scope, what is out, the files or packages it owns, land order with neighbours |
-| Acceptance | What the builder proves and the reviewer tests, including the case the code cannot prove |
-| Labels | `risk:std` or `risk:high`; `gate:logic` or `gate:rendered` (picks the seat; none means logic); exactly one `stage:*` while in flight; `review:exempt` for approved Markdown only |
-| Metadata | `build.model` (every model that committed, comma-separated); `review.model`, `review.verdict`, `review.head` for the first or only seat; `review2.*` for a `risk:high` bead's second seat; `land.sha` |
-| Notes | The handoff: worktree, head, CI run, evidence per acceptance line |
-| Comments | Verdicts, rulings, syntheses, maintainer decisions |
+| **Title** | The capability that exists afterward (*"Loopback server refuses unauthorized calls"*), not the activity |
+| **Description** | Scope, explicit non-goals, owned files/packages, and landing order with neighboring beads |
+| **Acceptance** | Concrete lines the builder proves and the reviewer verifies, including the case where the code cannot prove something |
+| **Labels** | Risk tier (`risk:std` or `risk:high`), seat gate (`gate:logic` or `gate:rendered`; default logic), one active `stage:*` label while in flight, and `review:exempt` for maintainer-approved Markdown (which waives review only when the diff stays outside process-governing files and `highPaths`) |
+| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), reviewer verdicts and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), and landed commit (`land.sha`) |
+| **Notes** | Builder handoff: worktree path, head SHA, CI run ID, and line-by-line acceptance evidence |
+| **Comments** | Verdicts, orchestrator rulings and syntheses, and maintainer decisions |
 
-Special beads: **epic** (one slice or design), **decision** (stops work until the maintainer answers), **checkpoint** (a decision bead that needs the maintainer's eyes or machine), **spike** (answer only, never lands), **sweep** (one per epic, collects polish), **main-broken** (stops every landing).
+### Special bead types
 
-Where the database lives: the main checkout's `.beads/`, git-ignored, found by every worktree through git's common directory. `bd sync` shares it through the private repository `danielscholl-osdu/osdu-spi-copilot-beads` (`refs/dolt/data`). This code repository is public; the beads stay private.
+- **Epic:** one slice from [development-plan.md §5](development-plan.md#5-slices) (or a design track).
+- **Decision:** pauses dependent work until the maintainer answers an open question.
+- **Checkpoint:** a decision bead that requires the maintainer's eyes or machine (e.g., checking live behavior in the Copilot desktop app).
+- **Spike:** produces an answer only; pushes a branch, records findings on the bead, and never lands.
+- **Sweep:** one per epic, collecting non-blocking polish and nits discovered during reviews.
+- **Main-broken:** P0 blocker that halts all other landings until `main` is green again.
 
-A second machine: the same `bd` version; in the main checkout create `.beads/config.yaml` with `sync.remote` set to the private repository's URL (copy the line from the first machine); then `$env:BD_NO_REMOTE_ADOPT = '1'; bd bootstrap`, which clones from that remote; check `bd show spiwatch-27d` before any write. Never run `bd init` or a plain `bd sync` first: with no remote configured, both adopt the git origin, which is the public code repository. Only the Windows machine lands.
+### Private backlog boundary and second-machine setup
+
+This code repository is public, while the bead backlog is private. The bead database (`bd`) is synced to a separate private repository on authorized maintainer machines and is never committed to this public repository; the private remote URL and backlog contents are kept out of this documentation. All landings run from the Windows machine where the Copilot desktop app is installed.
+
+To connect a second authorized machine to the private bead database (using the same `bd` version):
+
+1. In the main checkout, create the git-ignored `.beads/config.yaml` with `sync.remote` copied from the first machine (`<private-beads-remote>`).
+2. Run `$env:BD_NO_REMOTE_ADOPT = '1'; bd bootstrap` to clone from that configured remote, then verify an existing epic with `bd show <epic-id>` before making any write.
+3. **Never run `bd init` or a plain `bd sync` first:** with no remote configured, both adopt the git `origin`, which is this public code repository.
 
 ## 4. Risk and review
 
-| Tier | Applies to | Review |
+| Tier | Applies to | Review required |
 |---|---|---|
-| `risk:std` | Everything else | One reviewer from another vendor. One round. A fix is read by that same reviewer seat, fix diff only |
-| `risk:high` | Exec allowlist and credentials; store, lease, checkpoints and drafts durability; the Send boundary and other Copilot session-boundary code; loopback authorization; diagnostics exposure; `scripts/land`, `scripts/seat`, `scripts/check`, `.github/` and `.agents/seats.json` | Two reviewers, from two vendors, both other than every builder's, on the same head at once, each recording its own verdict. One synthesis comment by the orchestrator, one fix round, both seats recheck the fix diff. The synthesis names the cut that lands if the recheck fails |
-| `review:exempt` | Markdown only, already approved by the maintainer, that does not govern the process | None; the landing step checks the diff is Markdown and outside `highPaths` |
-| Process-governing Markdown | `AGENTS.md`, `docs/sdlc.md`, `.agents/**`: review, landing, authority and recording rules | The council attacks the change before it lands, and two reviewers from two vendors, both other than every builder's, each record a pass on the exact head, whether or not the bead is `review:exempt`. Files are counted at both ends of a rename. `review:exempt` never bypasses this, and no tier above is reduced |
+| **`risk:std`** | Everything else (ordinary product code, tests, configs, and any file not covered below) | One reviewer from a different vendor than every builder. One review round; if fixes are needed, the same reviewer checks only the fix diff. |
+| **`risk:high`** | Exec allowlist and credentials; SQLite store, leases, checkpoints, and draft durability; Send and Copilot session-boundary code; loopback authorization; diagnostics exposure; `scripts/land`, `scripts/seat`, `scripts/check`, `.github/`, and `.agents/seats.json` | Two reviewers from two different vendors, both different from every builder, reviewing the same head SHA in parallel. One orchestrator synthesis comment, one fix round, and both seats recheck the fix diff. The synthesis names the fallback cut if recheck fails. |
+| **`review:exempt`** | Maintainer-approved Markdown only (with approval recorded for the exact head SHA as `exempt.head`) that does not govern the process | None; landing verifies the diff is Markdown-only, matches the approved head SHA, and stays outside `highPaths`. |
+| **Process-governing Markdown** | `AGENTS.md`, `docs/sdlc.md`, `.agents/**` (review, landing, authority, and recording rules) | A cross-vendor council attacks the change before landing, and two reviewers from two different vendors (both other than every builder's) each record a pass on the exact head SHA. `review:exempt` never bypasses this, and no tier above is reduced. Renamed files are checked at both paths. |
 
-Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Everything else goes to the epic's sweep bead. After round 1, only a blocker buys another cycle.
+Only wrong behavior against acceptance, a broken gate, or red CI blocks a pass. Everything else goes to the epic's `sweep` bead. After round 1, only a genuine blocker buys another cycle.
 
-The tier follows the diff, not only the label: `scripts/land` requires the `risk:high` review for any diff that touches a path in `highPaths` in `.agents/seats.json`, read from `origin/main`.
+The required review tier follows the actual diff, not just the bead label: `scripts/land` enforces `risk:high` whenever a change touches any path in `highPaths` in `.agents/seats.json` (read from `origin/main`).
 
 ## 5. Integration
 
-`scripts/land` is the only way onto `main`; until it exists, the orchestrator lands by hand with the procedure in `.agents/skills/bead-land/SKILL.md` (Bootstrap hand landing): one named runner, one landing at a time, the exact reviewed head, no rebase, a quoted fast-forward push and crash recovery (slice 0 ruling 2). Before `spiwatch-27d.3` there is no workflow or check script, so no CI exists: only a named Markdown-only bead the maintainer allowed, at its exact head, to land before CI (the pre-CI allowance, separate from `review:exempt` and waiving no review) lands by hand without it, and nothing claims a CI pass. `spiwatch-27d.3` cannot use that allowance: its candidate brings `.github/workflows/check.yml` and `scripts/check.mjs`, runs its own candidate checks before any branch push, and lands only on a green `check.yml` push run, required job `check`, on its exact SHA. The script, once it exists, runs from the main checkout, so it runs the copy on `main`, and reads `.agents/seats.json` from `origin/main`. It takes a lock file, rebases, runs the static check, verifies the review (vendors derived from model ids, independence, the reviewed head, the tier the diff requires), waits for CI green on the exact commit, fast-forwards `main` and closes the bead.
+`scripts/land` is the only path onto `main`. It runs from the main checkout (so it always executes the copy on `main`), reads `.agents/seats.json` from `origin/main`, acquires a lock, rebases, runs static checks, verifies review independence and exact-head passes against the tier required by the diff, waits for green CI on that exact SHA, fast-forwards `main`, and closes the bead.
 
-Once the repository is public (rulesets need a paid plan on a private one), a GitHub ruleset on `main` requires the `check` status and blocks force pushes and deletion, with no bypass: every agent pushes under the maintainer's account, so a maintainer bypass would be an agent bypass. Until then, `scripts/land` is the only guard.
+### Bootstrap rules (before `scripts/land` and CI exist)
 
-CI runs on Windows for `bead/**` and `land/**` pushes. Builders run `scripts/check --quick`; reviewers run the bead's tests and their probes; nobody runs the full suite locally. spi-code moved full checks off the laptop after agents drove its load past 100, and failed runs on `main` fell from 13.6% to 1.3% once landings required CI on the exact commit.
+- **Bootstrap hand landing:** Until `scripts/land` lands, only the orchestrator (the pinned Copilot app factory runner on a named job; `AGENTS.md` rule 3) lands by hand using the procedure in `.agents/skills/bead-land/SKILL.md`: one landing at a time, exact reviewed head, no rebase, quoted fast-forward push, and crash recovery.
+- **Pre-CI allowance:** Until the CI workflow (`.github/workflows/check.yml`) and `scripts/check.mjs` land on `main`, only a named Markdown-only bead explicitly approved by the maintainer for its exact head SHA (`preci.head`) may land without CI (and never claims a CI pass). This pre-CI allowance is separate from `review:exempt` and never waives required reviews. The bead that introduces CI and `scripts/check.mjs` cannot use this allowance; it must run its own checks before pushing and land only on a green `check.yml` push run (required job `check`) on its exact SHA.
+
+### Branch protection and CI load
+
+Once the repository is public and CI exists, a GitHub ruleset on `main` will require the `check` status and block force pushes and deletion with no maintainer bypass (since agents share the maintainer's account, a maintainer bypass would be an agent bypass). Until that ruleset is enabled, `scripts/land` (and bootstrap hand landing before it) is the only guard.
+
+CI runs on Windows for every `bead/**` and `land/**` push. Builders run `node scripts/check.mjs --quick` locally, reviewers run only the bead's tests and probes, and nobody runs the full test suite locally. Moving full checks off the laptop avoids saturating the dev machine while keeping `main` green on every landing.
 
 ## 6. Stop the line
 
-When `main` breaks, open a P0 `main-broken` bead. Landing refuses everything else, while that bead is in any status but closed, until its fix lands. Revert if the cause isn't clear within about 30 minutes. The fix adds the check that would have caught it. See `.agents/skills/stop-the-line/SKILL.md`.
+If `main` goes red or a landed change causes a regression, open a P0 `main-broken` bead immediately. While any `main-broken` bead is open (not closed), landing refuses every other bead until the fix lands. If the root cause is not clear within about 30 minutes, revert first. Every fix adds the check that would have caught the break. See `.agents/skills/stop-the-line/SKILL.md`.
 
 ## 7. Measuring the process
 
-The process is an engineering system: it is measured and changed through beads like the product. The record already holds what's needed:
+The factory itself is an engineering system, measured from the bead record and changed through beads when the numbers justify it:
 
-- **Stage time** per bead, from `stage:*` label changes (`bd history`).
-- **Fix rounds** and **review rounds** per bead, from verdict comments.
-- **Cost** per seat, from Copilot's `--usage-output-file`, which `scripts/seat` writes into `.worktrees/<id>/.seat/` and summarizes on the bead (credits and tokens, never prompts). When a seat's cost is unknown (no usage file), it is recorded as unknown, never estimated or zero.
-- **Size** in product lines, from `git diff --stat` at landing.
-- **CI** runs and failures, from GitHub Actions.
+- **Stage time** per bead (from `stage:*` label history)
+- **Review and fix rounds** per bead (from verdict comments)
+- **Model cost** per seat (tokens and credits summarized from `--usage-output-file`, never prompt content; missing usage files record `unknown`, never zero)
+- **Diff size** in product lines (`git diff --stat` at landing)
+- **CI runs and failures** (from GitHub Actions)
 
-At each epic's close, the orchestrator writes one comment on the epic: beads, median claim-to-land, fix rounds per bead by builder seat, and blockers each reviewer seat found that the other seat or CI did not. A seat or rule changes when those numbers say so, through a bead. Credits are summed only when a seat change is in question.
+At the close of each epic, the orchestrator posts one metrics summary: bead count, median claim-to-land time, fix rounds by builder seat, and blockers caught by each reviewer seat that CI or the other reviewer missed. Seat assignments or rules change only when those numbers support it.
 
-## 8. Not doing
+## 8. What we are deliberately not doing
 
-- **Pull requests and GitHub issues.** The bead holds the change, its review and its landing; a pull request would track it twice, and every agent uses one account. Revisit when a second person reviews.
-- **Fusion or `auto` for builders and reviewers.** Independence needs a known vendor.
-- **Automatic orchestration.** The orchestrator dispatches by hand from the guide.
-- **Planning beyond the current epic.** Later epics are one bead each until they start.
+- **Pull requests and GitHub Issues:** The bead record already tracks each change, its cross-vendor review, and its landing; adding PRs for a single-maintainer account would duplicate tracking. Revisit if a second human reviewer joins.
+- **Fusion or `auto` for builders and reviewers:** Independent review requires a known, pinned model vendor.
+- **Unattended autonomous orchestration:** The orchestrator dispatches waves deliberately from the orchestration guide.
+- **Planning past the active epic:** Future slices stay single epic beads until it is their turn to start.
+
+---
+
+**Related:** Check the living [Findings log](findings.md) for verified host behavior, or return to the [documentation map](README.md).

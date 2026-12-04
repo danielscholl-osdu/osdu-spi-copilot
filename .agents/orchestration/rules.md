@@ -21,7 +21,7 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 
 ## Beads
 
-- The bead database is the main checkout's `.beads/`, git-ignored; every worktree finds it through git's common directory. It syncs with `bd sync` to the private `osdu-spi-copilot-beads` repository.
+- The bead database is the main checkout's `.beads/`, git-ignored; every worktree finds it through git's common directory. It syncs with `bd sync` to a separate private beads repository.
 - Before you claim: `bd sync`, `bd show <id>` (still free?), claim, `bd sync`.
 - After a handoff's writes (evidence note, verdict, ruling, stage, new bead): `bd sync`, once.
 - Give `bd` commands a two-minute wait threshold: it is a non-terminating progress threshold, not a kill timer. A sync makes the others wait silently, so await the original `bd sync` process's real exit, and never kill or blindly retry a sync that may be publishing. Exit 0 is published; exit 3 is a lost race, run it again; exit 2 (conflict) or 4 (stuck working set): stop and tell the orchestrator.
