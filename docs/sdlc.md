@@ -23,6 +23,8 @@ Builders and reviewers always run on a **pinned** Copilot model, started by `scr
 
 Independence holds against honest mistakes (a wrong seat, a wrong model, a reviewer from the builder's vendor), not against a dishonest agent: every agent runs under the maintainer's account and could write any bead field. That is accepted for a one-person experiment.
 
+One bootstrap exception: until `scripts/seat` lands, the orchestrator dispatches by hand and copies each seat's model from the session's usage file. Nothing else about recording changes.
+
 ## 2. Lifecycle
 
 | Stage | What happens | Who |

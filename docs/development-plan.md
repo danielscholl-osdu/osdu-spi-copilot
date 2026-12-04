@@ -121,7 +121,7 @@ Work moves the way it does in spi-code, scaled to a one-machine experiment. The 
 
 | Host question (architecture §14) | Answered in |
 |---|---|
-| `/clear`, conversation switch, two conversations (the process model) | Slice 0, first: a spike adds a heartbeat and a sweep-length checkpointing job to the existing spike extension; the stop-rule checkpoint runs it before any host-boundary bead starts |
+| `/clear`, conversation switch, two conversations (the process model) | Slice 0, first: a standalone probe extension with a heartbeat and checkpointed jobs; the stop-rule checkpoint runs it before any other slice 0 bead is built |
 | `defer` in `extension.json`; tool-definition token cost | Slice 0, spike beads, run at the slice 0 checkpoint |
 | How each Send variant appears and whether the model uses the evidence | Slice 6, built as real code with a switch between variants, run at the slice 6 checkpoint |
 | Session-start hook, slash commands, workflows | Slice 9 |

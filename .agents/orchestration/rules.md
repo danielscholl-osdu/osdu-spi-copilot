@@ -50,6 +50,7 @@ This is one Windows machine shared by up to four agents and the Copilot app.
 
 - Windows 11; shells are PowerShell and Git Bash. Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell in product scripts.
 - Node 24.x (the Copilot app embeds Node 24), pnpm, `core.autocrlf false` in every worktree.
+- This machine's global npm config points at a corporate package proxy. The repository's `.npmrc` pins the public registry; never install with another registry or commit a lockfile that names one. The privacy scan fails on it.
 - A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile && pnpm build` before anything else.
 - The Copilot app and its extensions run here too. Never install, reload or uninstall an extension under `~/.copilot/extensions/` unless your bead says so; the maintainer may be using the app.
 

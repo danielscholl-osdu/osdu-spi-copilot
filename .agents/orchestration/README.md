@@ -72,13 +72,15 @@ Why these: in spi-code's month, MAI held up on logic and struggled with layout (
 ### `scripts/seat`
 
 ```bash
-scripts/seat build  <id>             # builder: worktree, brief, claim metadata, Copilot session
-scripts/seat review <id>             # every reviewer the seat names, in parallel, each in its own copy
-scripts/seat fix    <id>             # fix round in the bead's worktree, with your fix brief
-scripts/seat recheck <id> --seat 1   # risk:high recheck by one seat
-scripts/seat council <bead-or-epic>  # council seats on a plan or design
-scripts/seat --check                 # confirm every model id in seats.json is available
+scripts/seat build  <id>                      # builder: worktree, brief, Copilot session
+scripts/seat review <id>                      # every reviewer the tier needs, in parallel, each in its own copy
+scripts/seat review <id> --since <reviewed>   # fix-only read (risk:std) or recheck (both risk:high seats)
+scripts/seat fix    <id>                      # fix round in the bead's worktree, with your fix brief
 ```
+
+Version 1 has only these. A council, an alternate builder and a model check are run by hand until a later bead adds them.
+
+The tier comes from the label or the diff, whichever is higher: a diff touching `highPaths` gets both seats. Before a reviewer starts, `scripts/seat` clears that seat's `verdict`, `head` and `model`, so a stale pass can't survive a failed run.
 
 It reads the seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs, per seat:
 
@@ -90,7 +92,7 @@ copilot -p "<brief>" --model <model> --reasoning-effort <effort> -C <dir> \
 
 `.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), the stage label and a usage summary (credits, tokens, duration).
 
-Until `scripts/seat` lands (slice 0), run the same `git worktree add` and `copilot` commands by hand, and record each model from the session's reported model yourself, before the seat's verdict counts.
+Until `scripts/seat` lands (slice 0), run the same `git worktree add` and `copilot` commands by hand. That is the one bootstrap exception to "the orchestrator records no model": clear the seat's fields before it starts, then copy each model from the session's usage file (the keys of `modelMetrics`), never from the brief. A model there that isn't the seat's means the run doesn't count.
 
 ### Builder brief
 
