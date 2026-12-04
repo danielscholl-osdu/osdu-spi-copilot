@@ -33,6 +33,7 @@ The build fails on a broken internal link or anchor.
 | `src/ui/mount.mjs` | Wires a demo's `data-act` controls to its actions |
 | `src/data/findings.mjs` | The findings and open questions, mirrored from `docs/findings.md` |
 | `src/assets/site.css` | Tokens, shell, utilities (one declaration each), demo components |
+| `src/assets/*.png` | PNG favicon for browsers without SVG favicons, and an opaque square touch icon, both rendered from the brand mark in `icons.mjs`. Re-render them if the mark changes |
 
 ## Where the facts come from
 

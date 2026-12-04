@@ -8,14 +8,14 @@ export const REPO = 'https://github.com/danielscholl-osdu/osdu-spi-copilot';
 /** Single source of truth for the project's current phase. Shown once in the top bar. */
 const STAGE = {
   headline: 'Design stage',
-  detail: 'Next milestone: Slice 0 host probe (no product code yet).',
+  detail: 'Next: test whether the GitHub Copilot app can host SPI Watch. No product code yet.',
 };
 
 export const TRACKS = [
-  { name: 'Start', pages: [['index', 'Overview']] },
-  { name: 'The extension', pages: [['honest-counts', 'Honest counts'], ['canvas-study', 'Canvas study']] },
-  { name: 'The platform', pages: [['platform', 'What you can build'], ['findings', 'Findings'], ['design', 'Architecture']] },
-  { name: 'The factory', pages: [['factory', 'How we build it']] },
+  { name: 'Overview', pages: [['index', 'Home']] },
+  { name: 'Product & design', pages: [['honest-counts', 'Honest counts'], ['canvas-study', 'Canvas study']] },
+  { name: 'Architecture & platform', pages: [['platform', 'Capabilities'], ['findings', 'Findings'], ['design', 'Architecture']] },
+  { name: 'Engineering & delivery', pages: [['factory', 'How we build it']] },
 ];
 
 function nav(current) {
@@ -50,7 +50,9 @@ export function layout(page, body) {
 <meta property="og:title" content="${e(title)}">
 <meta property="og:description" content="${e(page.description)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -58,7 +60,7 @@ export function layout(page, body) {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="stage"><div class="stage-in"><div class="stage-lead"><span class="stage-dot" aria-hidden="true"></span><span><b>${e(STAGE.headline)}</b> · ${e(STAGE.detail)}</span></div><a class="stage-link" href="index.html#roadmap">View 11-slice plan ${icon('arrowRight', 13)}</a></div></div>
+<div class="stage"><div class="stage-in"><div class="stage-lead"><span class="stage-dot" aria-hidden="true"></span><span><b>${e(STAGE.headline)}</b> · ${e(STAGE.detail)}</span></div><a class="stage-link" href="factory.html#plan">View the build plan ${icon('arrowRight', 13)}</a></div></div>
 <header class="site-head">
 <div class="site-head-in">
 <a class="brand" href="index.html">${brandMark(34)}<span class="brand-text"><span class="brand-name">SPI Watch</span><span class="brand-sub">Azure OSDU · Copilot Extension</span></span></a>

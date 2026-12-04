@@ -6,7 +6,7 @@ import { icon } from '../ui/icons.mjs';
 
 export const page = {
   slug: 'platform',
-  title: 'What you can build',
+  title: 'Platform capabilities',
   description: 'What an external developer can build in the GitHub Copilot app today: Session vs. App extensions, patterns from first-party plugins, and host constraints.',
   source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/research.md">Spec: research, with how each claim was established</a>`,
   next: ['findings.html', 'Next: the findings, one by one'],
@@ -53,7 +53,7 @@ function view() {
 export function body() {
   const v = view();
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}The Platform · What You Can Build</span></div>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}Architecture &amp; Platform · Capabilities</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-900">What an external developer can ship in the GitHub Copilot app today</h1>
 <p class="m-0 fs-19 c-soft mw-740">Before writing the architecture, we probed the running desktop app and read the first-party plugins bundled inside it. The short answer: a canvas panel beside a conversation is open to outside developers (once approved by the user and permitted by their org), while app-wide sidebar extensions were closed on our test account.</p>
 <div class="mono fs-13 c-muted">Probed on Copilot desktop 1.6.1 (Windows) · bundle inspected on 1.5.0 (macOS)</div>

@@ -5,10 +5,12 @@ import { brandMark, icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'index',
   title: 'SPI Watch: Azure OSDU SPI inside GitHub Copilot',
-  description: 'A read-only GitHub Copilot canvas extension for the Azure SPI Services: live fork health, honest evidence behind every count, and an AI software factory that builds it.',
-  source: 'Plan, architecture, and platform findings for the Azure OSDU SPI Copilot extension.',
+  description: 'The design for SPI Watch, a planned read-only GitHub Copilot extension that will show what needs attention across the Azure SPI Services. No product code yet.',
+  source: 'Product design, architecture, and delivery plan for the Azure OSDU SPI Copilot extension.',
   next: ['honest-counts.html', 'Next: honest counts'],
 };
+
+const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;
 
 export function body() {
   return `<div class="hero-band">
@@ -18,11 +20,12 @@ export function body() {
 <span class="eco-pill eco-pill-copilot">${icon('sparkle', 13)}GitHub Copilot Canvas Extension</span>
 <span class="eco-pill">${icon('fork', 13, 'c-teal')}Azure SPI Services</span>
 </div>
-<h1 class="m-0 fs-52 lh-1_06 ls-n02 fw-700">Fork health, right next to Copilot</h1>
-<p class="m-0 fs-18 c-soft mw-540">OSDU is an open-source data platform for the energy industry. Keeping the Azure SPI Services in step with upstream GitLab is noisy work. SPI Watch is designed as a read-only panel beside your GitHub Copilot conversation that shows what is blocked, tracks which sources were actually checked, and packs grounded context into chat.</p>
+<h1 class="m-0 fs-52 lh-1_06 ls-n02 fw-700">Know what needs attention across your SPI Services</h1>
+<p class="m-0 fs-18 c-soft mw-540">OSDU is the energy industry's open-source data platform. The Azure SPI Services are its Azure service forks on GitHub, and keeping them in step with upstream OSDU on GitLab means watching sync pull requests, integration runs, upstream merge requests, shared environments, and security alerts.</p>
+<p class="m-0 fs-18 c-soft mw-540">SPI Watch is designed to bring that picture into the GitHub Copilot app as a read-only panel beside your conversation: what needs attention, which sources were actually read, and the evidence to start investigating with Copilot.</p>
 <div class="d-flex wrap gap-12 ai-center">
-<a href="canvas-study.html" class="btn-primary">Explore the canvas study ${icon('arrowRight', 15)}</a>
-<a href="factory.html" class="btn-secondary">${icon('shield', 15, 'c-copilot-deep')}How the AI factory works</a>
+<a href="canvas-study.html" class="btn-primary">Explore the product design ${icon('arrowRight', 15)}</a>
+<a href="factory.html" class="btn-secondary">${icon('shield', 15, 'c-copilot-deep')}How we're building it</a>
 </div>
 </div>
 
@@ -60,47 +63,38 @@ export function body() {
 </section>
 </div>
 
-<section class="bg-ink c-mist-3">
-<div class="mw-1120 mx-auto p-48-32 d-flex col gap-24">
-<div class="d-flex wrap gap-12-20 ai-center">
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">Designed for GitHub Copilot, built by an AI software factory</h2>
-<span class="mono fs-12 r-pill p-3-10 b-dash-amber-bright c-amber-bright">Designed · not built yet</span>
-</div>
-<div class="d-grid cols-fit-290 gap-16">
-<div class="bt-2-azure-light pt-12 d-flex col gap-8">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-azure-light">${icon('panel', 14)}The Extension</div>
-<div class="fw-700 fs-19 lh-1_3">A read-only canvas panel beside your Copilot chat</div>
-<div class="c-mist-2 fs-15">Instead of switching to a separate web dashboard, SPI Watch is designed to run inside the GitHub Copilot app with agent tools backed by the same local SQLite snapshot.</div>
-<a href="canvas-study.html" class="mt-auto c-azure-light fs-15 d-iflex ai-center gap-6 td-none fw-600">Inspect the panel design ${icon('arrowRight', 14)}</a>
-</div>
-<div class="bt-2-copilot-bright pt-12 d-flex col gap-8">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-copilot-bright">${icon('sparkle', 14)}The Factory</div>
-<div class="fw-700 fs-19 lh-1_3">Multi-model development with cross-provider review</div>
-<div class="c-mist-2 fs-15">Copilot exposes models from Anthropic, OpenAI, Microsoft, and Google. One model builds a scoped task, a model from a different provider reviews that exact commit, and a landing script will enforce CI before moving main.</div>
-<a href="factory.html#land" class="mt-auto c-copilot-bright fs-15 d-iflex ai-center gap-6 td-none fw-600">Try the landing gate simulator ${icon('arrowRight', 14)}</a>
-</div>
-<div class="bt-2-teal-bright pt-12 d-flex col gap-8">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-teal-bright">${icon('user', 14)}Why This Site</div>
-<div class="fw-700 fs-19 lh-1_3">The product design, host findings, and build process</div>
-<div class="c-mist-2 fs-15">Markdown specs and bead logs are written for coding agents. This site gives engineers and stakeholders a readable overview of the plan before code ships.</div>
-<a href="design.html" class="mt-auto c-teal-bright fs-15 d-iflex ai-center gap-6 td-none fw-600">Review the architecture ${icon('arrowRight', 14)}</a>
-</div>
-</div>
-</div>
-</section>
-
 <section class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-10">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">A morning triage loop grounded in verified data</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Designed · sample morning</span></div>
-<p class="m-0 c-soft mw-760">A chat answer is only as trustworthy as the sources behind it. SPI Watch separates evidence collection from conversation and explicitly flags any upstream or downstream source it could not read.</p>
+${eyebrow('The problem', 'c-muted')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">Knowing the state of SPI shouldn't take an investigation</h2>
+<p class="m-0 c-soft mw-760">When something breaks across the services (a halted sync pull request, a red integration run, an upstream merge request blocking a fork, a shared environment stuck in maintenance), asking the question is the easy part. The hard part is gathering the facts first.</p>
 </div>
+<div class="d-grid cols-fit-260 gap-16">
+<div class="b-line r-12 p-20 d-flex col gap-6">${icon('layers', 18, 'c-azure')}<div class="fw-700 fs-18">Scattered sources</div><div class="c-soft fs-15">The answer is spread across GitHub forks, upstream GitLab, CI runs, and the shared environments.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6">${icon('terminal', 18, 'c-azure')}<div class="fw-700 fs-18">Manual gathering</div><div class="c-soft fs-15">Engineers rebuild the picture tab by tab before they can start fixing anything, then paste it into chat by hand.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6">${icon('alert', 18, 'c-amber')}<div class="fw-700 fs-18">Quiet gaps</div><div class="c-soft fs-15">An expired login or a timed-out API can make a page look clear when it simply wasn't read.</div></div>
+</div>
+<p class="m-0 fw-600 mw-760">SPI Watch aims to shorten the distance between spotting a problem and understanding what to do about it.</p>
+</div>
+</section>
+
+<section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
+<div class="d-flex col gap-10">
+${eyebrow('The experience', 'c-azure')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">A morning in the life of an SPI engineer</h2>
+<p class="m-0 c-soft mw-760">This is the morning SPI Watch is designed for. You want to know what happened across the services overnight, what is blocked, and where to focus. SPI Watch keeps the facts and Copilot holds the conversation. Both read the same saved evidence, and with <b>Ask about this</b> you review what goes into chat.</p>
+</div>
+<ol class="m-0 p-0 d-grid cols-fit-260 gap-10" role="list" aria-label="How evidence flows">
+<li class="d-block bg-white b-line r-12 p-16"><div class="mono fs-12 c-muted">1 · Read only</div><div class="fw-700">GitHub and GitLab</div><div class="c-soft fs-14">A <b>sweep</b> reads the forks, upstream, and their runs. Nothing is written back.</div></li>
+<li class="d-block bg-teal-tint b-teal-line r-12 p-16"><div class="mono fs-12 c-teal-deep">2 · One reading</div><div class="fw-700">Saved evidence</div><div class="c-soft fs-14">Every source, when it was read, and anything that failed.</div></li>
+<li class="d-block bg-white b-line r-12 p-16"><div class="mono fs-12 c-muted">3 · Two views</div><div class="fw-700"><span class="c-azure">SPI Watch</span> and <span class="c-copilot-deep">Copilot</span></div><div class="c-soft fs-14">See and inspect in the panel; ask and investigate in chat.</div></li>
+</ol>
 <div class="d-grid cols-fit-230 gap-16">
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-azure">01</span>${icon('fork', 18, 'c-azure')}</div><div class="fw-700 fs-18">Open the last reading</div><div class="c-soft fs-15">Today opens straight from the last saved sweep. You immediately see the halted entitlements sync and storage's failing integration run.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-amber">02</span>${icon('alert', 18, 'c-amber')}</div><div class="fw-700 fs-18">Spot what was skipped</div><div class="c-soft fs-15">GitLab auth expired overnight, so upstream could not be read. The header shows 2+ blocked instead of claiming an exact total of 2.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-teal">03</span>${icon('database', 18, 'c-teal')}</div><div class="fw-700 fs-18">Inspect the evidence</div><div class="c-soft fs-15">The Evidence view lists every source, its exact read timestamp, and any failed attempt without resetting older timestamps.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-copilot">04</span>${icon('sparkle', 18, 'c-copilot')}</div><div class="fw-700 fs-18">Hand off to Copilot</div><div class="c-soft fs-15">Ask about this bundles the relevant rows and omissions into an editable prompt you review before sending into chat.</div></div>
-</div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-azure">01</span>${icon('fork', 18, 'c-azure')}</div><div class="fw-700 fs-18">See what needs attention</div><div class="c-soft fs-15">The <b>Today</b> view opens from the last saved reading. The halted entitlements sync and storage's failing integration run are at the top.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-amber">02</span>${icon('alert', 18, 'c-amber')}</div><div class="fw-700 fs-18">See what couldn't be read</div><div class="c-soft fs-15">Your GitLab sign-in expired overnight, so upstream is marked unread and the blocked count shows 2+, not 2.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-teal">03</span>${icon('database', 18, 'c-teal')}</div><div class="fw-700 fs-18">Inspect the evidence</div><div class="c-soft fs-15">See why something is flagged, which source it came from, and exactly when that source was read.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-copilot">04</span>${icon('sparkle', 18, 'c-copilot')}</div><div class="fw-700 fs-18">Investigate with Copilot</div><div class="c-soft fs-15"><b>Ask about this</b> drafts a question with the relevant rows and what's missing. You review it, then send it into chat or copy it. Copying into chat already worked in host tests; sending directly is tested later in the build.</div></div>
 </div>
 </section>
 
@@ -108,7 +102,7 @@ export function body() {
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-32">
 <div class="d-flex wrap gap-16-48 ai-baseline jc-between">
 <div class="d-flex col gap-8 ai-start">
-<div class="mono fs-12 ls-08 upper c-teal-bright">Core evidence rule</div>
+<div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
 <h2 class="m-0 fs-34 ls-n01">Never turn an unread source into a green check</h2>
 </div>
 <p class="m-0 mw-560 c-mist-2">Every number in SPI Watch is either exact, a proven lower bound, or unknown. A timed-out API or expired login can never quietly collapse into a zero or an "all clear" badge.</p>
@@ -123,68 +117,109 @@ export function body() {
 </div>
 </section>
 
-<section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-28">
-<h2 class="m-0 fs-34 ls-n01">Two questions driving this experiment</h2>
+<section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-24">
+<div class="d-flex col gap-10">
+${eyebrow('Project objectives', 'c-teal')}
+<h2 class="m-0 fs-34 ls-n01">What we're setting out to prove</h2>
+<p class="m-0 c-soft mw-760">SPI Watch grows out of <b>SPI Code</b>, an earlier standalone desktop tool for the same services; its evidence model and a month of factory lessons carry over. Two questions drive the experiment, and a third tests how it is built. Work is planned as eleven <b>slices</b> (0 through 10). Each ends in a demonstration the maintainer accepts, except the last, which is the findings write-up.</p>
+</div>
 <div class="d-grid cols-fit-300 gap-20">
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
-<div class="d-iflex ai-center gap-8 mono c-azure fs-13 fw-600">${icon('layers', 15)}Question 1 · Operator workflow</div>
-<h3 class="m-0 fs-22 lh-1_25">Can you triage the Azure SPI Services inside a chat panel and hand grounded questions to Copilot?</h3>
-<p class="m-0 c-soft">We will test five real operator scenarios against live Azure OSDU SPI data, from morning triage to recovering from an expired GitLab token.</p>
-<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Status:</b> Waiting on the Today view, planned for Slice 4.</div>
+<div class="d-iflex ai-center gap-8 mono c-azure fs-13 fw-600">${icon('panel', 15)}01 · Product</div>
+<h3 class="m-0 fs-22 lh-1_25">Can engineers triage the SPI Services from a panel in Copilot?</h3>
+<p class="m-0 c-soft">Five real operator scenarios on live Azure OSDU SPI data, from the morning check to an expired GitLab sign-in, handing Copilot questions backed by evidence.</p>
+<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Status:</b> The morning check runs live at Slice 4. The Copilot handoff scenarios follow at Slice 6, and upstream and live GitLab at Slice 8.</div>
 </div>
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
-<div class="d-iflex ai-center gap-8 mono c-teal fs-13 fw-600">${icon('terminal', 15)}Question 2 · Platform boundaries</div>
-<h3 class="m-0 fs-22 lh-1_25">How far can an external developer push a canvas extension inside the GitHub Copilot app?</h3>
+<div class="d-iflex ai-center gap-8 mono c-teal fs-13 fw-600">${icon('layers', 15)}02 · Platform</div>
+<h3 class="m-0 fs-22 lh-1_25">Can the GitHub Copilot app host this kind of tool?</h3>
 <p class="m-0 c-soft">We probed the running desktop app and inspected bundled first-party extensions to map what works today, where the host blocks you, and what remains open.</p>
-<div class="mt-auto bg-teal-tint b-teal-line c-teal-ink r-8 p-10-12 fs-14"><b>Status:</b> Session canvases, agent tools, local SQLite, and local CLI auth work. App-wide sidebar panels were closed on our account, and sending evidence into chat needs live testing at Slice 6.</div>
+<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Status:</b> Observed on one Windows machine: session canvases, agent tools, local SQLite, copying evidence into chat, and reusing the gh and glab command-line sign-ins all work. Open: whether long sweeps survive clearing or switching the conversation (Slice 0), and whether sending evidence straight into chat works (Slice 6).</div>
+</div>
+<div class="bg-white b-line r-12 p-28 d-flex col gap-12">
+<div class="d-iflex ai-center gap-8 mono c-copilot-deep fs-13 fw-600">${icon('shield', 15)}03 · Engineering</div>
+<h3 class="m-0 fs-22 lh-1_25">Can an AI software factory deliver it reliably?</h3>
+<p class="m-0 c-soft">Whether one maintainer, directing models from several providers, can get trustworthy software out of the process described below.</p>
+<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Status:</b> Rules are written and followed by hand. The landing script and CI arrive in Slice 0, and a metrics rollup will follow each slice.</div>
 </div>
 </div>
 </section>
 
-<section class="mw-1120 mx-auto p-0-32-64 d-flex col gap-20">
-<h2 class="m-0 fs-34 ls-n01">Explore the site</h2>
-<div class="d-grid cols-fit-290 gap-16">
-<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-azure">${icon('panel', 14)}The Extension</div>
-<div class="fs-20 fw-700 lh-1_25">How the panel behaves and how evidence counts work</div>
-<div>
-<a href="honest-counts.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Honest counts<span class="d-block fw-400 c-soft fs-14">Interactive demo comparing naive counts against lower bounds.</span></a>
-<a href="canvas-study.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Canvas study<span class="d-block fw-400 c-soft fs-14">Clickable v0.7 layout study at 520 px and 360 px widths.</span></a>
+<section class="bg-ink c-mist-3">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
+<div class="d-flex col gap-10">
+${eyebrow('How we build', 'c-copilot-bright')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Human-directed. Agent-executed. Evidence-validated.</h2>
+<p class="m-0 c-mist-2 mw-760">A person decides what to build and whether it is done. AI agents turn that intent into working software in small, scoped tasks, and every code change must carry evidence that it meets its acceptance criteria before it can land.</p>
 </div>
+<div class="d-grid cols-fit-230 gap-16">
+<div class="bt-2-amber-bright pt-12 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-amber-bright">${icon('user', 14)}Human direction</div><div class="fw-700 fs-18">Define · Validate · Approve</div><div class="c-mist-2 fs-15">The maintainer sets the problem and target outcome, checks the design on real data, and approves each slice plan.</div></div>
+<div class="bt-2-copilot-bright pt-12 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-bright">${icon('sparkle', 14)}AI software factory</div><div class="fw-700 fs-18">Design · Plan · Build · Review</div><div class="c-mist-2 fs-15">Agents work through the design, split each slice into small tasks, and build each one in its own worktree; a model from another provider reviews it.</div></div>
+<div class="bt-2-dash-teal-bright pt-12 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-teal-bright">${icon('check', 14)}Verified landing · arrives in Slice 0</div><div class="fw-700 fs-18">Exact commit · CI · main</div><div class="c-mist-2 fs-15">A review pass binds to one commit, and the landing script will require green CI on it before main moves.</div></div>
+<div class="bt-2-amber-bright pt-12 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-amber-bright">${icon('user', 14)}Human acceptance</div><div class="fw-700 fs-18">Accept in the real app</div><div class="c-mist-2 fs-15">The maintainer checks the working extension in the GitHub Copilot app against the original intent.</div></div>
 </div>
-<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-teal">${icon('database', 14)}The Platform</div>
-<div class="fs-20 fw-700 lh-1_25">What Copilot allows today and the architecture built around it</div>
-<div>
-<a href="platform.html" class="d-block p-10-0 bt-line-soft td-none fw-600">What you can build<span class="d-block fw-400 c-soft fs-14">Session vs. App extensions and patterns from first-party plugins.</span></a>
-<a href="findings.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Findings<span class="d-block fw-400 c-soft fs-14">25 host findings and the 11 open questions left to test.</span></a>
-<a href="design.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Architecture<span class="d-block fw-400 c-soft fs-14">Checkpoint sweeps, one SQLite store, and the read-only CLI allowlist.</span></a>
-</div>
-</div>
-<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-copilot-deep">${icon('shield', 14)}The Factory</div>
-<div class="fs-20 fw-700 lh-1_25">How AI models build and cross-review every change</div>
-<div>
-<a href="factory.html" class="d-block p-10-0 bt-line-soft td-none fw-600">How we build it<span class="d-block fw-400 c-soft fs-14">Human approval gates, model seat assignments, and factory metrics.</span></a>
-<a href="factory.html#land" class="d-block p-10-0 bt-line-soft td-none fw-600">Try the landing gate<span class="d-block fw-400 c-soft fs-14">Interactive simulation of the exact-commit and provider checks.</span></a>
-</div>
-</div>
+<a href="factory.html" class="c-copilot-bright fw-600 as-start p-10-0 d-iflex ai-center gap-6 td-none">Explore the factory: approval gates, model seats, and the landing gate simulator ${icon('arrowRight', 15)}</a>
 </div>
 </section>
 
 <section id="roadmap" class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
-<div class="d-flex col gap-8">
-<h2 class="m-0 fs-34 ls-n01">The build plan, in four phases</h2>
-<p class="m-0 c-soft mw-760">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ships a working step that the maintainer accepts in the real Copilot app before the next phase starts.</p>
+<div class="d-flex col gap-10">
+${eyebrow('The roadmap', 'c-azure')}
+<h2 class="m-0 fs-34 ls-n01">From design to working software</h2>
+<p class="m-0 c-soft mw-760">The eleven slices fall into four phases. Each ends with a check in the real app, except the last, which publishes the findings.</p>
 </div>
 <div class="d-grid cols-fit-230 gap-16">
-<div class="b-2-azure bg-azure-tint r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-azure fw-600">Slice 0 · Up next</div><div class="fw-700 fs-19 lh-1_25">Validate the host lifecycle</div><div class="c-soft fs-15">Build the factory scripts, repo skeleton, and host probe before any product UI.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate: do multi-minute sweeps survive host restarts?</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Slices 1 to 3</div><div class="fw-700 fs-19 lh-1_25">Port the core &amp; take a live reading</div><div class="c-soft fs-15">Bring over the evidence model, SQLite store, and first live GitHub sweep inside the app.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Slices 4 to 8</div><div class="fw-700 fs-19 lh-1_25">Ship the operator views</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Ask about this, saved drafts, and the GitLab upstream collector.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate at Slice 6: which chat handoff mechanism works reliably?</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Slices 9 &amp; 10</div><div class="fw-700 fs-19 lh-1_25">Push host features &amp; publish results</div><div class="c-soft fs-15">Test session-start hooks, slash commands, and workflows, then document the final verdict.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Stand up the factory, and test whether long sweeps survive the app clearing or switching conversations.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 2</div><div class="fw-700 fs-19 lh-1_25">Build the foundation</div><div class="c-soft fs-15">Bring over the evidence model and store, and take the first live reading inside the app.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 3</div><div class="fw-700 fs-19 lh-1_25">Ship the experience</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Upstream, and the handoff into Copilot.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 4</div><div class="fw-700 fs-19 lh-1_25">Evaluate and publish</div><div class="c-soft fs-15">Try the host's remaining features, then publish what the Copilot app can and can't do.</div></div>
 </div>
-<div class="bl-3-azure bg-paper r-8 p-14-18 c-soft mw-820 fs-15"><b>Stopping early is a valid outcome.</b> If the Copilot host cannot sustain sweep-length work across restarts, if neither Send nor Copy can pass evidence into chat, or if core operator scenarios remain blocked by host limits at Slice 6, we stop and publish the findings.</div>
+<div class="d-flex wrap gap-8-24 ai-baseline jc-between">
+<p class="m-0 c-soft fs-15 mw-720"><b>Stopping early is a valid outcome.</b> If the platform can't carry the product, we stop and publish the findings.</p>
+<a href="factory.html#plan" class="fw-600 d-iflex ai-center gap-6 td-none">See the full build plan and stop rule ${icon('arrowRight', 15)}</a>
+</div>
+</div>
+</section>
+
+<section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-24">
+<div class="d-flex col gap-10">
+${eyebrow('About this site', 'c-teal')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01 mw-820">One project, two views: one for people, one for agents</h2>
+<p class="m-0 c-soft mw-760">This site brings the product vision, experience design, architecture, and delivery plan together for people to read, question, and approve. The agents work from the precise version: specifications and factory rules in the repository, and tasks, acceptance criteria, and review evidence in the factory's private bead database, where each <b>bead</b> is one scoped task.</p>
+</div>
+<div class="d-grid cols-fit-290 gap-16">
+<div class="bg-white b-line r-12 p-22 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-teal fw-600">${icon('user', 14)}This site · for people</div><div class="fw-700 fs-19">Understand, challenge, and approve</div><div class="c-soft fs-15">See the problem, try the experience, question the decisions, and judge the outcome.</div></div>
+<div class="bg-white b-line r-12 p-22 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('code', 14)}Specs and beads · for agents</div><div class="fw-700 fs-19">Specify, build, and verify</div><div class="c-soft fs-15">Specifications, factory rules, scoped tasks, acceptance criteria, and the evidence each change must carry.</div></div>
+</div>
+<p class="m-0 c-muted fs-15 mw-760">The site is made outside the factory. When it and the specification disagree, the specification is right and the site is the bug.</p>
+<h2 class="m-0 mt-14 fs-26 ls-n01">Explore the project</h2>
+<div class="d-grid cols-fit-290 gap-16">
+<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
+<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-azure">${icon('panel', 14)}Product &amp; Design</div>
+<div class="fs-20 fw-700 lh-1_25">What are we building, and how will it work?</div>
+<div>
+<a href="honest-counts.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Honest counts<span class="d-block fw-400 c-soft fs-14">Fail a source and watch a naive dashboard go green while SPI Watch doesn't.</span></a>
+<a href="canvas-study.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Canvas study<span class="d-block fw-400 c-soft fs-14">The panel design you can click through, at full and narrow widths.</span></a>
+</div>
+</div>
+<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
+<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-teal">${icon('database', 14)}Architecture &amp; Platform</div>
+<div class="fs-20 fw-700 lh-1_25">How does it work, and why is it designed this way?</div>
+<div>
+<a href="platform.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Platform capabilities<span class="d-block fw-400 c-soft fs-14">What the Copilot app lets an outside developer build today.</span></a>
+<a href="findings.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Findings<span class="d-block fw-400 c-soft fs-14">25 host findings and the 11 open questions left to test.</span></a>
+<a href="design.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Architecture<span class="d-block fw-400 c-soft fs-14">How readings are taken, stored, and shared with Copilot, read only.</span></a>
+</div>
+</div>
+<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
+<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery</div>
+<div class="fs-20 fw-700 lh-1_25">How will we build it, and know it works?</div>
+<div>
+<a href="factory.html" class="d-block p-10-0 bt-line-soft td-none fw-600">How we build it<span class="d-block fw-400 c-soft fs-14">Human approval gates, model seats, and what the factory measures.</span></a>
+<a href="factory.html#land" class="d-block p-10-0 bt-line-soft td-none fw-600">Try the landing gate<span class="d-block fw-400 c-soft fs-14">Simulate which changes are allowed onto main, and why.</span></a>
+</div>
+</div>
 </div>
 </section>`;
 }

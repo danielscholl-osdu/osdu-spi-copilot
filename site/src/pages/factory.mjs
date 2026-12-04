@@ -10,7 +10,7 @@ export const page = {
   title: 'How we build it',
   description: 'How an AI software factory inside GitHub Copilot builds SPI Watch: human approval gates, cross-provider model reviews, exact-commit landing checks, and seat assignments.',
   source: `<span class="mono fs-13">Spec: <a href="${REPO}/blob/main/docs/sdlc.md">SDLC process</a> and <a href="${REPO}/tree/main/.agents">.agents/ rules</a></span>`,
-  next: ['index.html', 'Back to the overview'],
+  next: ['index.html', 'Back to home'],
   demos: ['land'],
 };
 
@@ -51,7 +51,7 @@ function view(context) {
 export function body(context) {
   const v = view(context);
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}The Factory · How We Build It</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery · How We Build It</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-900">Multi-model development, checked before landing</h1>
 <p class="m-0 fs-19 c-soft mw-740">SPI Watch is built by a small AI software factory running inside GitHub Copilot. Because Copilot gives access to models from Anthropic, OpenAI, Microsoft, and Google, every code change is built by one model and reviewed by a model from a different provider. The human maintainer sets intent, approves each slice plan, and accepts the running extension. No model's work reaches main on its own say-so.</p>
 </section>
@@ -121,7 +121,23 @@ ${render(initial, v.land)}
 <p class="m-0 c-soft">The maintainer approves plans and outcomes, not every diff.</p>
 </section>
 
-<section class="mw-1120 mx-auto p-16-32-40 d-flex col gap-18">
+<section id="plan" class="bg-white bt-line bb-line">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
+<div class="d-flex col gap-8">
+<h2 class="m-0 fs-32 ls-n01">The build plan: eleven slices, four phases</h2>
+<p class="m-0 c-soft mw-760">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
+</div>
+<div class="d-grid cols-fit-230 gap-16">
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1 · Slice 0</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Build the factory scripts and repo skeleton. A host-lifecycle checkpoint runs before any other Slice 0 work.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate: do checkpointed multi-minute sweeps survive <span class="mono">/clear</span> and conversation switches?</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 2 · Slices 1 to 3</div><div class="fw-700 fs-19 lh-1_25">Build the foundation</div><div class="c-soft fs-15">Bring over the evidence model, SQLite store, and first live GitHub sweep inside the app.</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 3 · Slices 4 to 8</div><div class="fw-700 fs-19 lh-1_25">Ship the experience</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Ask about this, saved drafts, and the GitLab upstream collector.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate at Slice 6: which chat handoff mechanism works reliably?</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 4 · Slices 9 &amp; 10</div><div class="fw-700 fs-19 lh-1_25">Evaluate and publish</div><div class="c-soft fs-15">Test session-start hooks, slash commands, and workflows, then document the final verdict.</div></div>
+</div>
+<div class="bl-3-red bg-paper r-8 p-14-18 c-soft mw-820 fs-15"><b>Stopping early is a valid outcome.</b> We stop building and go straight to the findings write-up if the Slice 0 checkpoint shows the host kills or restarts extensions so often in normal use that sweeps rarely finish even with checkpoints; if no Send variant gets a question and its evidence into the conversation and the failing-service scenario also fails with Copy; or if, after Slice 6, the morning-check, failing-service, and agent-first scenarios don't all work because of the host.</div>
+</div>
+</section>
+
+<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-18">
 <div class="d-flex wrap gap-12 ai-center"><h2 class="m-0 fs-32 ls-n01">How the factory will be scored</h2><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Planned · no numbers yet</span></div>
 <p class="m-0 c-soft mw-760">Every bead will leave structured telemetry. When a slice epic closes, the orchestrator will publish a rollup so seat assignments and rules evolve based on real evidence.</p>
 <div class="d-grid cols-fit-190 gap-12 fs-15">

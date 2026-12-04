@@ -44,7 +44,7 @@ function view() {
 export function body() {
   const v = view();
   return `<section class="mw-1120 mx-auto p-56-32-36 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('database', 14)}The Platform · Architecture</span><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Designed · not built yet</span></div>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('database', 14)}Architecture &amp; Platform · Architecture</span><span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Designed · not built yet</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02 mw-820">One SQLite store feeding both the canvas and Copilot</h1>
 <p class="m-0 fs-19 c-soft mw-740">This is the architecture we plan to build and test against the real app. Because the Copilot desktop host can restart a session extension at any moment, SPI Watch is designed to keep nothing important in memory: a read-only collector checkpoints every sweep area into SQLite, and both the panel and Copilot's tools read from the same numbered snapshot.</p>
 </section>
