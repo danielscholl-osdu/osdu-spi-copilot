@@ -16,15 +16,35 @@ A `main-broken` bead blocks every landing; don't open one to find out. While no 
 ## 1. Open it
 
 ```powershell
+$env:BD_NO_REMOTE_ADOPT = '1'
+$worker = '<model>-<4 hex>'                            # your worker name, as on every bd write
 bd create "main broken: <what fails>" -t bug -p 0 -l main-broken,risk:std,gate:logic `
-  -d "<failing command and a summary of the failure; the commit that introduced it, if known>"
+  -d "<failing command and a summary of the failure; the commit that introduced it, if known>" --actor $worker
+if ($LASTEXITCODE -ne 0) { throw 'bd create failed' }
 ```
 
 No raw logs or captured output on the bead: summarize. Find the commit with `git log --oneline` and `git bisect`; note its `Bead:` trailer.
 
 ## 2. Revert or fix forward
 
-- **Revert** if the cause isn't clear within about 30 minutes, or the fix is bigger than the break. Revert on `bead/<main-broken id>`, reopen the original bead with a note, and clear its landing and review: `bd update <original> --unset-metadata land.sha --unset-metadata review.verdict --unset-metadata review.head --unset-metadata review2.verdict --unset-metadata review2.head`.
+- **Revert** if the cause isn't clear within about 30 minutes, or the fix is bigger than the break. Revert on `bead/<main-broken id>`. Only after the revert has landed, reopen the original bead and retire its old landing: record the old `land.target` and `land.sha` and the revert's landed SHA in a comment, then clear `land.target`, `land.sha` and every review seat's state. Keep `build.model`: it is provenance, not landing state. Run it as one script so a failed write stops the rest:
+
+  ```powershell
+  $ErrorActionPreference = 'Stop'
+  $env:BD_NO_REMOTE_ADOPT = '1'
+  $worker = '<model>-<4 hex>'
+  $note = @'
+  Reverted by <main-broken id> (landed <revert sha>). Retired land.target <old target> and land.sha <old sha>; build.model kept. Needs a new build or fix, new exact-head reviews and a new landing.
+  '@
+  bd reopen <original> --actor $worker
+  if ($LASTEXITCODE -ne 0) { throw 'bd reopen failed' }
+  bd comment <original> --actor $worker $note
+  if ($LASTEXITCODE -ne 0) { throw 'bd comment failed' }
+  bd update <original> --actor $worker --unset-metadata land.target --unset-metadata land.sha --unset-metadata review.verdict --unset-metadata review.head --unset-metadata review.model --unset-metadata review2.verdict --unset-metadata review2.head --unset-metadata review2.model
+  if ($LASTEXITCODE -ne 0) { throw 'bd update failed' }
+  bd sync
+  if ($LASTEXITCODE -ne 0) { throw 'bd sync failed' }
+  ```
 - **Fix forward** if the cause is clear and the fix is small.
 
 Either way it follows `bead-build` (exempt from epic approval), gets a `risk:std` review from the logic seat, and lands with `node scripts\land.mjs <main-broken id>` (before it exists, the bead-land bootstrap procedure), which closes it and reopens the line. If nothing was broken, close it saying so.

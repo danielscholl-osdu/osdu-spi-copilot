@@ -81,19 +81,20 @@ function Run {
   $out
 }
 $id = '<id>'
-$base = 'origin/main'                                  # or the base your brief names
+$base = 'origin/main'                                  # rebase base: or the dependent head your brief names
 Run git fetch origin
 Run git rebase $base
-Run node scripts\check.mjs --quick                     # ten-minute timeout; spiwatch-27d.3 runs its own candidate's copy; pre-27d.3 bootstrap work omits this line
+Run node scripts\check.mjs --quick                     # ten-minute timeout; spiwatch-27d.3 runs its own candidate's copy; only a bead with the pre-CI allowance omits this line
 $head = Run git rev-parse HEAD
-$hits = Run git log "$base..$head" -i --grep='co-authored-by' --grep='generated with' --format=%h
+# Everything not yet on main is unpublished, a dependent base's commits included: scan from fetched origin/main.
+$hits = Run git log "origin/main..$head" -i --grep='co-authored-by' --grep='generated with' --format=%h
 if ($hits) { throw "attribution match in $hits" }
 Run git push origin "${head}:refs/heads/bead/$id"
 ```
 
-The scan covers the exact revision pushed and fails closed on a `git` failure and on any match. If the rebase stops on a conflict, resolve it or `git rebase --abort`, and run the script again from the top.
+The scan covers every commit the push makes public that `main` does not have, from fetched `origin/main` to the pinned head, even when the rebase base is a dependent head: the rebase base and the unpublished range are different things. It fails closed on a `git` failure and on any match. If the rebase stops on a conflict, resolve it or `git rebase --abort`, and run the script again from the top.
 
-Until `spiwatch-27d.3` adds `scripts/check` and CI, the named pre-`spiwatch-27d.3` bootstrap work (maintainer-approved Markdown, and the non-landing spike) omits the check line, reviews its own candidate by hand for private content and attribution, and says so in the evidence: `CI: not yet enabled`. `spiwatch-27d.3` itself cannot take that exception: it runs its own candidate's privacy and static checks (once they exist in its candidate) before any branch push, and needs green branch CI on the exact SHA it lands.
+Until `spiwatch-27d.3` adds `scripts/check` and CI, only a named Markdown-only bead with the maintainer's pre-CI allowance for its exact head (`.agents/skills/bead-land/SKILL.md`, "CI, the pre-CI allowance and review exemption"), and the non-landing spike, omit the check line, review their own candidate by hand for private content and attribution, and say so in the evidence: `CI: not yet enabled`. The allowance is not review exemption and waives no review. `spiwatch-27d.3` itself never takes it: its candidate supplies `.github/workflows/check.yml` and `scripts/check.mjs`, runs its own privacy and static checks before any branch push, and hands off the run id of the green `check.yml` push run on its exact SHA.
 
 Don't hand off while `--quick` fails. Don't run the full `scripts/check`; CI runs it on your push. Once CI exists, find your run with `gh run list --branch bead/<id> --limit 1`; before then there is no run and none is invented. Don't wait for CI unless the bead touches the renderer or canvas: then wait for the run, because the reviewer judges its captures.
 
@@ -101,7 +102,7 @@ Write the evidence a reviewer will check. Put it in a single-quoted here-string 
 
 ```powershell
 $note = @'
-Built <sha> on <base sha>. CI: <run id, or "not yet enabled">.
+Built <sha> on <base sha>. CI: <check.yml run id, or "not yet enabled" only under the pre-CI allowance>.
 1. <acceptance line>: <test file:line, result>; for stores, state machines, parsing and gates: fails when <the break you made>.
 2. ...
 Not proven: <what no test shows, and why>.
@@ -117,7 +118,7 @@ bd note <id> --actor <worker> $note
 
 ## 5. Hand off
 
-`bd sync`. Reply to the orchestrator with the worktree path, branch, head, CI (the run id, or `CI: not yet enabled`) and the evidence note, and keep the claim. Stop. The orchestrator sends the reviewer.
+`bd sync`. Reply to the orchestrator with the worktree path, branch, head, CI (the `check.yml` run id, or `CI: not yet enabled` only under the pre-CI allowance) and the evidence note, and keep the claim. Stop. The orchestrator sends the reviewer.
 
 ## Fix rounds
 

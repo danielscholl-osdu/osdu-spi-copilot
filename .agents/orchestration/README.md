@@ -38,7 +38,7 @@ bd list --status in_progress --label stage:fix  # one stage
 bd list --type decision --status open           # what waits on the maintainer
 ```
 
-Put the worktree path, head and CI in a note at each handoff: the run id, or `CI: not yet enabled` until `spiwatch-27d.3` has landed (never an invented run id). Record every ruling as a comment on the bead it settles.
+Put the worktree path, head and CI in a note at each handoff: the `check.yml` run id on the exact head, or `CI: not yet enabled` only for a named Markdown-only bead the maintainer allowed to land before CI at that exact head (never an invented run id). `spiwatch-27d.3` always gives its real exact-SHA run id. Record every ruling as a comment on the bead it settles.
 
 ## Seats
 
@@ -117,8 +117,17 @@ $jobs = foreach ($seat in $seats) {
     param($m, $d, $effort, $role, $n, $tpl)
     $brief = $tpl.Replace('<model>', $m).Replace('<dir>', $d)
     Get-Date -Format o | Set-Content "$d\.seat\start.txt"
-    copilot -p $brief --model $m --reasoning-effort $effort -C "$d" --allow-all --no-ask-user --output-format json --disable-mcp-server computer-use --disable-mcp-server browser-use --usage-output-file "$d\.seat\$role-$n-usage.json" > "$d\.seat\$role-$n.jsonl"
-    "$LASTEXITCODE $(Get-Date -Format o)" | Set-Content "$d\.seat\exit.txt"
+    $psi = [Diagnostics.ProcessStartInfo]::new('copilot')
+    $psi.WorkingDirectory = $d
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    # ArgumentList passes each value as one argument: the brief stays intact, whatever it contains.
+    foreach ($a in '-p', $brief, '--model', $m, '--reasoning-effort', $effort, '-C', $d, '--allow-all', '--no-ask-user', '--output-format', 'json', '--disable-mcp-server', 'computer-use', '--disable-mcp-server', 'browser-use', '--usage-output-file', "$d\.seat\$role-$n-usage.json") { $psi.ArgumentList.Add($a) }
+    $p = [Diagnostics.Process]::Start($psi)
+    "$($p.Id) $($p.StartTime.ToUniversalTime().ToString('o'))" | Set-Content "$d\.seat\$role-$n.pid"
+    $out = [IO.File]::Create("$d\.seat\$role-$n.jsonl")
+    try { $p.StandardOutput.BaseStream.CopyTo($out); $p.WaitForExit() } finally { $out.Dispose() }
+    "$($p.ExitCode) $(Get-Date -Format o)" | Set-Content "$d\.seat\exit.txt"
   }
 }
 $jobs | Wait-Job | Out-Null
@@ -127,9 +136,9 @@ $jobs | Wait-Job | Out-Null
 - The brief goes in as a single-quoted here-string (`@'` and `'@` on lines of their own), so `$` and backticks reach the model unchanged. Pass it as the one `-p` argument; never rebuild it by string concatenation.
 - Create `.seat` first, as above, so the start and exit files and the transcript can be written.
 - Both `--disable-mcp-server` flags stay on every seat. Nothing else changes which servers load.
-- Early inventory, within about two minutes of the start: `Get-CimInstance Win32_Process -Filter "Name='copilot.exe'"`, keeping the one whose command line contains the seat's directory. It must exist, carry the pinned `--model` and both disable flags. Read it for that; paste nothing from it anywhere.
+- Early inventory, within about two minutes of the start, by the launched process id only, never by name or a directory substring: read `<role>-<n>.pid`, then `$proc = Get-CimInstance Win32_Process -Filter "ProcessId=<pid>"`. It must exist, be `copilot.exe` with a `CreationDate` equal to the recorded start time (to the second; otherwise the id was reused), and its command line must carry the seat's exact `-C <dir>`, `--model <model>`, `--usage-output-file <dir>\.seat\<role>-<n>-usage.json` and both disable flags. Read it for that; paste nothing from it anywhere.
 - The transcript is buffered, and the usage file appears only at exit. A transcript that has not grown is not a stall. Once the transcript has content, find its `session.mcp_servers_loaded` event and parse that line as JSON: only `github-mcp-server` may be connected. Check again when the seat ends if it had not appeared.
-- Stop a seat only at its wall-time limit, or on an unexpected server, by `Stop-Process -Id <pid>` of that seat's `copilot.exe`. Never stop by name or touch another seat or the maintainer's app.
+- Stop a seat only at its wall-time limit, or on an unexpected server, by `Stop-Process -Id <pid>` with the id from that seat's `.pid` file, after the same inventory check passes again for that id. If it does not match, stop nothing and tell the maintainer. Never stop by name or touch another seat or the maintainer's app.
 - A seat that timed out, was stopped, exited non-zero, or has no usage file is incomplete: it earns no pass and its output stays as it is. No final usage means the cost is unknown, not zero. A slow seat is not replaced by another model automatically; only a ruling on the bead, or `seats.json`'s fallback rules, does that.
 - Read each seat's outcome as it arrives and record it then, without waiting for a slower seat.
 
@@ -156,7 +165,7 @@ Notes for this bead: <what it would otherwise discover: file ownership, land ord
 
 ```
 You review bead <id> in SPI Watch as <model>, built by <builder model(s)>.
-Your copy: <path>, detached at <head>. CI: <run id, or "not yet enabled">.
+Your copy: <path>, detached at <head>. CI: <check.yml run id, or "not yet enabled" only under the pre-CI allowance>.
 Read .agents/orchestration/rules.md and follow .agents/skills/bead-review/SKILL.md as the
 <standard reviewer | risk:high seat 1 | risk:high seat 2>.
 Notes for this bead: <what it would otherwise discover: rulings, what a neighbour owns>
@@ -211,7 +220,7 @@ waiting for a slower seat. Then wait. Start nothing the job doesn't name.
 - A finding that disagrees with the design: rule on it and record the ruling; don't let it ride through rounds.
 - A reviewer's note about the bead's text is yours: edit the bead, say so in a comment. No recheck.
 - Nits, test tidy-ups, evidence gaps and captures go as comments on the epic's sweep bead.
-- Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
+- Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: two exact-head passes from two vendors other than every builder's, on the ordinary and the exemption path alike. `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
 
 ## Landing
 
@@ -219,7 +228,7 @@ waiting for a slower seat. Then wait. Start nothing the job doesn't name.
 
 Land only from this Windows machine, from the main checkout: the land lock lives in its `.git`.
 
-Until `scripts/land` lands (slice 0, ruling 2 on the slice 0 decision bead), the named factory runner lands by hand, and the one procedure for it is `.agents/skills/bead-land/SKILL.md`, "Bootstrap hand landing". It owns the checks, the pre-CI bound, the push and the cleanup; this guide repeats none of it. A `review:exempt` bead needs no seat pass only as that section says.
+Until `scripts/land` lands (slice 0, ruling 2 on the slice 0 decision bead), the named factory runner lands by hand, and the one procedure for it is `.agents/skills/bead-land/SKILL.md`, "Bootstrap hand landing". It owns the checks, the pre-CI allowance, the push, `land.target` supersession and the cleanup; this guide repeats none of it. A `review:exempt` bead needs no seat pass only as that section says, and the pre-CI allowance waives CI, never a review.
 
 A spike never lands: when its branch is pushed and its handoff is on the bead, close it with that reason.
 

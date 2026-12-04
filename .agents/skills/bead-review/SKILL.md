@@ -25,7 +25,7 @@ Mutations and probes run here. Rebuild a package you mutate before a dependent's
 - **Intent:** `bd sync`, `bd show <id>`, and the architecture or plan section it names.
 - **Diff:** `git diff <base>...HEAD` (the base is in the builder's evidence note).
 - **Evidence:** the bead note's line per acceptance item. For stores, state machines, parsing and gates, repeat at least one mutation yourself, and every one that looks weak.
-- **CI:** once, `gh run view <run id>`, when the note names a run id. Red blocks a pass; running is fine. Don't wait. Don't run the full `node scripts\check.mjs`. When the note says `CI: not yet enabled`, there is no run to view: record that in the verdict, never ask for a run id, and don't treat it as a pass or a failure.
+- **CI:** once, `gh run view <run id>`, when the note names a run id. Red blocks a pass; running is fine. Don't wait. Don't run the full `node scripts\check.mjs`. When the note says `CI: not yet enabled`, there is no run to view: record that in the verdict, never ask for a run id, and don't treat it as a pass or a failure. That is valid only for a named Markdown-only bead under the maintainer's pre-CI allowance; on `spiwatch-27d.3` or any non-Markdown diff it blocks a pass until the note names the exact-SHA `check.yml` run.
 - **Checks:** run the bead's own test files and your probes (`pnpm vitest run <path>`).
 
 ## What to look for
@@ -69,7 +69,7 @@ Something outside acceptance isn't a finding.
 |---|---|
 | `risk:std` | One reviewer. One round. Every fix comes back to the same seat as a fix-only read |
 | `risk:high` | Two seats, two vendors, both other than every builder's, on the same head at once. Each records its own verdict; the orchestrator writes one synthesis comment. One fix round; both seats recheck the fix diff |
-| `review:exempt` | None, for Markdown the maintainer approved that does not govern the process. The landing step checks the diff is Markdown and outside the high-risk paths. Markdown that changes how the factory builds, reviews or lands (`AGENTS.md`, `.agents/**`, `docs/sdlc.md`) is process-governing: it gets the council and a review from a model of another vendor, even though it is Markdown |
+| `review:exempt` | None, for Markdown the maintainer approved that does not govern the process. The landing step checks the diff is Markdown and outside the high-risk paths. Markdown that changes how the factory builds, reviews or lands (`AGENTS.md`, `.agents/**`, `docs/sdlc.md`) is process-governing: it gets the council and two exact-head reviews from two vendors other than every builder's, even though it is Markdown and even with the label |
 
 ### `risk:high` seat
 
