@@ -1,0 +1,1345 @@
+{
+ "synthetic": true,
+ "generated_at": "2026-12-04T15:00:00.000Z",
+ "project": "Demo factory",
+ "issues": [
+  {
+   "id": "demo-a1b",
+   "title": "Slice 0: skeleton",
+   "description": "Stand up the workspace, the checks and the first walking view.\n\nDone when the extension loads in the app and shows one synthetic evidence record.",
+   "status": "in_progress",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [
+    "breakdown:approved"
+   ],
+   "created_at": "2026-11-22T03:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-03T19:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-c4d",
+   "title": "Slice 1: evidence ledger",
+   "description": "Placeholder for evidence ledger. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T04:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [
+    {
+     "issue_id": "demo-c4d",
+     "depends_on_id": "demo-a1b",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e6d",
+   "title": "Slice 2: program sweep",
+   "description": "Placeholder for program sweep. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T05:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e74",
+   "title": "Slice 3: canvas views",
+   "description": "Placeholder for canvas views. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T06:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e7b",
+   "title": "Slice 4: review surface",
+   "description": "Placeholder for review surface. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T07:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e82",
+   "title": "Slice 5: release notes",
+   "description": "Placeholder for release notes. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T08:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e89",
+   "title": "Slice 6: incident timeline",
+   "description": "Placeholder for incident timeline. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e90",
+   "title": "Slice 7: security digest",
+   "description": "Placeholder for security digest. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T10:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e97",
+   "title": "Slice 8: stack radar",
+   "description": "Placeholder for stack radar. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T11:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-e9e",
+   "title": "Slice 9: line health",
+   "description": "Placeholder for line health. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T12:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-ea5",
+   "title": "Slice 10: hand-off polish",
+   "description": "Placeholder for hand-off polish. Broken down when the slice before it closes.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [],
+   "created_at": "2026-11-22T13:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-22T23:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.1",
+   "title": "Slice 0 rulings",
+   "description": "",
+   "status": "closed",
+   "priority": 0,
+   "issue_type": "decision",
+   "labels": [],
+   "created_at": "2026-11-26T07:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-28T09:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.1",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "closed_at": "2026-11-28T09:00:00.000Z",
+   "close_reason": "Rulings recorded with the breakdown approval."
+  },
+  {
+   "id": "demo-a1b.2",
+   "title": "Workspace layout and package boundaries",
+   "description": "",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "stage:ready",
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-26T17:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-01T17:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.2",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "started_at": "2026-11-28T19:00:00.000Z",
+   "closed_at": "2026-12-01T17:00:00.000Z",
+   "close_reason": "Landed",
+   "metadata": {
+    "build.model": "mai-code-2",
+    "review.model": "claude-opus-5.5",
+    "review.verdict": "pass",
+    "review.head": "a1c3e9f",
+    "land.target": "main",
+    "land.sha": "4be1f07c2d9a"
+   }
+  },
+  {
+   "id": "demo-a1b.3",
+   "title": "License header and privacy scan",
+   "description": "",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "stage:ready",
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-26T19:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-03T19:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.3",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.3",
+     "depends_on_id": "demo-a1b.2",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "started_at": "2026-12-01T21:00:00.000Z",
+   "closed_at": "2026-12-03T19:00:00.000Z",
+   "close_reason": "Landed",
+   "metadata": {
+    "build.model": "claude-opus-5.5",
+    "review.model": "gpt-6.2-sol",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "land.sha": "91d0aa3e57b2"
+   }
+  },
+  {
+   "id": "demo-a1b.4",
+   "title": "Check script and CI workflow",
+   "description": "Add `scripts/check.mjs` and `.github/workflows/check.yml`.\n\nThe check runs lint, typecheck, license headers and the tests the diff reaches.",
+   "status": "in_progress",
+   "priority": 1,
+   "issue_type": "feature",
+   "labels": [
+    "stage:ready",
+    "risk:high",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-26T21:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T12:00:00.000Z",
+   "acceptance_criteria": "A red test fails CI on a `bead/**` push.\nA clean branch passes in under ten minutes.",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.4",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.4",
+     "depends_on_id": "demo-a1b.3",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "sol-7f3a",
+   "started_at": "2026-12-03T21:00:00.000Z",
+   "metadata": {
+    "build.model": "gpt-6.2-sol",
+    "review.model": "claude-opus-5.5",
+    "review.verdict": "pass",
+    "review.head": "7e2b9c1",
+    "review2.model": "gemini-4-neon",
+    "review2.verdict": "pass",
+    "review2.head": "7e2b9c1"
+   }
+  },
+  {
+   "id": "demo-a1b.5",
+   "title": "Domain model for evidence records",
+   "description": "",
+   "status": "in_progress",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "stage:review",
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-26T23:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T13:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.5",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.5",
+     "depends_on_id": "demo-a1b.4",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "opus-2c91",
+   "started_at": "2026-12-04T01:00:00.000Z",
+   "metadata": {
+    "build.model": "claude-opus-5.5"
+   }
+  },
+  {
+   "id": "demo-a1b.6",
+   "title": "Store adapter with fixture tests",
+   "description": "",
+   "status": "in_progress",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "stage:fix",
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-27T01:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T10:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.6",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.6",
+     "depends_on_id": "demo-a1b.5",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "mai-0b44",
+   "started_at": "2026-12-03T09:00:00.000Z",
+   "metadata": {
+    "build.model": "mai-code-2, gpt-6.2-sol",
+    "review.model": "claude-opus-5.5",
+    "review.verdict": "fail",
+    "review.head": "c03f1aa"
+   }
+  },
+  {
+   "id": "demo-a1b.7",
+   "title": "Collector for sweep snapshots",
+   "description": "",
+   "status": "in_progress",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "stage:build",
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-27T03:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-03T13:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.7",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.7",
+     "depends_on_id": "demo-a1b.4",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "sol-91de",
+   "started_at": "2026-12-03T12:00:00.000Z",
+   "lease_expires_at": "2026-12-04T09:00:00.000Z",
+   "metadata": {
+    "build.model": "gpt-6.2-sol"
+   }
+  },
+  {
+   "id": "demo-a1b.8",
+   "title": "Spike: canvas extension memory ceiling",
+   "description": "",
+   "status": "in_progress",
+   "priority": 2,
+   "issue_type": "spike",
+   "labels": [
+    "stage:build"
+   ],
+   "created_at": "2026-11-27T05:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T06:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.8",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "opus-77aa",
+   "started_at": "2026-12-04T04:00:00.000Z",
+   "metadata": {
+    "build.model": "claude-opus-5.5"
+   }
+  },
+  {
+   "id": "demo-a1b.9",
+   "title": "Renderer shell and theme tokens",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:rendered"
+   ],
+   "created_at": "2026-11-27T07:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-27T07:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.9",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.9",
+     "depends_on_id": "demo-a1b.7",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.10",
+   "title": "Evidence list view",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "feature",
+   "labels": [
+    "risk:std",
+    "gate:rendered"
+   ],
+   "created_at": "2026-11-27T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-27T09:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.10",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.10",
+     "depends_on_id": "demo-a1b.9",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.10",
+     "depends_on_id": "demo-a1b.6",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 2,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.11",
+   "title": "Evidence detail drawer",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "feature",
+   "labels": [
+    "risk:std",
+    "gate:rendered"
+   ],
+   "created_at": "2026-11-27T11:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-27T11:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.11",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.11",
+     "depends_on_id": "demo-a1b.10",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.12",
+   "title": "Checkpoint: extension loads in the app",
+   "description": "Install the built extension, restart the app and confirm the canvas opens with one synthetic record.",
+   "status": "open",
+   "priority": 0,
+   "issue_type": "decision",
+   "labels": [
+    "checkpoint"
+   ],
+   "created_at": "2026-11-27T13:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-27T13:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.12",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.12",
+     "depends_on_id": "demo-a1b.11",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.13",
+   "title": "Diagnostics privacy filter",
+   "description": "Strip tokens, email-shaped strings and hostnames from diagnostics before they leave the process.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "task",
+   "labels": [
+    "risk:high",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-27T15:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T23:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.13",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.14",
+   "title": "Allowlist parser",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-27T17:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T03:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.14",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.14",
+     "depends_on_id": "demo-a1b.4",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.15",
+   "title": "Slice 0 sweep",
+   "description": "Nits, test tidy-ups and evidence gaps from Slice 0 reviews collect here as comments.",
+   "status": "open",
+   "priority": 3,
+   "issue_type": "chore",
+   "labels": [],
+   "created_at": "2026-11-27T19:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T07:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.15",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.15",
+     "depends_on_id": "demo-a1b.12",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.16",
+   "title": "Ruling: snapshot retention window",
+   "description": "Recommendation: keep 14 days of sweep snapshots, then fold them into daily summaries.\n\nAlternative: keep 30 days and accept the larger store.",
+   "status": "open",
+   "priority": 1,
+   "issue_type": "decision",
+   "labels": [],
+   "created_at": "2026-12-03T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-03T09:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.16",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.17",
+   "title": "Loopback authorization for the bridge",
+   "description": "",
+   "status": "blocked",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:high",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-27T21:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T15:00:00.000Z",
+   "notes": "Blocked until the app exposes a per-session secret to extensions.",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.17",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.18",
+   "title": "Fixture generator for large trackers",
+   "description": "",
+   "status": "deferred",
+   "priority": 4,
+   "issue_type": "chore",
+   "labels": [],
+   "created_at": "2026-11-27T23:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-30T11:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.18",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.19",
+   "title": "Docs: contributor quickstart",
+   "description": "",
+   "status": "in_progress",
+   "priority": 3,
+   "issue_type": "chore",
+   "labels": [
+    "stage:ready",
+    "review:exempt"
+   ],
+   "created_at": "2026-12-02T03:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T11:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.19",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "opus-2c91",
+   "started_at": "2026-12-04T05:00:00.000Z",
+   "metadata": {
+    "build.model": "claude-opus-5.5",
+    "preci.head": "5d1e2b0"
+   }
+  },
+  {
+   "id": "demo-a1b.20",
+   "title": "Seat dispatch dry run",
+   "description": "",
+   "status": "in_progress",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "stage:ready",
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-28T01:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T14:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.20",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-a1b.20",
+     "depends_on_id": "demo-a1b.3",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "assignee": "mai-3d10",
+   "started_at": "2026-12-02T23:00:00.000Z",
+   "metadata": {
+    "build.model": "mai-code-2",
+    "review.model": "auto",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "preci.head": "0aa9d41"
+   }
+  },
+  {
+   "id": "demo-a1b.21",
+   "title": "Seat command reads seats.json",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-12-02T13:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T13:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a1b.22",
+   "title": "Spike: Copilot catalog model ids",
+   "description": "",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "spike",
+   "labels": [],
+   "created_at": "2026-11-28T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T13:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.22",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "closed_at": "2026-12-02T13:00:00.000Z",
+   "close_reason": "Answered: the five ids resolve; two older ids are gone.",
+   "metadata": {
+    "build.model": "claude-opus-5.5"
+   }
+  },
+  {
+   "id": "demo-a1b.23",
+   "title": "Remove the spike scaffolding",
+   "description": "",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "chore",
+   "labels": [],
+   "created_at": "2026-11-30T11:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T19:00:00.000Z",
+   "parent": "demo-a1b",
+   "dependencies": [
+    {
+     "issue_id": "demo-a1b.23",
+     "depends_on_id": "demo-a1b",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "closed_at": "2026-12-02T19:00:00.000Z",
+   "close_reason": "Landed by hand before the procedure existed."
+  },
+  {
+   "id": "demo-c4d.1",
+   "title": "Program sweep schedule",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std"
+   ],
+   "created_at": "2026-11-30T21:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-30T21:00:00.000Z",
+   "parent": "demo-c4d",
+   "dependencies": [
+    {
+     "issue_id": "demo-c4d.1",
+     "depends_on_id": "demo-c4d",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-c4d.1",
+     "depends_on_id": "demo-a1b.11",
+     "type": "blocks",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-c4d.2",
+   "title": "Sweep result normaliser",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std"
+   ],
+   "created_at": "2026-11-30T21:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-30T21:00:00.000Z",
+   "parent": "demo-c4d",
+   "dependencies": [
+    {
+     "issue_id": "demo-c4d.2",
+     "depends_on_id": "demo-c4d",
+     "type": "parent-child",
+     "created_at": "2026-11-26T07:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  }
+ ],
+ "ready": [
+  "demo-a1b.13",
+  "demo-a1b.16",
+  "demo-a1b.21",
+  "demo-c4d.2"
+ ],
+ "comments": {
+  "demo-a1b.4": [
+   {
+    "id": 1,
+    "issue_id": "demo-a1b.4",
+    "author": "sol-7f3a",
+    "text": "Built. Check runs in 6 minutes on the synthetic workspace.",
+    "created_at": "2026-12-03T23:00:00.000Z"
+   },
+   {
+    "id": 2,
+    "issue_id": "demo-a1b.4",
+    "author": "opus-41c2",
+    "text": "Pass at `7e2b9c1`. One nit for the sweep: the workflow name.",
+    "created_at": "2026-12-04T07:00:00.000Z"
+   },
+   {
+    "id": 3,
+    "issue_id": "demo-a1b.4",
+    "author": "neon-08b1",
+    "text": "Pass at `7e2b9c1`.",
+    "created_at": "2026-12-04T11:00:00.000Z"
+   }
+  ],
+  "demo-a1b.6": [
+   {
+    "id": 4,
+    "issue_id": "demo-a1b.6",
+    "author": "opus-41c2",
+    "text": "Fail: the adapter swallows a write error.\n\n```\nstore.put(record)\n```\n\nIt must surface as a typed failure.",
+    "created_at": "2026-12-04T09:00:00.000Z"
+   }
+  ],
+  "demo-a1b.16": [
+   {
+    "id": 5,
+    "issue_id": "demo-a1b.16",
+    "author": "planner",
+    "text": "Raised from the store review. Needs a ruling before the store bead lands.",
+    "created_at": "2026-12-03T09:00:00.000Z"
+   }
+  ],
+  "demo-a1b.12": []
+ },
+ "commentsNotRead": [],
+ "originMain": {
+  "available": true,
+  "checkYml": false,
+  "checkMjs": false,
+  "seats": {
+   "version": 1,
+   "models": {
+    "gpt-6.2-sol": {
+     "vendor": "openai",
+     "label": "GPT-6.2 Sol"
+    },
+    "claude-opus-5.5": {
+     "vendor": "anthropic",
+     "label": "Claude Opus 5.5"
+    },
+    "mai-code-2": {
+     "vendor": "microsoft",
+     "label": "MAI Code 2"
+    },
+    "gemini-4-neon": {
+     "vendor": "google",
+     "label": "Gemini 4 Neon"
+    }
+   },
+   "never": [
+    "auto",
+    "fusion"
+   ]
+  }
+ },
+ "previousRender": {
+  "at": "2026-12-02T15:00:00.000Z",
+  "beads": {
+   "demo-a1b": {
+    "s": "in_progress",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-c4d": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e6d": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e74": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e7b": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e82": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e89": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e90": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e97": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-e9e": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-ea5": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.1": {
+    "s": "closed",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.2": {
+    "s": "closed",
+    "sg": "",
+    "lt": "main",
+    "ls": "4be1f07c2d9a"
+   },
+   "demo-a1b.3": {
+    "s": "in_progress",
+    "sg": "ready",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.4": {
+    "s": "in_progress",
+    "sg": "review",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.5": {
+    "s": "in_progress",
+    "sg": "build",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.6": {
+    "s": "in_progress",
+    "sg": "fix",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.7": {
+    "s": "in_progress",
+    "sg": "build",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.8": {
+    "s": "in_progress",
+    "sg": "build",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.9": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.10": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.11": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.12": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.13": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.14": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.15": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.17": {
+    "s": "blocked",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.18": {
+    "s": "deferred",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.19": {
+    "s": "in_progress",
+    "sg": "ready",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.20": {
+    "s": "in_progress",
+    "sg": "ready",
+    "lt": "main",
+    "ls": ""
+   },
+   "demo-a1b.21": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.22": {
+    "s": "closed",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a1b.23": {
+    "s": "closed",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-c4d.1": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-c4d.2": {
+    "s": "open",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   }
+  }
+ }
+}

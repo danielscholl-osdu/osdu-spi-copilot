@@ -60,7 +60,7 @@
   },
   "highPaths": {
     "$comment": "A diff touching any of these needs the risk:high review whatever the bead's label says. scripts/land reads this file from origin/main, never from the branch. A bead that creates a risk:high area adds its paths here.",
-    "paths": [".agents/seats.json", "scripts/land*", "scripts/seat*", "scripts/check*", ".github/**"]
+    "paths": [".agents/seats.json", "scripts/land*", "scripts/seat*", "scripts/check*", "scripts/bead-board*", ".github/**"]
   },
   "rules": {
     "independence": "Every reviewer's vendor differs from the vendor of every model that wrote a commit on the bead. A risk:high bead's two reviewers also differ from each other.",

@@ -13,6 +13,7 @@ This repository is built by a software factory: one orchestrator, builder and re
 | **Reviewer** (you were given a bead id to review) | [.agents/orchestration/rules.md](.agents/orchestration/rules.md), [.agents/skills/bead-review/SKILL.md](.agents/skills/bead-review/SKILL.md), then the bead |
 | **Planner** (an epic is starting) | [.agents/skills/epic-breakdown/SKILL.md](.agents/skills/epic-breakdown/SKILL.md) |
 | **Anyone, when `main` is broken** | [.agents/skills/stop-the-line/SKILL.md](.agents/skills/stop-the-line/SKILL.md) |
+| **Anyone asked to show the board** (what's done, moving, waiting on the maintainer) | [.agents/skills/bead-board/SKILL.md](.agents/skills/bead-board/SKILL.md) |
 | **Anyone asked a quick question** | Answer it. The factory is for changes to the repository |
 
 If you were not given a role and are asked to change code, you are a builder without a bead: stop and ask for one. Product code changes only through a bead.
@@ -24,7 +25,7 @@ If you were not given a role and are asked to change code, you are a builder wit
 3. **Only `scripts/land` moves `main`.** Nobody else merges or pushes to `main`. Until `scripts/land` exists, only the orchestrator (in the Copilot app, its factory runner, pinned to one model and a named job) lands, by hand, with the procedure in [.agents/skills/bead-land/SKILL.md](.agents/skills/bead-land/SKILL.md) (slice 0 ruling 2). Every agent shares the maintainer's account, so pinning, named jobs and frozen scope are working agreements, not a sandbox.
 4. **A broken `main` comes first.** While a bead labelled `main-broken` is open, nothing else lands.
 5. **Isolation from spi-code.** SPI Watch copies code and ideas from spi-code (MIT, same author) and owns the copies. It has no runtime, build or data link to spi-code: no import, path, script, submodule or package reference outside this repository. Copied files keep their header, and `docs/provenance.md` records the source commit.
-6. **This repository is public.** Never put credentials, tokens, email addresses, private-repository content, raw sweep output, runtime logs or conversation text in a commit message, a file, a bead or a review. Branches, CI logs and CI artifacts are public too. Beads live in a private repository, but treat them as if they might not.
+6. **This repository is public.** Never put credentials, tokens, email addresses, private-repository content, raw sweep output, runtime logs or conversation text in a commit message, a file, a bead or a review. Branches, CI logs and CI artifacts are public too. Beads live in a private repository, but treat them as if they might not. The one exception is the bead board: on an authorized maintainer machine, `scripts/bead-board.mjs`, run from the main checkout, may write bead content into its own page and baseline files under the per-user cache, outside every git work tree. Those files and anything copied from them go nowhere else: never into a commit, push, bead, brief, review, upload or attachment, and never into an agent's browser, preview or capture ([.agents/skills/bead-board/SKILL.md](.agents/skills/bead-board/SKILL.md)).
 7. **Read-only towards programs.** Nothing here may write to GitHub or GitLab programs. Never run `gh` or `glab` auth subcommands in tests; use fixture scripts on a test `PATH`.
 8. **No AI attribution** in commits: no `Co-authored-by` naming an agent, no "Generated with" line.
 
@@ -36,7 +37,7 @@ If you were not given a role and are asked to change code, you are a builder wit
 | `.agents/` | Orchestration guide, rules every agent follows, seats, skills |
 | `.beads/` | The bead database's local copy (git-ignored). Synced with `bd sync` to a separate private beads repository |
 | `packages/` | `domain`, `collect`, `store`, `extension`, `renderer`, `testkit` (from slice 0) |
-| `scripts/` | `check`, `land`, `seat` and build scripts (from slice 0); run as `node scripts/<name>.mjs` |
+| `scripts/` | `check`, `land`, `seat` and build scripts (from slice 0), and `bead-board`; run as `node scripts/<name>.mjs` |
 
 ## License headers
 
