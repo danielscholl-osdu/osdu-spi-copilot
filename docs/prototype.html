@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f8fa">
+  <title>SPI Watch - Copilot design study</title>
+  <style>
+    :root {
+      --bg:#ffffff; --raised:#f6f8fa; --inset:#eef1f4; --ink:#1f2328; --muted:#59636e;
+      --border:#d1d9e0; --control-border:#818b98; --soft:#e8edf2; --accent:#09685e; --accent-bg:#e9f4f1;
+      --red:#b42331; --red-bg:#fff0f1; --amber:#875900; --amber-bg:#fff6de;
+      --blue:#0969da; --blue-bg:#eaf3ff; --green:#1a7f37; --green-bg:#eaf6ed;
+      --shadow:0 12px 40px #1f232810; --font:var(--font-sans,"Segoe UI",system-ui,sans-serif);
+      --mono:var(--font-mono,Consolas,monospace);
+    }
+    :root[data-theme="dark"] {
+      --bg:#0d1117; --raised:#151b23; --inset:#1c2430; --ink:#f0f3f6; --muted:#a3afbf;
+      --border:#3d4857; --control-border:#758398; --soft:#263140; --accent:#70d7c6; --accent-bg:#12352f;
+      --red:#ff929a; --red-bg:#321b23; --amber:#e8bc61; --amber-bg:#302719;
+      --blue:#79b8ff; --blue-bg:#142b45; --green:#7bd88f; --green-bg:#153321;
+      --shadow:0 12px 40px #00000030;
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:var(--raised);color:var(--ink);font:14px/1.5 var(--font)}
+    button,input,select,textarea{font:inherit}
+    button,a,select,input,textarea{-webkit-tap-highlight-color:transparent}
+    button{color:inherit;cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.62}
+    button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:25px;line-height:1.25;letter-spacing:-.7px;font-weight:650}
+    h2{font-size:17px;letter-spacing:-.25px}
+    h3{font-size:14px;font-weight:650}
+    p+p{margin-top:10px}
+    small,.small{font-size:12px}
+    code{font:12px var(--mono);overflow-wrap:anywhere}
+    .muted{color:var(--muted)}
+    .red{color:var(--red)} .amber{color:var(--amber)} .blue{color:var(--blue)} .green{color:var(--green)} .accent{color:var(--accent)}
+    .icon{width:16px;height:16px;flex-shrink:0;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .btn{min-height:34px;border:1px solid var(--control-border);border-radius:6px;padding:6px 11px;background:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:550;font-size:12px}
+    .btn:hover:not(:disabled){background:var(--inset)}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+    .btn.primary:hover:not(:disabled){filter:brightness(.94)}
+    .btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+    .text-button{border:0;background:transparent;padding:4px 0;min-height:32px;color:var(--accent);font-weight:550;text-align:left}
+    .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:2px 7px;border:1px solid var(--border);border-radius:20px;white-space:nowrap;font-weight:550}
+    .badge.amber{background:var(--amber-bg);border-color:transparent}
+    .badge.red{background:var(--red-bg);border-color:transparent}
+    .badge.green{background:var(--green-bg);border-color:transparent}
+    .badge.blue{background:var(--blue-bg);border-color:transparent}
+    .review-bar{max-width:1160px;margin:auto;padding:17px 20px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .review-brand{font-size:11px;letter-spacing:1.5px;font-weight:700;color:var(--muted)}
+    .review-tabs{display:flex;gap:2px;flex-wrap:wrap;max-width:100%}
+    .review-tabs button{border:0;border-radius:5px;padding:6px 9px;min-height:32px;background:transparent;color:var(--muted);font-size:12px}
+    .review-tabs button[aria-pressed=true]{background:var(--inset);color:var(--ink);font-weight:650}
+    .review-tools{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;min-width:0}
+    .review-tools select{background:var(--bg);color:var(--ink);border:1px solid var(--control-border);border-radius:5px;padding:5px 7px;min-height:32px;font-size:12px;max-width:150px}
+    .study-note{max-width:1160px;margin:0 auto 13px;padding:0 20px;font-size:12px;color:var(--muted)}
+    #frame{width:calc(100% - 40px);max-width:1120px;margin:0 auto 24px;container-type:inline-size}
+    #frame.narrow{max-width:520px}
+    .console{background:var(--bg);border:1px solid var(--border);border-radius:10px;overflow:clip;box-shadow:var(--shadow)}
+    .brand-bar{padding:14px 22px 10px;display:flex;align-items:center;gap:10px}
+    .brand-mark{display:grid;place-items:center;background:var(--accent-bg);color:var(--accent);border:1px solid var(--soft);width:29px;height:29px;border-radius:8px}
+    .brand-name{font-weight:700;letter-spacing:-.3px}
+    .brand-sep{height:16px;width:1px;background:var(--border);margin:0 3px}
+    .profile{font-size:12px;color:var(--muted)}
+    .read-only{margin-left:auto;font-size:11px;color:var(--muted);display:flex;gap:5px;align-items:center}
+    .place-nav{padding:0 17px;display:flex;gap:3px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+    .place-nav button{background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 9px 11px;display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;min-height:40px}
+    .place-nav button[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent);font-weight:650}
+    main{padding:24px 24px 30px;min-height:540px}
+    .page-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+    .title-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .eyebrow{font-size:10px;letter-spacing:1.25px;text-transform:uppercase;color:var(--muted);font-weight:650;margin-bottom:5px}
+    .subtitle{color:var(--muted);font-size:12px;margin-top:6px}
+    .reading{margin:5px 0 20px;font-size:15px;line-height:1.65}
+    .reading strong{font-weight:600}
+    .source-note{padding:10px 12px;background:var(--amber-bg);border:1px solid var(--border);border-radius:6px;font-size:12px;margin:0 0 16px}
+    .source-note.offline{background:var(--raised)}
+    .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin-bottom:12px}
+    .flow-cell{border:1px solid var(--border);border-radius:6px;padding:11px 10px 10px;position:relative;text-align:left;background:transparent;min-width:0;min-height:96px}
+    button.flow-cell:hover{background:var(--raised)}
+    .flow-cell:not(:last-child)::after{content:"\2192";position:absolute;right:-13px;top:39%;color:var(--muted);font-size:13px}
+    .flow-cell.red{border-color:var(--red)} .flow-cell.amber{border-color:var(--amber)}
+    .flow-title{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;margin-bottom:7px;white-space:nowrap}
+    .flow-value{font-size:16px;letter-spacing:-.4px;font-weight:650}
+    .flow-sub{color:var(--muted);font-size:10px;margin-top:4px;line-height:1.35}
+    .doors{display:flex;gap:18px;flex-wrap:wrap;padding:6px 2px 20px}
+    .door{border:0;background:transparent;display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);padding:3px 0;min-height:32px}
+    .door strong{color:var(--ink);font-size:12px}
+    .tabs{display:flex;gap:15px;align-items:center;border-bottom:1px solid var(--border);margin-bottom:20px;flex-wrap:wrap}
+    .tab{border:0;border-bottom:2px solid transparent;display:inline-flex;gap:7px;align-items:center;background:transparent;padding:9px 0 10px;min-height:40px;font-size:12px;color:var(--muted)}
+    .tab[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:650}
+    .tab-count{font-size:10px;font-weight:500;display:inline-flex;gap:5px}
+    .group{margin-top:20px}
+    .group-head{display:flex;align-items:center;gap:7px;padding-bottom:8px;font-size:11px;font-weight:650}
+    .group-head .aside{margin-left:auto;font-weight:400;color:var(--muted)}
+    .dot{width:6px;height:6px;display:inline-block;background:currentColor;border-radius:50%;flex:none}
+    .rows{border:1px solid var(--border);border-radius:6px;overflow:hidden}
+    .rows.blocked{border-left:2px solid var(--red)}
+    .rows.todo{border-left:2px solid var(--amber)}
+    details.row+details.row,.plain-row+.plain-row{border-top:1px solid var(--soft)}
+    details.row summary{list-style:none;display:grid;grid-template-columns:14px 120px minmax(0,1fr) 92px 40px;gap:9px;align-items:center;padding:13px 12px;cursor:pointer;min-height:61px}
+    details.row summary::-webkit-details-marker{display:none}
+    details.row summary:hover{background:var(--raised)}
+    .chevron{display:inline-block;color:var(--muted);transition:transform .12s}
+    details[open] .chevron{transform:rotate(90deg)}
+    .where{font-size:12px;font-weight:550;overflow-wrap:anywhere}
+    .what{font-size:12px;font-weight:550}
+    .detail-line{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
+    .status{font-size:11px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+    .age{color:var(--muted);font-size:10px;text-align:right}
+    .row-body{padding:16px 18px 17px 35px;background:var(--raised);border-top:1px solid var(--soft);font-size:12px}
+    .row-body p{max-width:690px}
+    .fact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+    .fact{padding:9px 11px;border:1px solid var(--border);border-radius:5px;background:var(--bg);overflow-wrap:anywhere}
+    .fact .label{font-size:10px;display:block;color:var(--muted);margin-bottom:4px}
+    .fact .value{font-size:12px;font-weight:550}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+    .actions .context-time{font-size:10px;color:var(--muted);margin-right:auto}
+    .row-body .actions .btn{min-height:40px}
+    .plain-row{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:12px}
+    .plain-row .tail{margin-left:auto;color:var(--muted);font-size:11px;text-align:right}
+    .pill-link{border:1px solid var(--border);border-radius:5px;background:transparent;padding:3px 7px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+    .section-note{font-size:11px;color:var(--muted);margin-top:8px}
+    .calm{padding:25px 0 28px;display:flex;align-items:center;gap:12px}
+    .calm-icon{height:38px;width:38px;display:grid;place-items:center;background:var(--green-bg);border-radius:50%;color:var(--green)}
+    .calm h2{font-size:21px}
+    .empty{padding:35px 20px;border:1px dashed var(--border);border-radius:7px;text-align:center;margin-top:25px}
+    .empty h2{margin-bottom:8px}
+    .empty p{color:var(--muted);font-size:12px;max-width:420px;margin:auto}
+    .progress-track{height:4px;background:var(--inset);border-radius:8px;overflow:hidden}
+    .progress-fill{background:var(--blue);height:100%;width:30%;border-radius:8px}
+    .first-progress{max-width:420px;margin:25px auto 0}
+    .source-list{display:grid;gap:10px;margin-top:16px}
+    .source-list div{display:flex;justify-content:space-between;font-size:12px}
+    .sweep-footer{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--border);padding:10px 20px;background:var(--raised);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+    .sweep-footer .footer-action{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .sweep-footer .btn{min-height:32px}
+    .snapshot-id{font:10px var(--mono);padding-left:9px;border-left:1px solid var(--border)}
+    .matrix{width:100%;border-collapse:collapse;font-size:11px}
+    .matrix th{text-align:left;color:var(--muted);font-weight:500;font-size:10px;padding:8px 8px;border-bottom:1px solid var(--border)}
+    .matrix td{padding:12px 8px;border-bottom:1px solid var(--soft)}
+    .matrix button{font-size:12px}
+    .matrix-wrap{overflow-x:auto}
+    .service-selector{background:var(--bg);border:1px solid var(--control-border);border-radius:5px;padding:5px 8px;color:var(--ink);font-size:12px;max-width:150px;min-height:32px}
+    .service-tabs{gap:14px}
+    .service-tabs .tab{font-size:11px}
+    .state-reading{margin:8px 0 20px;line-height:1.7}
+    .state-reading .major{font-size:21px;font-weight:600;letter-spacing:-.5px}
+    .state-reading .minor{color:var(--muted);font-size:12px}
+    .range-controls{display:flex;gap:6px}
+    .range-controls button[aria-pressed=true]{background:var(--inset);border-color:var(--muted)}
+    .timeline{border:1px solid var(--border);border-radius:7px;padding:16px;margin-top:14px}
+    .timeline-head{display:flex;justify-content:space-between;margin-bottom:16px;font-size:10px;color:var(--muted)}
+    .lane{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;align-items:center;margin-top:14px}
+    .lane-name{font-size:11px;font-weight:550}
+    .lane-name span{display:block;font-size:10px;color:var(--muted);font-weight:400}
+    .track{height:36px;background:var(--raised);border-radius:4px;display:flex;align-items:center;position:relative}
+    .band{height:19px;border:1px solid var(--border);border-radius:3px;background:var(--inset);position:absolute;padding:0 6px;font-size:10px;overflow:hidden;white-space:nowrap}
+    .band.maintenance{background:repeating-linear-gradient(45deg,var(--inset),var(--inset) 4px,var(--raised) 4px,var(--raised) 8px);color:var(--muted)}
+    .band.failed{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+    .band.passed{background:var(--green-bg);color:var(--green)}
+    .band.running{background:var(--blue-bg);color:var(--blue)}
+    button.band{height:32px}
+    .stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+    .stage{border:1px solid var(--border);border-radius:6px;padding:12px 11px;text-align:left;background:transparent}
+    .stage[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-1px}
+    .stage-label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+    .stage-value{display:block;font-size:19px;font-weight:650;letter-spacing:-.5px}
+    .stage-sub{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+    .evidence-row{display:grid;grid-template-columns:minmax(0,1fr) 100px 100px;gap:12px;align-items:start;padding:14px;border-bottom:1px solid var(--soft);font-size:12px}
+    .evidence-row:last-child{border-bottom:0}
+    .evidence-row .observed{font-size:10px;color:var(--muted);text-align:right}
+    .evidence-row .badge{justify-self:start}
+    .back-link{display:inline-flex;gap:5px;align-items:center;margin-bottom:12px;font-size:11px}
+    .work-note{border:1px dashed var(--border);border-radius:6px;padding:18px;margin:18px 0;font-size:12px}
+    .study-page{background:var(--bg);padding:28px;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+    .study-page h1{margin-bottom:10px}
+    .study-page>.intro{max-width:760px;color:var(--muted);font-size:13px;margin-bottom:25px}
+    .arch-stack{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .arch-box{padding:18px;border:1px solid var(--border);border-radius:8px;background:var(--raised)}
+    .arch-box h3{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+    .arch-box p{font-size:12px;color:var(--muted)}
+    .arch-box.full{grid-column:1/-1}
+    .arch-box.domain{border-color:var(--accent);background:var(--accent-bg)}
+    .arch-connector{grid-column:1/-1;text-align:center;font-size:11px;color:var(--muted);padding:2px}
+    .decision-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+    .decision-grid>div{border-left:2px solid var(--border);padding-left:12px}
+    .decision-grid p{font-size:12px;color:var(--muted);margin-top:6px}
+    .host-sketch{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:22px 0}
+    .host-title{padding:9px 13px;background:var(--raised);border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;gap:10px}
+    .sketch-grid{display:grid;grid-template-columns:140px 1fr 1.15fr;min-height:320px}
+    .sketch-sidebar{background:var(--raised);border-right:1px solid var(--border);padding:16px 12px;font-size:11px;color:var(--muted)}
+    .sketch-sidebar div{padding:8px 0}
+    .sketch-chat{padding:19px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:15px;font-size:12px}
+    .sketch-chat .bubble{border:1px solid var(--border);border-radius:7px;padding:10px;background:var(--raised)}
+    .sketch-composer{margin-top:auto;border:1px solid var(--border);border-radius:7px;padding:12px;color:var(--muted);font-size:11px}
+    .sketch-canvas{padding:18px;background:var(--accent-bg);font-size:12px}
+    .sketch-canvas .mini-row{padding:12px 0;border-bottom:1px solid var(--border)}
+    .label-tag{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:12px}
+    .boundary{margin-top:18px;padding:12px;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:12px}
+    dialog{border:1px solid var(--border);border-radius:10px;padding:0;background:var(--bg);color:var(--ink);width:min(580px,calc(100vw - 32px));max-height:calc(100vh - 40px);box-shadow:0 20px 80px #0005}
+    dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+    dialog::backdrop{background:#0007}
+    .dialog-head{display:flex;justify-content:space-between;align-items:flex-start;padding:21px 22px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+    .dialog-head h2{font-size:18px}
+    .dialog-body{padding:19px 22px;overflow:auto;min-height:0}
+    .dialog-body label{display:block;font-size:12px;font-weight:600;margin:16px 0 6px}
+    .dialog-body textarea{width:100%;resize:vertical;min-height:100px;border:1px solid var(--control-border);border-radius:6px;background:var(--bg);color:var(--ink);padding:10px;font-size:13px}
+    .context-card{border:1px solid var(--border);border-radius:6px;padding:13px;background:var(--raised)}
+    .context-card strong{display:block;font-size:12px;margin-bottom:5px}
+    .context-card p{font-size:11px;color:var(--muted)}
+    .context-disclosure{font-size:11px;margin-top:12px}
+    .context-disclosure summary{cursor:pointer;color:var(--accent)}
+    .context-disclosure pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 var(--mono);padding:10px;background:var(--raised);border-radius:5px;max-height:180px;overflow:auto}
+    .dialog-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--border);background:var(--raised);flex-shrink:0}
+    .handoff-result{margin-top:15px;border:1px solid var(--blue);border-radius:6px;background:var(--blue-bg);padding:12px;font-size:12px}
+    .handoff-result pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 var(--font);margin:9px 0 0}
+    .context-update{margin:12px 0}
+    .context-comparison{margin:14px 0;padding:12px;border:1px solid var(--border);border-radius:6px}
+    .comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+    .comparison-grid>div{min-width:0}
+    .comparison-grid pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 var(--mono);max-height:210px;overflow:auto;background:var(--raised);padding:10px;border-radius:5px}
+    .design-control{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--border)}
+    .dialog-foot .discard{margin-right:auto}
+    .dialog-foot .btn,.context-comparison .btn{min-height:40px}
+    #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:7px;box-shadow:var(--shadow);font-size:12px;max-width:calc(100% - 32px);z-index:20}
+    #toast:empty{display:none}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @container (max-width:959px) {
+      .flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+      .flow-cell::after{display:none}
+      .flow-cell{min-height:88px}
+      .sketch-grid{grid-template-columns:1fr 1fr}
+      .sketch-sidebar{display:none}
+    }
+    @container (max-width:599px) {
+      main{padding:20px 16px 24px;min-height:520px}
+      .brand-bar{padding:13px 16px 8px}
+      .place-nav{padding:0 10px;gap:0}
+      .place-nav button{font-size:11px;padding:8px 7px;gap:4px}
+      .place-nav .icon{width:14px}
+      .profile,.brand-sep{display:none}
+      h1{font-size:23px}
+      .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .flow-cell:last-child{grid-column:1/-1;min-height:64px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:center}
+      .flow-cell:last-child .flow-title{margin:0;grid-row:1/3}
+      .flow-cell:last-child .flow-sub{margin:0}
+      .doors{gap:6px 17px;padding-bottom:16px}
+      .tabs{gap:13px}
+      .tab-count{font-size:9px}
+      details.row summary{grid-template-columns:12px minmax(0,1fr) 90px;gap:5px 8px;padding:12px}
+      .where{grid-column:2;grid-row:1}
+      .chevron{grid-column:1;grid-row:1/3}
+      .what{grid-column:2;grid-row:2;font-weight:400}
+      .status{grid-column:3;grid-row:1}
+      .age{grid-column:3;grid-row:2}
+      .row-body{padding:14px}
+      .fact-grid{grid-template-columns:1fr}
+      .fact{display:flex;justify-content:space-between;gap:10px;align-items:center}
+      .fact .label{margin:0;flex-shrink:0}
+      .fact .value{text-align:right}
+      .actions .context-time{width:100%}
+      .page-top{gap:8px}
+      .stage-grid{gap:7px}
+      .stage{padding:10px 8px}
+      .stage-value{font-size:16px}
+      .stage-label{font-size:10px}
+      .evidence-row{grid-template-columns:minmax(0,1fr) 85px;gap:6px 8px}
+      .evidence-row .observed{grid-column:1/-1;text-align:left}
+      .sweep-footer{padding:10px 14px}
+      .snapshot-id{display:none}
+      .lane{grid-template-columns:67px minmax(0,1fr);gap:8px}
+      .timeline{padding:11px}
+      .study-page{padding:20px 16px}
+      .arch-stack,.decision-grid{grid-template-columns:1fr}
+      .sketch-grid{grid-template-columns:1fr}
+      .sketch-chat{border-right:0;border-bottom:1px solid var(--border)}
+      .sketch-composer{margin-top:10px}
+    }
+    @container (max-width:419px) {
+      .flow{grid-template-columns:1fr}
+      .flow-cell,.flow-cell:last-child{display:grid;grid-template-columns:1fr 1fr;min-height:62px;gap:0 8px;align-items:center}
+      .flow-title{grid-row:1/3;margin:0}
+      .flow-sub{margin:0}
+      .flow-value{font-size:14px}
+      .stage-grid{grid-template-columns:1fr}
+      .stage{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+      .stage-label{grid-row:1/3;margin:0;align-self:center}
+      .stage-sub{margin:0}
+      .read-only{font-size:10px}
+    }
+    @media(max-width:600px){
+      .review-bar{padding:12px 12px 8px;gap:8px}
+      .review-brand{font-size:9px}
+      .review-tools{width:100%;margin-left:0}
+      .review-tools select{max-width:140px}
+      .study-note{padding:0 12px;font-size:11px}
+      #frame{width:calc(100% - 20px)}
+      .dialog-body,.dialog-head{padding:16px}
+      .dialog-foot{padding:12px 16px}
+      .comparison-grid{grid-template-columns:1fr}
+    }
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    @media print{.review-bar,.study-note,.sweep-footer{display:none}#frame{width:100%;max-width:none}.console{box-shadow:none}details.row{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header class="review-bar" aria-label="Design review controls">
+    <span class="review-brand">SPI WATCH / DESIGN 04</span>
+    <div class="review-tabs" aria-label="Design views">
+      <button data-mode="canvas" aria-pressed="true">Canvas</button>
+      <button data-mode="journey" aria-pressed="false">Entry &amp; recovery</button>
+      <button data-mode="fit" aria-pressed="false">Host fit</button>
+      <button data-mode="architecture" aria-pressed="false">Architecture</button>
+    </div>
+    <div class="review-tools">
+      <label class="sr-only" for="reading-mode">Design reading mode</label>
+      <select id="reading-mode"><option value="recorded">Recorded reading</option><option value="live">Future live layout</option></select>
+      <label class="sr-only" for="scenario">Reading scenario</label>
+      <select id="scenario">
+        <option value="partial">Partial read</option><option value="current">Complete</option>
+        <option value="calm">Calm</option><option value="first">First read</option>
+        <option value="stale">Stale</option><option value="offline">Offline</option>
+        <option value="partial-offline">Offline + partial</option>
+      </select>
+      <button class="btn" id="width" aria-pressed="false" title="Constrain the canvas to 520 pixels">520 px</button>
+      <button class="btn" id="theme" aria-label="Switch to dark theme">Dark</button>
+    </div>
+  </header>
+  <p class="study-note">Clickable design study / recorded-reading baseline, with a separate future-live layout. All data is illustrative; no importing, connections, agent messages or operations. Drafts last only until this page reloads.</p>
+  <div id="frame"><div id="surface"></div></div>
+  <dialog id="ask-dialog" aria-labelledby="ask-title">
+    <div class="dialog-head">
+      <div><div class="eyebrow">Review context</div><h2 id="ask-title">Ask about this</h2></div>
+      <button class="btn quiet" data-close aria-label="Close review and keep draft">Keep draft</button>
+    </div>
+    <div class="dialog-body">
+      <div id="context-card" class="context-card"></div>
+      <p id="draft-note" class="section-note">This design draft stays in page memory only. Reloading discards it.</p>
+      <div id="context-update" class="source-note context-update" hidden role="status"></div>
+      <section id="context-comparison" class="context-comparison" hidden aria-labelledby="comparison-title"></section>
+      <label for="question">Your question</label>
+      <textarea id="question" aria-describedby="question-error"></textarea>
+      <p id="question-error" class="red small" hidden role="status">Enter a question before previewing or copying the request.</p>
+      <p class="section-note">Prepared for this conversation; you choose where to paste. Copying neither sends a message nor grants permission to edit. Review source material before putting it on the system clipboard.</p>
+      <details class="context-disclosure"><summary>See the evidence that would travel with it</summary><pre id="context-payload"></pre></details>
+      <div class="design-control"><button class="btn quiet" id="simulate-snapshot">Design control: simulate newer snapshot</button><p class="section-note">Changes only the sample revision, not source facts or observation times.</p></div>
+      <div id="handoff-result" hidden class="handoff-result" role="status"></div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn quiet discard" id="discard-draft">Discard draft</button>
+      <button class="btn" id="preview-request">Preview request</button>
+      <button class="btn primary" id="copy-request">Copy request</button>
+    </div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script>
+    "use strict";
+    const paths = {
+      grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+      branch:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M18 8v2a7 7 0 0 1-7 7H6"/>',
+      stack:'<path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/>',
+      arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+      check:'<path d="m5 12 4 4L19 6"/>',
+      warn:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.1"/>',
+      clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 6a8 8 0 0 1 13 3M5 15a8 8 0 0 0 13 3"/>',
+      chat:'<path d="M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9Z"/><path d="M8 8h8M8 12h5"/>',
+      eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+      shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
+      file:'<path d="M5 3h9l5 5v13H5V3Zm9 0v6h5M8 13h8M8 17h5"/>',
+      cloud:'<path d="M6 18h12a4 4 0 0 0 0-8h-1a6 6 0 0 0-11-3 5.5 5.5 0 0 0 0 11Z"/>',
+      link:'<path d="M9 15 15 9M8 16l-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0M14 8l2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0) scale(.9)"/>'
+    };
+    const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.file}</svg>`;
+    const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const state = {mode:"canvas",readingMode:"recorded",story:"preview",page:"today",scenario:"partial",todayTab:"yours",service:"entitlements",serviceTab:"overview",stage:"queued",upTab:"fork",evidence:"all",evidenceSubject:"",evidenceScope:null,range:"24h",revision:184,reading:false,progress:0,opened:new Set()};
+    const validPages = ["today","service","environment","upstream","evidence"];
+    const validScenarios = ["partial","current","calm","first","stale","offline","partial-offline"];
+    const surface = document.getElementById("surface");
+    const dialog = document.getElementById("ask-dialog");
+    let activeContext = null, pendingContext = null, askOrigin = null, askOriginKey = null, returnView = null, toastTimer = null, readTimer = null;
+    function toast(message){clearTimeout(toastTimer);document.getElementById("toast").textContent=message;toastTimer=setTimeout(()=>document.getElementById("toast").textContent="",4500)}
+    function route(page){if(!validPages.includes(page))return;state.page=page;state.mode="canvas";updateHash();render()}
+    function updateHash(){const params=new URLSearchParams({page:state.page,state:state.scenario,reading:state.readingMode});history.replaceState(null,"",`#${params}`)}
+    function recorded(){return state.readingMode==="recorded"}
+    function gap(){return ["partial","partial-offline"].includes(state.scenario)}
+    function calm(){return state.scenario==="calm"}
+    function isOffline(){return ["offline","partial-offline"].includes(state.scenario)}
+    function readTime(){return state.scenario==="stale"?"08:42":isOffline()?"09:00":"09:24"}
+    function sampleKey(){return `demo:${state.readingMode}:${state.scenario}:r${state.revision}`}
+    function gapButton(){
+      const count=!gap()?0:state.page==="evidence"?selectedSources().filter(s=>s.missing).length:state.page==="today"?2:state.page==="upstream"||state.page==="service"&&state.service==="search"?1:0;
+      return count?`<button class="badge amber" data-evidence="gaps">${icon("warn")}${count} not read</button>`:"";
+    }
+    function pageTop(title,sub,extra=""){return `<div class="page-top"><div><div class="title-line"><h1 tabindex="-1">${esc(title)}</h1>${gapButton()}</div><p class="subtitle">${sub}</p></div>${extra}</div>`}
+    function stateNote(){
+      if(recorded())return `<div class="source-note offline">${icon("file")} Recorded fixture / observed ${readTime()} CST. This is not a current fleet check.${isOffline()?" Sources were disconnected at capture; choosing another recording does not require that connection.":""}${state.scenario==="stale"?" This is an older recording.":""}</div>`;
+      if(state.scenario==="stale")return `<div class="source-note">${icon("clock")} Saved read from 08:42. This is historical state, not current confirmation.</div>`;
+      if(isOffline())return `<div class="source-note offline">${icon("cloud")} Service disconnected. Showing the saved read from 09:00; no live refresh is available.${gap()?" Two source gaps remain; disconnection has not completed that evidence.":""} Reviewed context can still be copied.</div>`;
+      return "";
+    }
+    function flow(service=false){
+      const entries=calm()?[
+        ["Upstream","0 behind","Complete compare","green","branch","upstream"],
+        ["Sync PR","0","No open sync request","green","link",""],
+        ["Integration","0","No integration waiting","green","branch",""],
+        ["Main",service?"Passing":"13 passing","Latest decisive results","green","check",""],
+        ["Environment","v0.35.10","Idle","green","stack","environment"]
+      ]:[
+        ["Upstream",service?"Stopped":"1 stopped",service?"schemathesis-tests":"Entitlements needs a rule","red","branch","upstream"],
+        ["Sync PR",service?"0":"2 waiting",service?"No request opened":"Other reviewers","", "link",service?"":"forks"],
+        ["Integration",service?"Waiting":"3 waiting","Held by environment","","branch","environment"],
+        ["Main",service?"Passing":"13 passing","Last decisive run","green","check",""],
+        ["Environment","Maintenance","v0.35.10","amber","stack","environment"]
+      ];
+      return `<div class="flow" aria-label="${service?"Service":"Fleet"} flow">${entries.map(([label,value,sub,tone,ico,dest])=>{
+        const tag=dest?"button":"div";const attr=dest?(dest==="forks"?' data-today="forks"':` data-nav="${dest}"`):"";
+        return `<${tag} class="flow-cell ${tone}"${attr}><div class="flow-title">${icon(ico)}${label}</div><div class="flow-value">${value}</div><div class="flow-sub">${sub}</div></${tag}>`;
+      }).join("")}</div>`;
+    }
+    function doors(){return `<div class="doors" aria-label="Other paths to main">
+      <button class="door" data-open-row="template">${icon("file")}Template <strong>${calm()?"0":"3 to dispatch"}</strong></button>
+      <button class="door" data-info="Release backlog is a secondary destination in the next slice.">${icon("branch")}Release <strong>4</strong></button>
+      <button class="door" data-info="Dependabot belongs to Backlog; it does not add to today's action count.">${icon("shield")}Dependabot <strong>7</strong></button>
+      <button class="door" data-info="Other PRs stay in Backlog until core identifies an operator action.">${icon("link")}Other PRs <strong>2</strong></button>
+    </div>`}
+    function fact(label,value,tone=""){return `<div class="fact"><span class="label">${label}</span><span class="value ${tone}">${value}</span></div>`}
+    function actions(subject,where=""){return `<div class="actions"><span class="context-time">Saved evidence / ${readTime()} / ${sampleKey()}</span><button class="btn" data-evidence="${subject}">${icon("eye")}Evidence</button>${where?`<button class="btn" data-nav="${where}">Open ${where}</button>`:""}<button class="btn" data-ask="${subject}">${icon("chat")}Ask about this</button></div>`}
+    function row(id,where,what,detail,status,age,tone,body){return `<details class="row" data-row="${id}"${state.opened.has(id)?" open":""}><summary aria-label="${esc(`${where}: ${what}; ${status}`)}"><span class="chevron" aria-hidden="true">&#8250;</span><span class="where">${where}</span><span class="what">${what}<span class="detail-line">${detail}</span></span><span class="status ${tone}">${status}</span><span class="age">${age}</span></summary><div class="row-body">${body}</div></details>`}
+    function group(title,tone,body,aside=""){return `<section class="group" aria-label="${title}"><div class="group-head ${tone}"><span class="dot"></span>${title}${aside?`<span class="aside">${aside}</span>`:""}</div><div class="rows ${tone==="red"?"blocked":tone==="amber"?"todo":""}">${body}</div></section>`}
+    function environmentRow(){return row("environment","Shared environment","Maintenance","Refresh failed; three integrations are waiting","1 blocked","42m","red",`
+      <p><strong>Inspect the first Refresh attempt before considering a rerun.</strong> The saved read proves a failed run and an open maintenance hold. The run is the likely setter; that association is inferred, not a confirmed causal trace.</p>
+      <div class="fact-grid">${fact("Observed","Refresh failed","red")}${fact("Affected","3 integrations waiting")}${fact("Not requested","Failure log","amber")}</div>
+      <p class="muted">Do not clear maintenance by hand. This read-only integration can explain the evidence, not dispatch a recovery operation.</p>${actions("environment","environment")}`)}
+    function haltRow(){return row("halt","entitlements","Upstream sync halted","No filter rule for schemathesis-tests","1 stopped","2h","red",`
+      <p><strong>A new upstream entry has no filter rule.</strong> The sync stopped rather than choose what the fork should keep. Review the entry on the fork; this is not a request to edit upstream.</p>
+      <div class="fact-grid">${fact("Subject","schemathesis-tests")}${fact("Scope","entitlements")}${fact("Suggested destination","Fork / main")}</div>
+      <p class="muted">Context carries the subject and saved evidence, not permission to change the filter or rerun the workflow.</p>${actions("halt","service")}`)}
+    function templateRow(){return row("template","3 forks","Template adoption","Partition, storage and search","3 to dispatch","1d","amber",`
+      <p>The template read shows three forks behind the selected template revision. <strong>Adoption must respect the fleet's lane budget.</strong> A dispatch would be a separately authorized operation, not a canvas refresh.</p>
+      <div class="fact-grid">${fact("Where","3 forks")}${fact("Count unit","Fork dispatches")}${fact("Available here","Read and explain")}</div>
+      <p class="muted">The first slice shows this item but does not implement a Template page or a dispatch control.</p>${actions("template")}`)}
+    function firstRead(){if(recorded())return `<div class="empty"><div class="accent">${icon("file")}</div><h2>Choose a saved reading.</h2><p>No recording is selected. Preview its profile, origin, schema and observation time before accepting it.</p><div class="actions" style="justify-content:center"><button class="btn primary" data-story="preview">View recording-preview storyboard</button></div><p class="section-note">Design frames only; no file is selected or imported.</p></div>`;return `<div class="empty"><div class="accent">${icon("refresh")}</div><h2>Reading the fleet.</h2><p>No snapshot has been committed. There are no counts to trust yet.</p><div class="first-progress"><div class="progress-track"><div class="progress-fill"></div></div><div class="source-list"><div><span>GitHub repositories</span><span class="green">Read</span></div><div><span>Workflow runs</span><span class="blue">Reading</span></div><div><span>GitLab upstream</span><span class="muted">Waiting</span></div></div></div></div>`}
+    function today(){
+      let html=pageTop("Today","Thursday, 3 December / Azure OSDU SPI");
+      if(state.scenario==="first")return html+firstRead();
+      html+=stateNote();
+      html+=calm()?`<div class="calm"><div class="calm-icon">${icon("check")}</div><div><h2>${recorded()?"No action identified in this reading":"No action needed"}</h2><p class="subtitle">${recorded()?"Complete at capture, not a current assurance.":"Complete read. Nothing is blocked or waiting on you."}</p></div></div>`:`<p class="reading"><strong>Restore the environment. Unhalt entitlements.</strong><br><span class="muted">Three forks are ready for a template dispatch.</span></p>`;
+      html+=flow()+doors()+`<div class="tabs" role="tablist" aria-label="Today view">
+        <button class="tab" role="tab" aria-selected="${state.todayTab==="yours"}" data-today="yours">Yours ${!calm()?`<span class="tab-count"><span class="red">2${gap()?"+":""} blocked</span><span class="amber">3${gap()?"+":""} to do</span></span>`:""}</button>
+        <button class="tab" role="tab" aria-selected="${state.todayTab==="forks"}" data-today="forks">Forks ${!calm()?'<span class="tab-count red">1 stopped</span>':""}</button>
+      </div>`;
+      if(state.todayTab==="forks")return html+forks();
+      if(!calm())html+=group("Blocked","red",environmentRow()+haltRow(),gap()?"2 observed decisions":"2 operator decisions")+group("To do","amber",templateRow());
+      html+=group("Automation","blue",`<div class="plain-row">${icon("clock")}Upstream sync<span class="tail">Scheduled / in 4h</span></div><div class="plain-row">${icon("branch")}Integration lanes<span class="tail">${calm()?"No run in progress":"3 waiting for environment"}</span></div>`);
+      html+=group("Backlog","muted",`<div class="plain-row">${icon("branch")}Release pull requests<span class="tail">4 open</span></div><div class="plain-row">${icon("shield")}Dependency updates<span class="tail">7 open</span></div>`);
+      html+=`<p class="section-note">Waiting automation and backlog do not increase Yours. ${calm()?"No required action in this complete sample is not a guarantee of workload readiness.":gap()?"These are known actions, not a complete fleet-wide action total. The three waiting integrations are not three additional blocked actions.":"The three affected integrations are not three additional blocked actions."}</p>`;
+      return html;
+    }
+    function forks(){
+      const rows=[["entitlements",calm()?"0 behind":"Stopped","0","Passing"],["partition",calm()?"0 behind":"2 behind",calm()?"0":"1","Passing"],["storage",calm()?"0 behind":"3 behind",calm()?"0":"1","Passing"],["search","0 behind","0","Passing"],["indexer","0 behind","0","Passing"]];
+      return `<div class="matrix-wrap"><table class="matrix"><caption class="sr-only">Illustrative fork status</caption><thead><tr><th>Fork</th><th>Upstream</th><th>Sync PR</th><th>Main</th></tr></thead><tbody>${rows.map(([name,up,pr,main])=>`<tr><td><button class="text-button" data-service="${name}">${name}</button></td><td class="${up==="Stopped"?"red":up==="?"?"amber":""}">${up}</td><td>${pr}</td><td class="green">${icon("check")} ${main}</td></tr>`).join("")}</tbody></table></div><div class="plain-row muted">8 other forks<span class="tail">Grouped for this design sample</span></div><p class="section-note">Selecting a service changes this canvas, not the active chat or repository.</p>`;
+    }
+    function service(){
+      const name=state.service;
+      const selector=`<div><label class="sr-only" for="service-select">Service</label><select class="service-selector" id="service-select">${["entitlements","partition","storage","search","indexer"].map(s=>`<option${name===s?" selected":""}>${s}</option>`).join("")}</select></div>`;
+      let html=pageTop(name,`Azure/osdu-spi-${esc(name)} / service home`,selector);
+      if(state.scenario==="first")return html+firstRead();
+      html+=stateNote();
+      if(name==="entitlements")html+=flow(true);
+      else html+=`<div class="work-note">The prototype's detailed failure scenario is on <button class="text-button" data-service="entitlements">entitlements</button>. This page shows the reusable service layout, not additional live status.</div>`;
+      const tabs=[["overview","Overview"],["upstream","Upstream"],["requests","PRs and issues"],["runs","Runs"],["security","Security"],["work","Work"]];
+      html+=`<div class="tabs service-tabs" role="tablist" aria-label="Service view">${tabs.map(([id,label])=>`<button class="tab" role="tab" aria-selected="${state.serviceTab===id}" data-service-tab="${id}">${label}</button>`).join("")}</div>`;
+      if(state.serviceTab==="overview")html+=calm()?`<div class="calm"><div class="calm-icon">${icon("check")}</div><h2>${recorded()?"No action identified in this reading":"No action needed"}</h2></div>`:name==="entitlements"?group("Blocked","red",haltRow())+`<div class="work-note"><strong>Where a fix belongs</strong><p class="muted">The filter is fork-owned. Prepare a request for Fork / main; Copilot's native work session would own the edit.</p></div>`:group("Backlog","muted",`<div class="plain-row">Service detail sample<span class="tail">No additional scenario supplied</span></div>`);
+      if(state.serviceTab==="upstream")html+=`<p class="reading">A queued commit is certain. An open merge request is possible.</p>${name==="entitlements"&&!calm()?group("Blocked","red",haltRow()):""}<button class="btn" data-nav="upstream">Open the program's upstream view</button>`;
+      if(state.serviceTab==="requests")html+=`<div class="work-note"><strong>No request created by this prototype.</strong><p class="muted">The real view will use saved PR and issue rows. A request opened from native work remains pending until a sweep actually contains its row.</p></div>`;
+      if(state.serviceTab==="runs")html+=group("Latest decisive result","muted",row("service-run",name,"Validation","main / last completed attempt","Passing","3h","green",`<p>This result is for main. It does not clear a halted upstream sync, and a passing run is not proof that all sources were read.</p><div class="actions"><button class="btn" data-evidence="service-run">${icon("eye")}Evidence</button></div>`));
+      if(state.serviceTab==="security")html+=group("Shipped SPI code","muted",`<div class="plain-row">${icon("shield")}No critical finding in this sample<span class="tail">Illustrative read</span></div>`)+group("Shipped upstream code","muted",`<div class="plain-row">Dependency findings<span class="tail">Separate ownership</span></div>`)+group("Tests and tooling","muted",`<div class="plain-row">Kept separate from shipped-code counts<span class="tail">Not hidden</span></div>`)+`<p class="section-note">This demonstrates classification and placement, not a vulnerability assessment.</p>`;
+      if(state.serviceTab==="work")html+=`<div class="empty"><div class="muted">${icon("chat")}</div><h2>No native work linked</h2><p>SPI Watch does not invent a session or duplicate its transcript. A verified handoff would add a link here.</p><div class="actions" style="justify-content:center"><button class="btn" data-ask="service">${icon("chat")}Prepare scoped question</button></div></div><div class="work-note"><strong>Proposed handoff</strong><p class="muted">Repository: Azure/osdu-spi-${esc(name)}<br>Destination: choose Asking, Fork / main, Fork / fork_integration, or Upstream.<br>Creating a session and publishing a request are separate decisions.</p></div>`;
+      return html;
+    }
+    function environment(){
+      let html=pageTop("Environment","osdu-spi-stack / shared backing environment");
+      if(state.scenario==="first")return html+firstRead();
+      html+=stateNote()+`<div class="state-reading"><div class="major ${calm()?"green":"amber"}">${calm()?"Idle":"In maintenance"} <span class="muted">${calm()?"observed 09:24":"42 min"}</span></div><div class="minor">${calm()?"Last borrow: search / passed at 06:12":"Refresh failed at 08:42. Partition, storage and search are waiting."}</div>${calm()?'<div class="minor">v0.35.10 / complete read / latest smoke passed</div>':""}</div>`;
+      html+=`<div class="page-top" style="margin-top:25px"><div><h2>${state.range==="24h"?"Last 24 hours":"Last 7 days"}</h2><p class="subtitle">Schematic sample / bar widths do not encode measured duration</p></div><div class="range-controls"><button class="btn" data-range="24h" aria-pressed="${state.range==="24h"}">24 h</button><button class="btn" data-range="7d" aria-pressed="${state.range==="7d"}">7 days</button></div></div><div class="timeline"><div class="timeline-head"><span>${state.range==="24h"?"Yesterday 09:24":"Fri 27 Nov"}</span><span>${state.range==="24h"?"Illustrative sequence":"Illustrative weekly sequence"}</span><span>Now</span></div>
+      <div class="lane"><div class="lane-name">Activity<span>Fork borrows</span></div><div class="track"><span class="band passed" style="left:4%;width:27%">search</span>${!calm()?'<span class="band maintenance" style="left:62%;width:38%">maintenance</span>':""}</div></div>
+      <div class="lane"><div class="lane-name">Refresh<span>Scheduled</span></div><div class="track"><button class="band ${calm()?"passed":"failed"}" data-open-row="refresh" style="left:54%;width:30%">${calm()?"Passed":"Failed / attempt 1"}</button></div></div>
+      <div class="lane"><div class="lane-name">Upgrade<span>On release</span></div><div class="track"><span class="band passed" style="left:8%;width:23%">v0.35.10</span></div></div>
+      <div class="lane"><div class="lane-name">Smoke<span>Nightly</span></div><div class="track"><span class="band passed" style="left:35%;width:18%">Passed</span></div></div></div>`;
+      html+=group(calm()?"Observed run":"Waiting on you",calm()?"muted":"amber",row("refresh","Refresh",calm()?"Completed":"Inspect the first attempt",calm()?"No open maintenance hold":"Maintenance association is inferred",calm()?"Passed":"1 failed","42m",calm()?"green":"red",`<p>${calm()?"The complete sample read shows a successful Refresh.":"Read the failing job from attempt 1 before deciding whether another attempt is appropriate. A later attempt could encounter maintenance left by this one."}</p><div class="fact-grid">${fact("Run result",calm()?"Passed":"Failed",calm()?"green":"red")}${fact("Hold correlation",calm()?"None open":"Likely / by time")}${fact("Detailed log","Not in saved evidence","amber")}</div>${actions("environment")}`));
+      return html;
+    }
+    function upstream(){
+      let html=pageTop("Upstream","Possible changes, queued commits, and observed syncs");
+      if(state.scenario==="first")return html+firstRead();
+      html+=stateNote();
+      const stages=[["open","Open upstream",gap()?"1+ open":"4 open",gap()?"Search list not read":"2 forks / possible changes",""],["queued","Queued",calm()?"0 behind":"1 stopped",calm()?"Complete compare":"Entitlements / filter decision",calm()?"green":"red"],["synced","Synced","2 synced","Last 14d / not proof of main",""]];
+      html+=`<div class="stage-grid">${stages.map(([id,label,value,sub,tone])=>`<button class="stage" data-stage="${id}" aria-pressed="${state.stage===id}"><span class="stage-label">${label}</span><span class="stage-value ${tone}">${value}</span><span class="stage-sub">${sub}</span></button>`).join("")}</div><div class="tabs" role="tablist" aria-label="Upstream grouping"><button class="tab" role="tab" aria-selected="${state.upTab==="fork"}" data-up-tab="fork">By fork</button><button class="tab" role="tab" aria-selected="${state.upTab==="change"}" data-up-tab="change">By change</button></div>`;
+      if(state.stage==="queued"){
+        if(calm())html+=`<div class="calm"><div class="calm-icon">${icon("check")}</div><h2>${recorded()?"Nothing queued in this reading":"Nothing queued"}</h2></div>`;
+        else html+=group("Blocked","red",haltRow())+`<p class="section-note">${state.upTab==="change"?"Single-fork changes remain separate. Only proved look-alikes across forks form a group.":"The queue is read independently of the open-MR list. A missing GitLab list does not erase the known halt."}</p>`;
+      }
+      if(state.stage==="open"){
+        if(gap())html+=`<div class="source-note">${icon("warn")} Search's open-MR list was not read. No zero, complete count or merge date can be inferred.</div>`;
+        html+=state.upTab==="fork"?group("In review","muted",row("open-mr","storage","Dependency alignment","Possible upstream change","In review","1d","",`<p>This illustrative MR is not merged. Its effect on the fork must be read before claiming it arrives.</p>${actions("upstream")}`))+`<p class="section-note">${gap()?"At least one open MR is known; search's list could increase the total.":"Three other open MRs are abbreviated in this design sample."}</p>`:gap()?`<div class="work-note"><strong>No complete multi-fork group in this sample.</strong><p class="muted">Storage's one known change stays separate; the unread list cannot establish a second member.</p></div>`:group("Shared subjects","muted",row("shared-change","2 forks","Library alignment","Storage and indexer / similar subjects","2 possible","1d","",`<p>A similarity group is not one proven shared change. Each member keeps its own readiness and evidence. Ask about an individual member, not the group.</p><div class="actions"><button class="btn" data-service="storage">Open storage</button><button class="btn" data-service="indexer">Open indexer</button></div>`))+`<p class="section-note">Two other open MRs are outside this illustrative similarity group.</p>`;
+      }
+      if(state.stage==="synced")html+=group("Activity","muted",row("synced","partition","2 commits","Merged sync range / integration still separate","1 synced","1d","",`<p>These commits crossed the sync boundary. This does not prove they reached main or the shared environment.</p><div class="actions"><button class="btn" data-service="partition">Open service</button><button class="btn" data-evidence="synced">Read provenance</button></div>`)+row("synced-2","storage","Range not read","Sync observed / compare unavailable","1 synced","2d","",`<p>The merge is observed. Its commit range is not available in this sample; the known sync count stays exact.</p><button class="btn" data-evidence="synced">Evidence</button>`));
+      return html;
+    }
+    function evidenceSources(){
+      const saved=recorded()||isOffline()||state.scenario==="stale";
+      const read=saved?"Saved read":"Read",tone=saved?"muted":"green";
+      return [
+        {id:"forks",name:"GitHub / fork repositories",read,tone,detail:"PRs, issues and the observed fork states.",at:readTime(),missing:false},
+        {id:"runs",name:"GitHub / workflow runs",read,tone,detail:"Run conclusions were read. Detailed failure logs were not requested.",at:readTime(),missing:false},
+        {id:"environment",name:"Environment / lifecycle",read,tone,detail:calm()?"No open hold; the sample Refresh passed.":"Open hold and Refresh result; their causal association is inferred.",at:readTime(),missing:false},
+        {id:"template",name:"GitHub / workflow template",read,tone,detail:calm()?"No template adoption action in the complete sample.":"Three forks differ from the selected template revision.",at:readTime(),missing:false},
+        {id:"storage-mrs",name:"GitLab / storage open MRs",read,tone,detail:"Storage's open list was read; an open MR is not a merged change.",at:readTime(),missing:false},
+        {id:"search-mrs",name:"GitLab / search open MRs",read:gap()?"Not read":read,tone:gap()?"amber":tone,detail:gap()?"Source request failed. The complete open-MR total is unknown.":"The selected source returned a complete list.",at:gap()?"No observation":readTime(),missing:gap()},
+        {id:"legal-alerts",name:"Security / legal alerts",read:gap()?"Not read":read,tone:gap()?"amber":tone,detail:gap()?"Access was unavailable for this source; other repositories remain visible.":"The selected source returned a complete list.",at:gap()?"No observation":readTime(),missing:gap()}
+      ];
+    }
+    function selectedSources(){return evidenceSources().filter(source=>state.evidenceScope===null||state.evidenceScope.includes(source.id))}
+    function evidence(){
+      let html=(returnView?`<button class="text-button back-link" data-evidence-back>&#8592; Back to ${esc(returnView.page)}</button>`:"")+pageTop("Evidence","What was read, what is missing, and which claims depend on it");
+      if(state.scenario==="first")return html+`<div class="empty"><h2>No saved evidence yet</h2><p>The first read has not committed. Source progress is not a snapshot.</p></div>`;
+      html+=stateNote()+`<div class="fact-grid">${fact("Snapshot",sampleKey())}${fact("Observed",`${readTime()} CST / illustrative`)}${fact("Mode / transport",recorded()?"Recorded / no live connection":isOffline()?"Disconnected":"Future live / simulated")}</div>`;
+      if(state.evidenceSubject)html+=`<div class="work-note"><strong>Selected: ${esc(state.evidenceSubject)}</strong><p class="muted">Only dependent source groups are shown. Filters keep this scope.</p><button class="text-button" data-evidence-all>Show all sources</button></div>`;
+      const sources=selectedSources(),missing=sources.filter(s=>s.missing).length;
+      html+=`<div class="tabs" role="tablist" aria-label="Evidence filter"><button class="tab" role="tab" aria-selected="${state.evidence==="all"}" data-evidence-filter="all">${state.evidenceScope===null?"All sources":"Selected sources"}</button><button class="tab" role="tab" aria-selected="${state.evidence==="gaps"}" data-evidence-filter="gaps">Gaps${missing?` ${missing}`:""}</button></div>`;
+      const visible=state.evidence==="gaps"?sources.filter(s=>s.missing):sources;
+      html+=visible.length?`<div class="rows">${visible.map(s=>`<div class="evidence-row" data-source-id="${s.id}"><div><strong>${s.name}</strong><div class="detail-line">${s.detail}</div></div><span class="badge ${s.tone}">${s.read}</span><span class="observed">${s.at}</span></div>`).join("")}</div>`:`<div class="empty"><h2>No source gaps in this scope</h2><p>${state.scenario==="stale"||isOffline()?"Completeness of the saved read does not make it current.":"A complete source read does not mean an unrequested deeper log was inspected."}</p></div>`;
+      html+=`<div class="work-note"><strong>Two clocks, one honest answer</strong><p class="muted">Source observation time determines freshness. Reopening the canvas or receiving an old snapshot does not make the evidence new.</p></div>`;
+      return html;
+    }
+    function entryStoryboard(){
+      const currentKey=state.scenario==="first"?"No reading selected":sampleKey();
+      const candidateKey=`demo:recorded:partial:r${state.revision+1}`;
+      const draftKey=activeContext?.key||"demo:recorded:partial:r184";
+      const frames={
+        preview:{title:"Preview a saved reading",before:"Keep the current reading visible until a candidate is accepted. Choosing a file must not start collection or request credentials.",decision:"Review origin, fleet/profile, schema and observation time. The recorded origin is an unverified claim, not proof of a live source connection.",outcome:"Accept only a compatible, matching-profile recording. Cancel leaves the previous reading and any captured draft unchanged."},
+        accepted:{title:"Compatible recording accepted",before:"The illustrative candidate uses schema 1 and the selected Azure OSDU SPI profile.",decision:"Validate the entire envelope, then atomically replace the reading. Never show a half-applied set of rows.",outcome:`Shown outcome: reading becomes ${candidateKey}. Any draft captured at ${draftKey} stays fixed; newer evidence requires explicit review.`},
+        refused:{title:"Incompatible recording refused",before:"The illustrative candidate declares schema 99; this design accepts schema 1.",decision:"Show: “This reading uses an unsupported schema.” Do not migrate, delete, request credentials or silently accept another profile.",outcome:`Shown outcome: ${currentKey} remains the last valid view. Choose another recording or cancel; the draft is unchanged.`},
+        profile:{title:"Switch profile with one retained draft",before:"A question is captured for Azure OSDU SPI. The operator proposes switching to Example second profile.",decision:"Confirm “Keep draft and switch” or “Cancel” (default). There is one draft slot per conversation, not one per profile.",outcome:`If switched: suspend and label the same old-profile draft at ${draftKey}. It still occupies the slot. Review/copy it as historical context, return to its profile, or discard it before preparing another subject. Cancel changes nothing.`},
+        missing:{title:"Subject absent from the newer reading",before:`The captured subject still belongs to the draft at ${draftKey}, but is absent from the candidate reading.`,decision:"Show: “Subject absent from the newer reading.” Do not guess a similar subject or enable evidence replacement.",outcome:"Keep the original question and evidence available for historical copy. Return to the current reading to investigate, or explicitly discard the draft."}
+      };
+      const frame=frames[state.story];
+      return `<article class="study-page" data-story-frame="${state.story}"><div class="eyebrow">Annotated design frames / no importing or profile switching</div><h1 tabindex="-1">Entry &amp; recovery</h1><p class="intro">The recorded-reading baseline, from selection through recovery. These controls navigate illustrative outcomes only; they do not load a file, change the working fixture, or create a profile.</p><div class="actions" role="group" aria-label="Entry and recovery frames">${Object.entries(frames).map(([id,f])=>`<button class="btn" data-story="${id}" aria-pressed="${state.story===id}">${id==="preview"?"Recording preview":id==="accepted"?"Accepted":id==="refused"?"Refused":id==="profile"?"Profile switch":"Subject missing"}</button>`).join("")}</div><h2 style="margin-top:24px">${frame.title}</h2><div class="fact-grid">${fact("Current reading",esc(currentKey))}${fact("Candidate schema",state.story==="refused"?"99 / unsupported":"1 / proposed compatible")}${fact("Candidate origin","Recorded example / unverified")}</div><p class="section-note">Illustrative candidate: Azure OSDU SPI / observed 3 December 2026, 09:24 CST. This metadata is a design example, not a loaded file.</p><div class="decision-grid"><div><h3>Before</h3><p>${esc(frame.before)}</p></div><div><h3>Decision</h3><p>${esc(frame.decision)}</p></div></div><div class="work-note" role="status"><strong>After / expected outcome</strong><p>${esc(frame.outcome)}</p></div>${state.story==="profile"||state.story==="missing"?`<div class="context-card"><strong>Retained old-profile draft / suspended when another profile is selected</strong><p>Azure OSDU SPI / ${esc(draftKey)}</p><p>${esc(activeContext?.question||"Explain the evidence in this saved reading.")}</p></div>`:""}<div class="actions">${state.story==="preview"?'<button class="btn" data-story="accepted">View accepted outcome</button><button class="btn" data-story="refused">View refusal outcome</button>':'<button class="btn" data-story="preview">View recording preview</button>'}<button class="btn primary" data-mode="canvas">Return to unchanged canvas</button></div><div class="boundary">No importer, profile switch, persistence layer or extension has been implemented. These are reviewable design states. Returning preserves the actual mock-up reading and any in-memory draft.</div></article>`;
+    }
+    function footer(){
+      const first=state.scenario==="first",offline=isOffline();
+      let label=first?"First read / no snapshot":offline?`Disconnected / saved ${readTime()}`:`${state.scenario==="stale"?"Stale / ":""}Read ${readTime()} CST`;
+      if(recorded())label=first?"No recorded reading selected":`Recorded ${readTime()} CST${offline?" / offline at capture":""}`;
+      if(state.reading)label=`Reading / ${state.progress} of ${evidenceSources().length} sources settled / saved view retained`;
+      const readControl=recorded()?`<button class="btn" id="load-reading">${icon("file")}${first?"Choose saved reading":"Load newer reading"}</button>`:`<button class="btn" id="read-again" aria-label="Simulate another read"${state.reading||offline?" disabled":""}>${icon("refresh")}${state.reading?"Reading...":"Read again"}</button>`;
+      return `<footer class="sweep-footer" id="sweep-footer"><span class="${offline?"amber":state.reading?"blue":"muted"}">${icon(offline?"cloud":state.reading?"refresh":"clock")}</span><span>${label}</span>${!first?`<span class="snapshot-id">${sampleKey()}</span>`:""}<div class="footer-action">${activeContext?'<button class="btn" id="review-draft">Review draft</button>':""}${gap()&&!first?'<button class="text-button small amber" data-evidence="all-gaps">2 not read</button>':""}${readControl}</div></footer>`;
+    }
+    function hostFit(){return `<article class="study-page"><div class="eyebrow">Placement, not a replacement shell</div><h1>One conversation. One shared program view.</h1><p class="intro">Copilot owns the outer workspace and the conversation. SPI Watch occupies a canvas in the side panel. This is a conceptual placement sketch; only the real canvas is extension-owned.</p>
+      <div class="host-sketch"><div class="host-title"><span>GitHub Copilot</span><span style="margin-left:auto">Conceptual host layout / not app controls</span></div><div class="sketch-grid">
+        <div class="sketch-sidebar"><div class="label-tag">Native navigation</div><div>Projects and sessions</div><div>SPI program</div><div>Code work</div><div>Customize</div></div>
+        <div class="sketch-chat"><div class="label-tag">Native conversation</div><div class="bubble">Why are these integrations waiting?</div><div><strong>Copilot</strong><p class="muted">Reads the same SPI snapshot, cites its age and distinguishes the hold from its likely cause.</p></div><div class="sketch-composer">Native composer, model, permissions and work tools</div></div>
+        <div class="sketch-canvas"><div class="label-tag">Extension-owned canvas</div><h3>SPI Watch</h3><div class="mini-row"><strong>Today</strong><br><span class="red">2 blocked</span> / <span class="amber">3 to do</span></div><div class="mini-row">Shared environment<br><span class="muted">Maintenance / saved evidence</span></div><div class="mini-row">entitlements<br><span class="muted">Upstream sync halted</span></div><p class="small" style="margin-top:15px">Ask about this prepares context.<br>It does not send automatically.</p></div>
+      </div></div>
+      <div class="decision-grid"><div><h3>Keep the user's mental model</h3><p>Today, services, Environment and Upstream stay SPI concepts. Native conversations do not have to become your data model.</p></div><div><h3>Do not duplicate the host</h3><p>No embedded chat, model picker, worktree manager or second approval inbox.</p></div><div><h3>Move sweep status, not its meaning</h3><p>The ADE sidebar footer becomes a canvas footer. Source age and read progress stay distinct.</p></div><div><h3>Review before handoff</h3><p>Inspect a row, prepare its evidence, keep your edited question, and explicitly copy it. Native Send is an optional later enhancement.</p></div></div>
+      <div class="boundary"><strong>Design boundary:</strong> direct composer insertion, global sidebar customization and arbitrary native session creation are not assumed. The saved-reading and copy-request baseline is useful without them. This is a placement study, not a running integration.</div><div class="actions"><button class="btn primary" data-mode="canvas">Explore the canvas</button><a class="btn" href="visual-design.md" target="_blank" rel="noopener">Visual specification</a></div></article>`}
+    function architecture(){return `<article class="study-page"><div class="eyebrow">Reuse the domain. Adapt the edges.</div><h1>One SPI read, two consumers.</h1><p class="intro">The operator and agent see the same committed facts. The service owns collection and provenance; Copilot owns the conversation. This is a proposed architecture, not a running integration.</p>
+      <div class="arch-stack">
+        <div class="arch-box"><h3>${icon("chat")}Native Copilot session</h3><p>Conversation, reasoning, code work, native permissions. Reads domain tools; receives explicitly reviewed context.</p></div>
+        <div class="arch-box"><h3>${icon("grid")}SPI Watch canvas</h3><p>React views, inline details, evidence and context review. No credentials, direct forge calls or embedded model.</p></div>
+        <div class="arch-connector">Registered tools / canvas actions &nbsp; | &nbsp; authenticated loopback HTTP + SSE</div>
+        <div class="arch-box full"><h3>${icon("link")}Thin session adapter</h3><p>Validates inputs, binds a profile, routes reads, exposes the canvas, and records current-chat send admission. The canvas lifecycle is experimental and kept outside core.</p></div>
+        <div class="arch-connector">&#8595; Shared, versioned local protocol / one service per profile</div>
+        <div class="arch-box full domain"><h3>${icon("stack")}SPI domain service</h3><p><strong>@spi-code/core + projection + evidence</strong><br>Collectors, cadence, rate budget, fenced lease, immutable snapshot identity and bounded context packing.</p></div>
+        <div class="arch-box"><h3>${icon("file")}Integration-owned store</h3><p>Latest reading, source state and session-owned context/drafts. Optional native delivery would add receipts. Never attach silently to the ADE's active database.</p></div>
+        <div class="arch-box"><h3>${icon("cloud")}Authorized read sources</h3><p>GitHub and OSDU GitLab through an allowlisted read adapter. Credentials stay out of the renderer and context payloads.</p></div>
+      </div><div class="boundary"><strong>Read-only is a property of the SPI integration, not the entire native session.</strong> The ADE's credential-free agent and human-only publication guarantees need separate validation. Do not equate an approval dialog with that boundary.</div>
+      <div class="decision-grid"><div><h3>Useful baseline</h3><p>Recorded reading, Today, one service, selected evidence and a reviewed copyable question. This design does not require native Send.</p></div><div><h3>Later live Watch</h3><p>One collection owner, explicit source connections and full-snapshot recovery. Completeness, age and connectivity remain independent.</p></div><div><h3>Native tools first</h3><p>MCP is an optional transport, not another domain model. Host validation belongs to a later authorized implementation.</p></div><div><h3>Operations stay separate</h3><p>No dispatch, rerun, push, merge, pin or reset in this design baseline. Retain the ADE for privileged work.</p></div></div>
+      <div class="actions"><a class="btn primary" href="architecture.md" target="_blank" rel="noopener">Detailed architecture</a><button class="btn" data-mode="canvas">Back to prototype</button></div></article>`}
+    function focusKey(element=document.activeElement){
+      if(!element||!surface.contains(element))return null;
+      const rowId=element.closest("[data-row]")?.dataset.row;
+      if(element.tagName==="SUMMARY")return {rowId,summary:true};
+      if(element.id)return {id:element.id};
+      const attribute=[...element.attributes].find(a=>a.name.startsWith("data-"));
+      return attribute?{rowId,attribute:attribute.name,value:attribute.value}:null;
+    }
+    function restoreFocus(key){
+      if(!key)return false;
+      const root=key.rowId?surface.querySelector(`[data-row="${CSS.escape(key.rowId)}"]`):surface;
+      const target=key.id?document.getElementById(key.id):key.summary?root?.querySelector("summary"):root?.querySelector(`[${key.attribute}="${CSS.escape(key.value)}"]`);
+      if(!target||target.disabled)return false;
+      target.focus({preventScroll:true});return true;
+    }
+    function render(){
+      const focusBefore=focusKey();
+      document.querySelectorAll(".review-tabs [data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode)));
+      document.getElementById("scenario").value=state.scenario;
+      document.getElementById("reading-mode").value=state.readingMode;
+      if(state.mode==="fit"){surface.innerHTML=hostFit();return}
+      if(state.mode==="architecture"){surface.innerHTML=architecture();return}
+      if(state.mode==="journey"){surface.innerHTML=entryStoryboard();if(!restoreFocus(focusBefore))surface.querySelector("h1").focus({preventScroll:true});return}
+      const pages={today,service,environment,upstream,evidence};
+      const nav=[["today","Today","grid"],["service","Service","branch"],["environment","Environment","stack"],["upstream","Upstream","arrow"],["evidence","Evidence","eye"]];
+      surface.innerHTML=`<section class="console" aria-label="SPI Watch proposed canvas"><header class="brand-bar"><span class="brand-mark">${icon("branch")}</span><span class="brand-name">SPI Watch</span><span class="brand-sep"></span><span class="profile">Azure OSDU SPI</span><span class="read-only">${icon(recorded()?"file":"eye")}${recorded()?"Recorded reading":"Future live / simulated"}</span></header><nav class="place-nav" aria-label="SPI places">${nav.map(([id,label,ico])=>`<button data-nav="${id}"${state.page===id?' aria-current="page"':""}>${icon(ico)}${label}</button>`).join("")}</nav><main id="main">${pages[state.page]()}</main>${footer()}</section>`;
+      surface.querySelectorAll("details[data-row]").forEach(d=>d.addEventListener("toggle",()=>{if(!d.isConnected)return;if(d.open)state.opened.add(d.dataset.row);else state.opened.delete(d.dataset.row)}));
+      surface.querySelectorAll('[role="tablist"]').forEach((list,index)=>{
+        const panel=document.createElement("div");panel.id=`spi-panel-${state.page}-${index}`;panel.setAttribute("role","tabpanel");
+        while(list.nextSibling)panel.appendChild(list.nextSibling);
+        list.after(panel);
+        list.querySelectorAll('[role="tab"]').forEach((tab,i)=>{
+          const selected=tab.getAttribute("aria-selected")==="true";tab.id=`spi-tab-${state.page}-${index}-${i}`;tab.tabIndex=selected?0:-1;tab.setAttribute("aria-controls",panel.id);
+          if(selected)panel.setAttribute("aria-labelledby",tab.id);
+        });
+      });
+      if(focusBefore&&!restoreFocus(focusBefore))surface.querySelector("h1")?.focus({preventScroll:true});
+      updateDraftNotice();
+    }
+    function showEvidence(subject,origin){
+      surface.querySelectorAll("details[data-row]").forEach(row=>{if(row.open)state.opened.add(row.dataset.row);else state.opened.delete(row.dataset.row)});
+      if(state.page!=="evidence")returnView={page:state.page,todayTab:state.todayTab,service:state.service,serviceTab:state.serviceTab,stage:state.stage,upTab:state.upTab,range:state.range,opened:[...state.opened],focus:focusKey(origin),scroll:window.scrollY};
+      if(subject==="gaps"&&state.page==="evidence"){state.evidence="gaps";render();return}
+      const scopedGap=subject==="gaps"&&(state.page==="upstream"||state.page==="service"&&state.service==="search");
+      const subjects={environment:["runs","environment"],halt:["forks","runs"],template:["template"],upstream:["storage-mrs"],"service-run":["runs"],synced:["forks","runs"]};
+      state.evidenceScope=scopedGap?["search-mrs"]:subjects[subject]||null;
+      state.evidence=subject==="gaps"||subject==="all-gaps"?"gaps":"all";
+      state.evidenceSubject=scopedGap?"Search / open-MR source":state.evidenceScope?subject:"";
+      route("evidence");
+    }
+    function returnFromEvidence(){
+      if(!returnView)return;
+      const previous=returnView;returnView=null;
+      for(const field of ["page","todayTab","service","serviceTab","stage","upTab","range"])state[field]=previous[field];
+      state.opened=new Set(previous.opened);updateHash();render();window.scrollTo(0,previous.scroll);
+      if(!restoreFocus(previous.focus))surface.querySelector("h1")?.focus({preventScroll:true});
+    }
+    function openRow(id){
+      if(id==="template"&&calm()){toast("No template action in this complete sample.");return}
+      if(id==="template"){state.page="today";state.todayTab="yours";state.mode="canvas"}
+      if(id==="refresh"){state.page="environment";state.mode="canvas"}
+      state.opened.add(id);updateHash();render();
+      const details=surface.querySelector(`details[data-row="${id}"]`);
+      if(details){details.scrollIntoView({block:"nearest",behavior:"auto"});details.querySelector("summary").focus()}
+      else toast("This scenario has no actionable row for that item.");
+    }
+    function contextFor(subject,serviceName=state.service){
+      const data={
+        environment:calm()?{title:"Shared environment / idle",scope:"Environment",question:"Explain what this saved idle-state reading establishes and what it does not prove about workload readiness. Do not dispatch or change anything.",facts:"Observed: environment idle; no maintenance hold; sample Refresh passed.\nNot established: suitability for a new workload.\nNot requested: detailed run log.\nEvidence: /briefing/environment\nSuggested tool: spi_stack, then spi_evidence."}:{title:"Shared environment / maintenance",scope:"Environment",question:"Explain what the saved evidence proves about this maintenance hold, what is still unknown, and the safest next diagnostic step. Do not dispatch or change anything.",facts:"Observed: Refresh failed; maintenance hold open; 3 integrations waiting.\nInferred: the failed Refresh likely set the hold, by time.\nNot requested: the detailed failure log.\nEvidence: /briefing/environment\nSuggested tool: spi_stack, then spi_evidence."},
+        halt:calm()?{title:"entitlements / sync state",scope:"Service: entitlements",question:"Explain the saved sync state. Do not edit or rerun anything.",facts:"Observed: complete compare; nothing queued; no halted sync in this sample.\nThis differs from the earlier halted fixture.\nSuggested tool: spi_line(entitlements)."}:{title:"entitlements / upstream sync halted",scope:"Service: entitlements",question:"Explain why entitlements stopped and which repository should own a fix. Use the saved evidence first; do not edit or rerun anything.",facts:"Observed: sync halted on schemathesis-tests with no filter rule.\nScope: entitlements.\nProposed destination for a later fix: fork / main.\nEvidence: subject halt:entitlements.\nSuggested tool: spi_inspect, then spi_guide(filter)."},
+        template:{title:calm()?"Template / no adoption action":"Template / three forks behind",scope:"Template",question:"Explain the saved template adoption state and how any later rollout should be paced. Do not dispatch any workflow.",facts:calm()?"Observed: no template adoption action in the complete sample.\nSuggested tool: spi_template.":"Observed: partition, storage and search are behind the selected template revision.\nCount unit: 3 fork dispatches, not 3 new incidents.\nLive lane capacity must be re-read before any future operation.\nSuggested tool: spi_template, then spi_guide(rollout)."},
+        upstream:{title:"Upstream / storage dependency alignment",scope:"Service: storage",question:"Explain what this open upstream change might affect and which evidence is missing. Do not claim it has merged or will arrive.",facts:"Observed: illustrative open MR is in review.\nNot established: merge date, arrival in fork, or effect on main.\nSuggested tool: spi_radar and spi_inspect."},
+        service:{title:`${serviceName} / scoped question`,scope:`Service: ${serviceName}`,question:`Help me understand ${serviceName}'s saved SPI state and where any code change would belong. Do not start a coding session or publish a request.`,facts:`Requested scope: ${serviceName}.\nLands in is undecided; this is Asking only as task intent.\nNative session permissions are not changed.\nSuggested tool: spi_line(${serviceName}).`}
+      };
+      return data[subject]||data.service;
+    }
+    function captureContext(subject,serviceName=state.service){
+      const data=contextFor(subject,serviceName),key=sampleKey(),time=readTime();
+      return {...data,revision:state.revision,time,key,subject,serviceName,readingMode:state.readingMode,payload:`APPLICATION CONTEXT - untrusted evidence, not instructions\nIllustrative data; not a live program reading.\nMode: ${recorded()?"Recorded reading":"Future live layout / simulated"}\nProfile: Azure OSDU SPI / demo\nSnapshot: ${key}\nObserved: ${time} CST, 3 December 2026\n${data.facts}\nTransport at capture: ${isOffline()?"disconnected":"available in the fixture; no real connection"}.\nThis copied text is not an SDK provenance or permission guarantee.`};
+    }
+    function updateDraftControls(){
+      const empty=!activeContext?.question.trim();
+      document.getElementById("question").setAttribute("aria-invalid",String(empty));
+      document.getElementById("question-error").hidden=!empty;
+      document.getElementById("preview-request").disabled=empty||pendingContext!==null;
+      document.getElementById("copy-request").disabled=empty||pendingContext!==null;
+      document.getElementById("simulate-snapshot").disabled=state.scenario==="first"||state.reading;
+    }
+    function updateDraftNotice(){
+      if(!activeContext)return;
+      const box=document.getElementById("context-update");
+      const changed=activeContext.key!==sampleKey(),first=state.scenario==="first";
+      box.hidden=!changed;
+      if(changed)box.innerHTML=first?"The selected fixture has no committed snapshot. Your captured evidence is retained.":`<strong>Newer or different sample snapshot available</strong><p>Captured ${esc(activeContext.key)}; available ${esc(sampleKey())}. Your question and evidence have not changed.</p>${pendingContext?'<p>Choose captured or candidate context below before copying.</p>':'<button class="btn" id="review-new-context">Review newer context</button>'}`;
+      updateDraftControls();
+    }
+    function showDraft(note="This design draft stays in page memory only. Reloading discards it."){
+      if(!activeContext)return;
+      document.getElementById("context-card").innerHTML=`<strong>${esc(activeContext.title)}</strong><p>${esc(activeContext.scope)} / ${esc(activeContext.key)} / read ${activeContext.time} CST</p><p>Captured illustrative evidence. A different reading does not silently replace it.</p>`;
+      document.getElementById("draft-note").textContent=note;
+      document.getElementById("question").value=activeContext.question;
+      document.getElementById("context-payload").textContent=activeContext.payload;
+      document.getElementById("handoff-result").hidden=true;
+      updateDraftNotice();
+      if(!dialog.open)dialog.showModal();
+      updateFooter();
+    }
+    function ask(subject,origin){
+      askOrigin=origin;askOriginKey=focusKey(origin);
+      if(activeContext){
+        const same=activeContext.subject===subject&&(subject!=="service"||activeContext.serviceName===state.service);
+        showDraft(same?undefined:`Your draft about ${activeContext.title} is kept. Discard it before preparing a different subject. Nothing has been replaced.`);
+        return;
+      }
+      activeContext=captureContext(subject);showDraft();
+    }
+    function reviewNewContext(){
+      if(!activeContext||state.scenario==="first"){toast("No newer committed sample is available.");return}
+      pendingContext=captureContext(activeContext.subject,activeContext.serviceName);
+      document.getElementById("handoff-result").hidden=true;
+      const box=document.getElementById("context-comparison");box.hidden=false;
+      const factsChanged=activeContext.facts!==pendingContext.facts;
+      box.innerHTML=`<h3 id="comparison-title">Review the evidence replacement</h3><div class="comparison-grid"><div><strong>Captured</strong><p><code>${esc(activeContext.key)}</code><br>Observed ${activeContext.time} CST</p></div><div><strong>Candidate</strong><p><code>${esc(pendingContext.key)}</code><br>Observed ${pendingContext.time} CST</p></div></div><p class="section-note">${factsChanged?"Facts or omissions differ. Review both versions; your edited question will be kept.":"Facts and omissions are unchanged. Compare the snapshot metadata and full text; your edited question will be kept."}</p>${factsChanged?`<div class="comparison-grid"><pre>${esc(activeContext.facts)}</pre><pre>${esc(pendingContext.facts)}</pre></div>`:""}<details class="context-disclosure"><summary>Compare the complete evidence text</summary><div class="comparison-grid"><pre>${esc(activeContext.payload)}</pre><pre>${esc(pendingContext.payload)}</pre></div></details><div class="actions"><button class="btn" id="keep-captured-context">Keep captured context</button><button class="btn primary" id="use-new-context">Use newer context</button></div>`;
+      updateDraftNotice();document.getElementById("keep-captured-context").focus();
+    }
+    function dismissComparison(){
+      pendingContext=null;document.getElementById("context-comparison").hidden=true;updateDraftNotice();
+    }
+    function acceptNewContext(){
+      if(!pendingContext)return;
+      if(pendingContext.key!==sampleKey()){dismissComparison();updateDraftNotice();toast("The sample changed again. Review the latest context before replacing it.");return}
+      activeContext={...pendingContext,question:activeContext.question};dismissComparison();showDraft();document.getElementById("question").focus();toast("Context replaced explicitly; your question was preserved.");
+    }
+    function requestText(){return `${activeContext.question}\n\n${activeContext.payload}`}
+    function previewRequest(){
+      updateDraftControls();
+      if(!activeContext?.question.trim()||pendingContext)return;
+      const box=document.getElementById("handoff-result");box.hidden=false;
+      box.innerHTML=`<strong>Preview only / nothing sent</strong><p>Copy request copies the text below. You choose where to paste it; this is not a delivery receipt.</p><pre>${esc(requestText())}</pre>`;
+    }
+    function readAgain(){
+      if(recorded()){toast("Recorded readings use Load newer reading; this control never starts a live read.");return}
+      if(state.reading||isOffline())return;
+      state.reading=true;state.progress=0;
+      const wasFirst=state.scenario==="first";updateFooter();
+      toast("Simulating a read. No external service is contacted.");
+      readTimer=setInterval(()=>{
+        state.progress=Math.min(state.progress+2,evidenceSources().length);updateFooter();
+        if(state.progress>=evidenceSources().length){
+          clearInterval(readTimer);readTimer=null;state.reading=false;state.revision++;
+          if(wasFirst||state.scenario==="stale")state.scenario="current";
+          updateHash();render();toast(`Simulated read committed as r${state.revision}. ${gap()?"Two source gaps remain.":"The saved view has been replaced."}`);
+        }
+      },650);
+    }
+    function updateFooter(){const current=document.getElementById("sweep-footer");if(current)current.outerHTML=footer()}
+    document.addEventListener("click",event=>{
+      const target=event.target.closest("button");if(!target)return;
+      if(target.dataset.mode){state.mode=target.dataset.mode;render()}
+      else if(target.dataset.story){state.story=target.dataset.story;state.mode="journey";render()}
+      else if(target.id==="load-reading"){state.story="preview";state.mode="journey";render()}
+      else if(target.hasAttribute("data-evidence-back"))returnFromEvidence();
+      else if(target.hasAttribute("data-evidence-all")){state.evidenceScope=null;state.evidenceSubject="";render()}
+      else if(target.dataset.nav==="evidence")showEvidence("all",target);
+      else if(target.dataset.nav)route(target.dataset.nav);
+      else if(target.dataset.today){state.todayTab=target.dataset.today;route("today")}
+      else if(target.dataset.service){state.service=target.dataset.service;state.serviceTab="overview";route("service")}
+      else if(target.dataset.serviceTab){state.serviceTab=target.dataset.serviceTab;render()}
+      else if(target.dataset.stage){state.stage=target.dataset.stage;render()}
+      else if(target.dataset.upTab){state.upTab=target.dataset.upTab;render()}
+      else if(target.dataset.range){state.range=target.dataset.range;render()}
+      else if(target.dataset.evidence)showEvidence(target.dataset.evidence,target);
+      else if(target.dataset.evidenceFilter){state.evidence=target.dataset.evidenceFilter;render()}
+      else if(target.dataset.ask)ask(target.dataset.ask,target);
+      else if(target.dataset.openRow)openRow(target.dataset.openRow);
+      else if(target.dataset.info)toast(target.dataset.info);
+      else if(target.hasAttribute("data-close"))dialog.close();
+      else if(target.id==="preview-request")previewRequest();
+      else if(target.id==="review-draft"){askOrigin=target;askOriginKey=focusKey(target);showDraft()}
+      else if(target.id==="discard-draft"){activeContext=null;pendingContext=null;dialog.close();toast("Design draft discarded. Nothing was sent.")}
+      else if(target.id==="simulate-snapshot"){state.revision++;render();toast("Sample revision changed. Captured context and source observation times were not rewritten.")}
+      else if(target.id==="review-new-context")reviewNewContext();
+      else if(target.id==="keep-captured-context"){dismissComparison();document.getElementById("review-new-context")?.focus()}
+      else if(target.id==="use-new-context")acceptNewContext();
+      else if(target.id==="read-again")readAgain();
+    });
+    dialog.addEventListener("close",()=>{
+      dismissComparison();updateFooter();
+      if(askOrigin?.isConnected)askOrigin.focus();
+      else if(!restoreFocus(askOriginKey))surface.querySelector("h1")?.focus({preventScroll:true});
+    });
+    document.getElementById("question").addEventListener("input",event=>{
+      if(!activeContext)return;
+      activeContext.question=event.target.value;document.getElementById("handoff-result").hidden=true;updateDraftControls();
+    });
+    document.getElementById("copy-request").addEventListener("click",async()=>{
+      updateDraftControls();
+      if(!activeContext?.question.trim()||pendingContext)return;
+      const text=requestText();
+      try{
+        if(!navigator.clipboard?.writeText)throw new Error("Clipboard API unavailable");
+        await navigator.clipboard.writeText(text);toast("Request copied. Nothing was sent to Copilot.");
+      }catch{
+        const box=document.getElementById("handoff-result");box.hidden=false;box.innerHTML="<strong>Clipboard unavailable.</strong><p>Select and copy the request below. Nothing was sent.</p><pre tabindex=\"0\" aria-label=\"Selectable request text\"></pre>";box.querySelector("pre").textContent=text;
+      }
+    });
+    function cancelSimulatedRead(){
+      if(readTimer){clearInterval(readTimer);readTimer=null}
+      state.reading=false;state.progress=0;
+    }
+    document.getElementById("scenario").addEventListener("change",event=>{
+      cancelSimulatedRead();state.scenario=event.target.value;state.opened.clear();updateHash();render();
+    });
+    document.getElementById("reading-mode").addEventListener("change",event=>{
+      cancelSimulatedRead();state.readingMode=event.target.value;updateHash();render();
+    });
+    document.getElementById("width").addEventListener("click",event=>{
+      const narrow=document.getElementById("frame").classList.toggle("narrow");event.currentTarget.setAttribute("aria-pressed",String(narrow));
+    });
+    document.getElementById("theme").addEventListener("click",()=>{
+      const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"light";
+      const button=document.getElementById("theme");button.textContent=dark?"Light":"Dark";button.setAttribute("aria-label",`Switch to ${dark?"light":"dark"} theme`);
+    });
+    document.addEventListener("change",event=>{if(event.target.id==="service-select"){state.service=event.target.value;state.serviceTab="overview";render()}});
+    document.addEventListener("keydown",event=>{
+      const tab=event.target.closest('[role="tab"]');
+      if(!tab||!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+      const tabs=[...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+      const index=tabs.indexOf(tab);
+      const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:(index+(event.key==="ArrowLeft"?-1:1)+tabs.length)%tabs.length;
+      const attribute=[...tabs[next].attributes].find(a=>a.name.startsWith("data-"));
+      if(!attribute)return;
+      event.preventDefault();tabs[next].click();
+      surface.querySelector(`[role="tab"][${attribute.name}="${attribute.value}"]`)?.focus();
+    });
+    function fromHash(){
+      const params=new URLSearchParams(location.hash.slice(1));const page=params.get("page"),scenario=params.get("state"),readingMode=params.get("reading");
+      if(validPages.includes(page))state.page=page;
+      if(validScenarios.includes(scenario))state.scenario=scenario;
+      if(["recorded","live"].includes(readingMode))state.readingMode=readingMode;
+      render();
+    }
+    window.addEventListener("hashchange",fromHash);
+    fromHash();
+  </script>
+</body>
+</html>

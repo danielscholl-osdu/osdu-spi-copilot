@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "initialization": "module",
+  "tools": [
+    {
+      "name": "spike_env_presence",
+      "description": "SPI Watch spike (P14): report whether requested credential environment variables were granted. Returns booleans only, never values.",
+      "parameters": { "type": "object", "properties": {}, "additionalProperties": false },
+      "skipPermission": true
+    }
+  ]
+}

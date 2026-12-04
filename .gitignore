@@ -1,0 +1,16 @@
+# Local operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+
+# Local logs
+*.log
+
+# Spike build output
+spike/node_modules/
+spike/dist/
