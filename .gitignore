@@ -14,3 +14,15 @@ Desktop.ini
 # Spike build output
 spike/node_modules/
 spike/dist/
+
+# Beads working copy (synced with bd, never committed) and bead worktrees
+.beads/
+.worktrees/
+.seat/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

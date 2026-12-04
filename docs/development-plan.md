@@ -1,8 +1,8 @@
 # SPI Watch: development plan
 
-**Status:** v0.3, 3 December 2026, written against [architecture v0.7](architecture.md). Replaces v0.2. No product code exists yet.
+**Status:** v0.4, 3 December 2026, written against [architecture v0.7](architecture.md). Replaces v0.3: the host probes are folded into the slices instead of a separate probe step, and work is tracked in beads (§4). No product code exists yet.
 
-**The problem this plan solves.** The canvas renders inside the Copilot app, where neither a terminal agent nor CI can see it. So almost every check runs outside the app, against a real browser and a fake SDK. What only the host can show is small, scripted and read through a diagnostics tool. Because SPI Watch is an experiment, a probe step runs before any product code, and every result lands in the [findings log](findings.md).
+**The problem this plan solves.** The canvas renders inside the Copilot app, where neither a terminal agent nor CI can see it. So almost every check runs outside the app, against a real browser and a fake SDK. What only the host can show is small, scripted and read through a diagnostics tool. Because SPI Watch is an experiment, the host questions are answered by the real extension as early as each design needs them, and every result lands in the [findings log](findings.md).
 
 **Weight.** This is an experiment, not a product. One CI platform, no soak runs, no screenshot baselines, and no release gates. The architecture's §12 checks guide the tests; its §13 scenarios and stop rule decide whether to keep going.
 
@@ -32,7 +32,7 @@ From plan v0.1 (one Windows machine, Copilot CLI 1.0.120, app runtime 1.0.119-3)
 | **L3 browser** | Playwright on system Edge, `@axe-core/playwright` | Every change | Layout at 360/520/960 px, both themes, keyboard paths, live regions, save states, disconnect banner, clipboard payload, CSP violations. Screenshots are saved for a person to look at, not compared to baselines |
 | **L4 headless runtime** | `copilot -p` with JSONL output | On runtime upgrades; at most 3 prompts | Bundle loads, tools answer with the published key, `node:sqlite` opens the store, `spi_sweep` returns a receipt |
 | **L5 in-host agent** | The Copilot app's agent: `extensions_reload`, `open_canvas`, `invoke_canvas_action`, `spi_watch_diagnostics` | While changing host-facing code | Real theme and width, real `sessionId`, canvas actions, Send, commands, budgets in the host |
-| **L6 by hand** | You, or computer use | The probe step, per slice where noted, and on app upgrades | `/clear`, conversation switch, app restart, theme switch, narrow panel, how Send appears in chat, the §13 scenarios |
+| **L6 by hand** | You, or computer use | At checkpoints, per slice where noted, and on app upgrades | `/clear`, conversation switch, app restart, theme switch, narrow panel, how Send appears in chat, the §13 scenarios |
 
 **Rule:** a check belongs to the lowest layer that can prove it.
 
@@ -53,8 +53,8 @@ packages/
 fixtures/       copied golden snapshots and recorded exec captures
 tests/          integration (L2), ui (L3), runtime (L4), host (L5/L6 sheets)
 scripts/        build.mjs, dev.mjs, install.ps1, capture-exec.mjs
-docs/           design, findings, provenance
-spike/          probe step (throwaway; deleted after slice 0)
+docs/           design, findings, provenance, sdlc
+.agents/        orchestration rules and skills for bead work
 ```
 
 There is no `SPI_CODE_DIR` and no sibling checkout. Copied code lives here with its MIT header; `docs/provenance.md` records which spi-code commit each copy came from.
@@ -68,7 +68,9 @@ There is no `SPI_CODE_DIR` and no sibling checkout. Copied code lives here with 
 | `pnpm test` | L0, L1, L2 |
 | `pnpm test:ui` | L3 |
 | `pnpm test:runtime` | L4 (opt-in; spends premium requests) |
-| `pnpm check` | Lint, typecheck, `test`, `test:ui`. Run before a commit |
+| `scripts/check --quick` | Lint, typecheck, headers, source scans and the tests the diff reaches. What a builder runs before pushing |
+| `scripts/check --static` | Lint, typecheck, headers, source scans; no tests. What `scripts/land` runs after its rebase |
+| `scripts/check` | Everything: `test` and `test:ui`. CI runs it; nobody runs it locally |
 | `pnpm sweep:live` | One live sweep from the dev host against your real `gh`/`glab` sign-in; prints duration, GraphQL cost, calls and per-area time |
 | `pnpm capture` | Records `gh`/`glab` output from a live sweep into `fixtures/exec/`, redacted, for L2 replay |
 | `pnpm run install:user` | Builds and copies to `~/.copilot/extensions/spi-watch` |
@@ -103,52 +105,50 @@ Never chat content, tokens, canvas URLs, environment values or file contents. An
 ### The in-app agent and computer use
 
 - **The Copilot app's agent** owns L5. It can reload extensions, open the canvas, invoke actions and read diagnostics. It sees data, not pixels. Give it a fixed prompt file (`tests/host/inner-loop.md`), a conversation on this repository, and no operational tools.
-- **Computer use** is for L6: real pixels, theme switches, dragging the panel, `/clear`, app restart. It's slow and flaky, so it's for the probe step, the scenarios and app upgrades, not a per-change loop.
-- **Terminal agent** (Claude Code) does nearly all implementation and runs L0–L3 on every change.
+- **Computer use** is for L6: real pixels, theme switches, dragging the panel, `/clear`, app restart. It's slow and flaky, so it's for checkpoints, the scenarios and app upgrades, not a per-change loop.
+- **Builder and reviewer seats** (pinned Copilot models, `.agents/seats.json`) do the implementation through `copilot -p` and run L0–L2 on what they change; CI runs L0–L3 on every push.
 
-## 4. Probe step (before slice 0)
+## 4. Work tracking
 
-Throwaway code in the existing `spike/`, installed as its own extension. No product code. It answers the host questions the lease, Send and activation designs depend on, so it runs before slices 0–2. Every row ends as a findings entry, pass or fail.
+Work moves the way it does in spi-code, scaled to a one-machine experiment. The process is copied and owned here, like the code: `AGENTS.md` points each role to its start, `docs/sdlc.md` has the flow, `.agents/orchestration/` the orchestrator guide and rules, `.agents/seats.json` who builds and reviews, `.agents/skills/` the steps.
 
-| # | Probe | How | Records |
-|---|---|---|---|
-| P1 | **Send A, inline** | Canvas button calls `session.send({prompt, mode: "enqueue"})` with evidence in the text | How it appears; whether the model uses the evidence |
-| P2 | **Send B, attached** | Same, with an `ExtensionContextAttachment` and no `extensionId`/`capturedAt` | Accepted or rejected; how it appears |
-| P3 | **Send C, staged** | `session.extensions.sendAttachmentsToMessage`, then the operator sends | Whether question text can be staged; what the operator has to do |
-| P4 | **`/clear`** | Clear with the canvas open and a fake 60 s "sweep" checkpointing every 5 s | Whether `sessionId` changes; time from `/clear` to process exit; how many checkpoints survived |
-| P5 | **Conversation switch** | Open the canvas in A, switch to B, return | Whether A's process keeps running, is stopped or is restarted |
-| P6 | **Two conversations** | Canvas open in A and B together | Whether two processes run at once; both write a heartbeat to one SQLite file |
-| P7 | **Session-start hook** | `onSessionStart` returns a marker string, in an eager build and a dormant build | Whether the model sees the marker in each; process start time |
-| P8 | **`defer` in the manifest** | `defer: "never"` on one tool in `extension.json` | Any manifest diagnostic (a diagnostic is a fail); whether the tool is listed undeferred |
-| P9 | **Slash command** | One `CommandDefinition` | Whether it appears and runs from a user-scoped extension |
-| P10 | **Workflow** | One trivial `defineWorkflow` | Whether it's offered and runs |
-| P11 | **Tool token cost** | Conversation usage with the probe's tool set installed and not installed | Cost per conversation as the host reports it; if it doesn't, estimate from the serialized definitions |
+- **Beads.** `bd`, prefix `spiwatch`. One epic per slice, created up front. An epic is broken into beads only when it starts.
+- **Where the beads live.** The working copy is the main checkout's `.beads/`, git-ignored; every worktree finds it through git's common directory. It syncs with `bd sync` to the private repository `osdu-spi-copilot-beads` (`refs/dolt/data`). This code repository will be public, so nothing from the beads is ever copied into it.
+- **Machines.** Any machine with the same `bd` version can sync. Landing happens on the Windows machine, where the Copilot app runs.
+- **Flow.** Breakdown → attacked by a two-vendor council → your approval once per epic → builders (pinned Copilot models) in their own worktrees → review by another vendor (`risk:high`: two seats from two vendors) → `scripts/land`. The orchestrator is Claude Code or the Copilot app on Fusion; it never builds or records a pass.
+- **Host questions** become beads in the slice that needs the answer. Their in-app runs happen at a `decision` checkpoint bead, which blocks the next wave and checks the stop rule (architecture §13).
+- **Probes** that only produce an answer are `spike` beads: they push a branch, write the answer on the bead, and never land.
 
-**Done when** every row has a result in the findings log, the Send variant is chosen, and the architecture is updated where a probe contradicts it. Check the §13 stop rule before slice 0.
+| Host question (architecture §14) | Answered in |
+|---|---|
+| `/clear`, conversation switch, two conversations (the process model) | Slice 0, first: a spike adds a heartbeat and a sweep-length checkpointing job to the existing spike extension; the stop-rule checkpoint runs it before any host-boundary bead starts |
+| `defer` in `extension.json`; tool-definition token cost | Slice 0, spike beads, run at the slice 0 checkpoint |
+| How each Send variant appears and whether the model uses the evidence | Slice 6, built as real code with a switch between variants, run at the slice 6 checkpoint |
+| Session-start hook, slash commands, workflows | Slice 9 |
 
 ## 5. Slices
 
-Each slice ends with a demonstration, green tests at the named layers, and new rows in the findings log.
+Each slice is an epic. It ends with a demonstration, green tests at the named layers, and new rows in the findings log.
 
 | # | Slice | Delivers | Proven at | Demonstration |
 |---|---|---|---|---|
-| 0 | **Skeleton** | Repo layout, build, fake-SDK dev host, empty canvas, `spi_watch_diagnostics`, CI. `spike/` deleted | L0, L2, L5 | `pnpm check` green; the empty canvas opens in the app |
+| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer` and token-cost spikes. `spike/` and `spike2/` deleted | L0, L2, L5, L6 | First, a stop-rule checkpoint on a spike: do sweep-length jobs complete across `/clear` and conversation switches? Then the empty canvas opens in the app; `defer` and token cost recorded in findings |
 | 1 | **Copied domain and store** | `domain` and `store` packages, the ADE replacements (architecture §2), golden fixtures, migrations, snapshot publish and read, read tools answering from a fixture snapshot | L1, L2 | A tool and the canvas header report the same key; golden tests green |
 | 2 | **First live reading** | Exec adapter and allowlist, consent screen, profile setup, GitHub collectors (`fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `template`, `security`, `auth`), lease, per-area checkpoints and resume, sweep job with progress, cadence from measured duration, recorded-exec tests | L0, L1, L2, live | `pnpm sweep:live` publishes a real reading. A sweep killed mid-run resumes. Duration, GraphQL cost and projection time recorded |
-| 3 | **Host walking skeleton** | `install:user`, `run_self_check`, the L5 prompt file, first host run sheet | L4, L5, L6 | Light, dark and narrowest width recorded; a live sweep inside the host, timed |
+| 3 | **Host walking skeleton** | `run_self_check`, the L5 prompt file, first host run sheet | L4, L5, L6 | Light, dark and narrowest width recorded; a live sweep inside the host, timed |
 | 4 | **Today** | Today (Yours and Forks), inline rows, footer with sweep time and **Sweep now**, all reading states | L1, L3, axe | S1 and S5 run in the app |
 | 5 | **Evidence, Service, Environment** | Evidence page with its return contract; Service overview; Environment | L1, L3 | Notice → inspect → evidence → back, on a live reading |
-| 6 | **Ask about this** | `spi_pack_context`, review panel, **Send** (chosen variant) and **Copy**, stale-context Send, Send receipts and uncertain outcomes | L2, L3, L5 | S2 and S4 run in the app. Check the stop rule |
+| 6 | **Ask about this** | `spi_pack_context`, review panel, **Send** with a switch between the three variants, **Copy**, stale-context Send, Send receipts and uncertain outcomes | L2, L3, L5 | Checkpoint: the Send variant chosen; S2 and S4 run in the app; stop rule checked |
 | 7 | **Durable drafts** | Per-subject drafts, conditional writes, save states, drafts list, delete by hand | L2 (kill and two-process), L3, L6 | A draft survives a kill and an app restart |
 | 8 | **Upstream and the rest** | GitLab collector (`upstream`), `radar`, release notes, security cadence; Upstream view | L1, L2, L3, live | S3 runs in the app |
-| 9 | **Boundary features** | Whatever the probe step proved: session-start brief (opt-in eager build), `/spi` commands, investigation workflow | L2, L5 | Each feature demonstrated, or its limit recorded |
+| 9 | **Boundary features** | Session-start hook (opt-in eager build), `/spi` commands, investigation workflow: each probed first as a spike bead | L2, L5 | Each feature demonstrated, or its limit recorded |
 | 10 | **Findings write-up** | `docs/findings.md` complete, with the §13 scenario results: what the Copilot app can and can't do for a product like this | Review | Read by you; decision on what's next |
 
 ## 6. CI
 
 | When | What | Where |
 |---|---|---|
-| Every change | L0, L1, L2, L3 functional and axe | `windows-latest` |
+| Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
 
 Windows specifics: Node 24 to match the embedded runtime, `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
 
@@ -156,12 +156,12 @@ Windows specifics: Node 24 to match the embedded runtime, `core.autocrlf false` 
 
 | Risk | Consequence or next step |
 |---|---|
-| Sweeps take minutes (43–718 s in the ADE) and the host kills processes without warning | Per-area checkpoints and resume (architecture §3). P4 measures how much survives a `/clear` |
+| Sweeps take minutes (43–718 s in the ADE) and the host kills processes without warning | Per-area checkpoints and resume (architecture §3). The slice 0 checkpoint measures how much survives a `/clear` |
 | GraphQL cost grows on a larger fleet | 45–114 points per sweep in the ADE is far under budget. Slice 2 re-measures; per-area deferral stays |
 | Copied code drags in more of `core` than expected | Prune in slice 1; record the line count in provenance |
 | No Send variant works well | Copy stays the fallback; record the finding; check the stop rule |
 | `onSessionStart` needs eager start and costs too much | Keep it in an opt-in build, off by default; record the finding |
-| Tool definitions cost too many tokens per conversation | Merge or hide tools before adding more (P11) |
+| Tool definitions cost too many tokens per conversation | Merge or hide tools before adding more (slice 0 spike) |
 | The host runs only the foreground conversation's process | Fine: the store design works with one process or several |
 | Projection blocks the event loop on a live fleet | Move it to a `worker_thread` |
 | Debug logs hold conversation content (V10) | Diagnostics are the only evidence channel. Never attach logs |

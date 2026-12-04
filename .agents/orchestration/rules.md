@@ -1,0 +1,72 @@
+# Rules for every agent in SPI Watch
+
+Builders, reviewers, council seats and orchestrators all follow these. A brief can add to them; it cannot relax them.
+
+## Where you work
+
+- The main checkout is the first entry of `git worktree list`. Never edit, commit or `git checkout` there.
+- A builder works only in its own worktree, on `bead/<id>`. If you were not given one, stop and say so. Never rename or reset a branch someone else is on.
+- A reviewer changes nothing in the builder's worktree. It works in its own detached copy (`.worktrees/<id>--<model>`), which the orchestrator gives it, and removes nothing it didn't create.
+- Before removing any worktree, run `git status --ignored` in it. `node_modules/`, `dist/`, `*.tsbuildinfo` and `.seat/` (once its usage summary is on the bead) are safe to lose; anything else ignored is data: move it out first. Never `git worktree remove --force` without that check.
+
+## Secrets, privacy and remotes
+
+- This repository is public, and so are its branches, CI logs and CI artifacts. Never write credentials, tokens, email addresses, private-repository content, raw sweep or `gh`/`glab` output, runtime logs or conversation text into a file, commit message, bead, note or comment. (Commit author metadata is the maintainer's call and is left as configured.) Synthetic values only in tests and probes; L3 screenshots render fixtures only. `scripts/check` scans every change for tokens, email addresses and private hostnames, and a hit fails the check before anything is pushed.
+- Never run `gh` or `glab` with an auth subcommand (`auth token`, `auth status`, `auth login`, `api user`), even with a fake config directory. Test sign-in behaviour only with fixture `gh` and `glab` scripts on a test `PATH`. Reading runs (`gh run list`, `gh run view`) is fine.
+- If a real credential appears in your output, stop, don't repeat it, and say so first in your reply.
+- Copilot debug logs and `.seat/` transcripts contain conversation content. Never attach, paste or commit them.
+- Push only your own `bead/<id>` branch. Never push `main`, never add or change a git remote. Only `scripts/land` moves `main`.
+- SPI Watch writes nothing to the programs it watches. No `gh`/`glab` write command, in code or in your own shell.
+
+## Beads
+
+- The bead database is the main checkout's `.beads/`, git-ignored; every worktree finds it through git's common directory. It syncs with `bd sync` to the private `osdu-spi-copilot-beads` repository.
+- Before you claim: `bd sync`, `bd show <id>` (still free?), claim, `bd sync`.
+- After a handoff's writes (evidence note, verdict, ruling, stage, new bead): `bd sync`, once.
+- Give `bd` commands a two-minute timeout and never kill one that is waiting: a sync makes the others wait silently. Exit 0 is published; exit 3 is a lost race, run it again; exit 2 (conflict) or 4 (stuck working set): stop and tell the orchestrator.
+- Never run `bd dolt push --force`, and never add, change or remove the Dolt remote.
+- Set `BD_NO_REMOTE_ADOPT=1` in every shell that runs `bd`. Without a Dolt remote, `bd sync` adopts the git origin, which is this public repository. A second machine is set up only as `docs/sdlc.md` section 3 says.
+- Use a worker name of your own on every write: your model plus four hex characters (`sol-7f3a`), as `--actor`.
+
+## Commits
+
+- Conventional-commit subject, a body when the why isn't obvious, and the trailer `Bead: <id>`. No empty subject line.
+- No AI attribution: no `Co-authored-by` naming an agent, no "Generated with" line. Before you stop: `git log origin/main..HEAD --format=%B | grep -i co-authored-by` prints nothing.
+- New source files start with the MIT header in `AGENTS.md`. Code copied from spi-code keeps its header and gets a line in `docs/provenance.md` (source path and commit). No comments that narrate the change.
+
+## Checks and load
+
+`scripts/<name>` in these docs means `node scripts/<name>.mjs` (also `pnpm <name>`). `scripts/land` and `scripts/seat` run from the main checkout, so they run the copy on `main`, never a branch's.
+
+This is one Windows machine shared by up to four agents and the Copilot app.
+
+- A builder runs `scripts/check --quick` (lint, typecheck, license headers, the tests the diff reaches). Give it a ten-minute timeout. It pushes its branch; CI runs the full check.
+- A reviewer runs only the bead's own test files and its probes (`pnpm vitest run <path>`, after `pnpm build`), and pushes nothing.
+- Nobody runs the full `scripts/check` locally. CI on Windows runs it on every `bead/**` and `land/**` push, and `scripts/land` lands only a commit CI passed.
+- A test outside your diff that fails on a timeout is load: rerun that file alone and report both results. Never rerun everything for it.
+- Never end your turn while a command you need is still running.
+
+## This machine
+
+- Windows 11; shells are PowerShell and Git Bash. Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell in product scripts.
+- Node 24.x (the Copilot app embeds Node 24), pnpm, `core.autocrlf false` in every worktree.
+- A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile && pnpm build` before anything else.
+- The Copilot app and its extensions run here too. Never install, reload or uninstall an extension under `~/.copilot/extensions/` unless your bead says so; the maintainer may be using the app.
+
+## Scope
+
+- Build or review exactly the bead's description and acceptance. Something else you notice is a follow-up (`bead-review`, "Follow-ups").
+- About 800 changed product lines is the cap; tests, fixtures and smoke don't count.
+- When code cannot prove something (an order, a read, a membership), it reports the quieter, honest state: not read, unknown, `?`. Never a zero, green or "No action needed" it can't prove. Test that case.
+- Don't edit a package's `index.ts` or `package.json`, root config, `vitest.config.ts` or `pnpm-lock.yaml` unless your bead owns it. Don't add a dependency unless the bead can't be done without it.
+- Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Nits, test tidy-ups, evidence gaps and captures go as comments to the epic's sweep bead.
+
+## What to test
+
+A test is code the next redesign has to rewrite. Write the ones that guard behaviour.
+
+- Test what can break: the domain model and count rules, projections, parsing of `gh`/`glab` output, the store, leases and checkpoints, drafts, the allowlist, loopback authorization, diagnostics privacy, and the logic a bug fix changed.
+- Don't test what the types guarantee, copy text, static markup, class names, layout or callback wiring. A capture proves how a place looks.
+- Extend before you add: when a table test covers the behaviour, add a row.
+- Break-and-restore evidence only for stores, state machines, parsing and gates.
+- Test at the lowest layer that fails without the change (`docs/development-plan.md`, section 2).

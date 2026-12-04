@@ -4,7 +4,7 @@ Home of **SPI Watch**, an experiment that rebuilds the SPI program's domain view
 
 SPI Watch reads the program itself through the operator's `gh` and `glab` sign-in, read-only. It shares code and concepts with spi-code by copying them; it has no link to spi-code at runtime or build time.
 
-**Status: design v0.7. No product code yet.** Next is the probe step in `spike/` ([plan §4](docs/development-plan.md)). `spike/` and `spike2/` are throwaway host probes.
+**Status: design v0.7. No product code yet.** Work is tracked in beads (`bd`, prefix `spiwatch`); next is the slice 0 epic ([plan §4](docs/development-plan.md)). `spike/` and `spike2/` are throwaway host probes.
 
 ## Start here
 
@@ -12,7 +12,7 @@ SPI Watch reads the program itself through the operator's `gh` and `glab` sign-i
 |---|---|
 | [Product description](docs/product-description.md) | What SPI Watch is for, the experience, principles and scope |
 | [Architecture](docs/architecture.md) | Decisions, shape, readings, store, agent surface, security, checks, scenarios and stop rule |
-| [Development plan](docs/development-plan.md) | Test layers, dev loop, probe step, slices 0–10 |
+| [Development plan](docs/development-plan.md) | Test layers, dev loop, work tracking, slices 0–10 |
 | [Findings log](docs/findings.md) | What the Copilot app can and can't do, with evidence |
 | [Visual and interaction design](docs/visual-design.md) | Screens, evidence semantics, accessibility (partly superseded by v0.7) |
 | [Interactive mock-up](docs/prototype.html) | Clickable design study with illustrative data |

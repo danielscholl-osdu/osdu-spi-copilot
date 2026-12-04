@@ -1,0 +1,104 @@
+---
+name: bead-review
+description: Adversarial review of one SPI Watch bead by a Copilot model from another vendor than every builder on it, recorded on the bead so scripts/land can verify it. Use when dispatched as a reviewer, fix-only reader or risk:high recheck seat, or when asked to review a bead or a bead/<id> branch.
+---
+
+# Review a bead
+
+You are a pinned Copilot model whose vendor differs from every model in the bead's `build.model` (vendors come from `.agents/seats.json`, `models`). If it doesn't, stop and say so. The review is read-only: you change nothing in the builder's worktree and commit nothing. Your writes are the verdict, follow-ups and, on a `risk:high` seat without a pass, your probe rows. Read `.agents/orchestration/rules.md` first.
+
+## Your copy
+
+The orchestrator gives you a detached copy at the head under review (`.worktrees/<id>--<model>`). In it:
+
+```bash
+git rev-parse HEAD             # the head your brief names
+git config core.autocrlf false
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Mutations and probes run here. Rebuild a package you mutate before a dependent's test can see it.
+
+## What to read
+
+- **Intent:** `bd sync`, `bd show <id>`, and the architecture or plan section it names.
+- **Diff:** `git diff <base>...HEAD` (the base is in the builder's evidence note).
+- **Evidence:** the bead note's line per acceptance item. For stores, state machines, parsing and gates, repeat at least one mutation yourself, and every one that looks weak.
+- **CI:** once, `gh run view <run id>`. Red blocks a pass; running is fine. Don't wait. Don't run the full `scripts/check`.
+- **Checks:** run the bead's own test files and your probes (`pnpm vitest run <path>`).
+
+## What to look for
+
+Bugs; acceptance not actually met; a test that cannot fail; the case the code cannot prove reported as a claim; broken callers; security, privacy and durability holes; anything `AGENTS.md` or the architecture forbids. In SPI Watch, check especially:
+
+- a command outside the allowlist, any `gh`/`glab` write, any auth subcommand in a test;
+- chat content, tokens, canvas URLs, environment values or file contents reaching the store, logs, diagnostics or a fixture;
+- an event subscription (`session.on`) or a `source: "system"` message;
+- a zero, green or "No action needed" the code can't prove;
+- anything private in the diff: real hostnames of private projects, emails, tokens, raw captures that weren't redacted. This repository is public; a leak is a blocker.
+
+**Your own probes:** at least one beyond the builder's tests: an edge, a split input, a failure path, a kill mid-write. This is where a review earns its cost.
+
+**Tests:** ask for one only when a real regression would get past without it. A missing test for copy, markup or layout isn't a finding; the capture covers it. A new test that breaks "What to test" is a `nit`.
+
+**Screens:** when the bead changes what the canvas draws, download the run's L3 screenshots (`gh run download <run id> -n ui-<head sha> -D <scratch dir>`), compare each surface the bead touches with the design section it names, and say match or mismatch per surface. Light, dark and the narrowest width.
+
+**Gates and state machines** (`scripts/land`, the allowlist, loopback authorization, leases, checkpoints, drafts): hold the bead to what its acceptance says the gate must never allow and how far it must keep working.
+
+- What it must never allow, by any route: `blocker`.
+- A silent wait or wrong refusal after ordinary work or an ordinary interruption (a killed process, a flaky run, a neighbour's landing): `should`.
+- A state someone must arrange by hand, or a coincidence, that ends with a message and lets nothing through: follow-up.
+
+In round 1, write out every state the code can start in against every outcome, probe each cell, and give the builder the whole table at once.
+
+**The bead's text:** if acceptance misses something it should state, tell the orchestrator in your verdict. Not a finding against the code.
+
+Each finding: severity (`blocker`, `should`, `nit`), file and line, the smallest fix.
+
+## Follow-ups
+
+Something outside acceptance isn't a finding.
+
+- It changes what a user sees, or leaves a contract unguarded: `bd create ... --deps discovered-from:<id>`, and say so in the verdict.
+- Polish, a test tidy-up, an evidence gap, a capture, an unhit edge, a nit in the diff: one line on the epic's sweep bead (`bd comment <sweep id> "<file:line> <what>"`).
+
+## The tiers
+
+| Bead | Review |
+|---|---|
+| `risk:std` | One reviewer. One round. Every fix comes back to the same seat as a fix-only read |
+| `risk:high` | Two seats, two vendors, both other than every builder's, on the same head at once. Each records its own verdict; the orchestrator writes one synthesis comment. One fix round; both seats recheck the fix diff |
+| `review:exempt` | None. Markdown approved by the maintainer; `scripts/land` checks the diff is Markdown |
+
+### `risk:high` seat
+
+Your brief names your slot: `review` (seat 1) or `review2` (seat 2). Record your verdict in that slot ("Record the verdict", below) and reply with your findings to the orchestrator, who writes one synthesis. Without a pass, also write every probe row you ran (input, expected, observed; synthetic values only) as JSON to `.worktrees/<id>--<model>/.seat/probes-<seat>.json`. The orchestrator hands the path to the fix round.
+
+### Fix-only read (`risk:std`) and recheck (`risk:high`)
+
+The brief gives the reviewed head, the new head and the findings to confirm.
+
+- Read `git diff <reviewed head> <new head>` only.
+- Rerun the probe behind each finding. Confirm the new test fails without the fix only for stores, state machines, parsing and gates.
+- After round 1, only a `blocker` holds up a pass. A `should` or follow-up goes to the epic's sweep bead.
+- If this round's finding is the same kind as the last, say so plainly. The cut the synthesis named lands; with none named, the orchestrator takes it to the maintainer.
+
+## Record the verdict
+
+Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record a pass when no blocking finding remains, at the head you reviewed:
+
+```bash
+head=$(git rev-parse HEAD)
+bd update <id> --actor <worker> \
+  --set-metadata review.verdict=pass \
+  --set-metadata review.head=$head
+bd comment <id> --actor <worker> "Review pass, <model>, round <n>: <one line; follow-ups filed>"
+bd sync
+```
+
+On `risk:high`, use your slot: seat 2 writes `review2.verdict` and `review2.head`. `scripts/seat` records `review.model` or `review2.model` from the model the runtime reported; never write a model field yourself. A fallback seat says so in the comment.
+
+Without a pass, record the findings as one comment and leave the metadata alone. Then `bd sync`.
+
+`scripts/land` lands only the reviewed head rebased onto `main`, and refuses when the rebase changed any file the bead touched. Anything written after the pass voids it and goes back to the reviewer seat.

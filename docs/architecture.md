@@ -1,6 +1,6 @@
 # SPI Watch: architecture
 
-**Status:** v0.7, 3 December 2026. Replaces v0.6 after an adversarial review (per-area sweep checkpoints, probe step first, exact allowlist, Send variants, experiment weight). v0.5.1 history is in the [design review](design-review.md). No product code yet. `spike/` and `spike2/` are throwaway probes.
+**Status:** v0.7, 3 December 2026. Replaces v0.6 after an adversarial review (per-area sweep checkpoints, host questions answered early, exact allowlist, Send variants, experiment weight). v0.5.1 history is in the [design review](design-review.md). No product code yet. `spike/` and `spike2/` are throwaway probes.
 
 ## What SPI Watch is
 
@@ -23,7 +23,7 @@ This is not a production rollout. There is no marketplace rollout gate, no opera
 | Extension tier | **Session extension** (`joinSession`), user-scoped | Spike 2: external app-tier packages are behind the `external_app_extensions` feature flag, which is off for this account ([findings](findings.md)) |
 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
-| Hand-off | **Native Send**, with the variant chosen by the probe step, plus Copy as fallback. Never `source: "system"` | A question the operator reviewed is a user message |
+| Hand-off | **Native Send**, with the variant chosen at the slice 6 checkpoint, plus Copy as fallback. Never `source: "system"` | A question the operator reviewed is a user message |
 | Drafts | **One draft per (profile, subject)**, not per conversation | Extensions reload on `/clear` and when the foreground session changes. The ADO extension and the official samples key state by object, not conversation |
 | Writes to programs | **None.** Read-only commands from an exact allowlist (§3) | Writes are out of scope for the experiment |
 | Distribution | Install script to `~/.copilot/extensions/`. A plugin package is optional, later | The experiment runs on developer machines |
@@ -40,13 +40,13 @@ This is not a production rollout. There is no marketplace rollout gate, no opera
 | Spike 1 | `gh auth status` and `glab auth status` succeed from the extension process | Observed, one machine |
 | Spike 1 | One plain `session.send` was admitted | Admission only |
 | Spike 2 | External app-tier packages are not scanned. `external_app_extensions` is in the app's feature-flag table; no local override exists | Observed |
-| SDK docs | Extensions attach to the foreground session and reload on `/clear` or foreground-session replacement. Windows stops them with no grace period | Documented for the CLI; app behavior assumed the same until the probe step |
+| SDK docs | Extensions attach to the foreground session and reload on `/clear` or foreground-session replacement. Windows stops them with no grace period | Documented for the CLI; app behavior assumed the same until the slice 0 checkpoint |
 | SDK docs | Hooks, background observers and workflows must not depend on request-driven activation. An unknown `extension.json` field produces a diagnostic and forces eager start | Documented |
 | SDK docs | The host strips `GITHUB_TOKEN` from extension processes | Documented |
 | SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.extensions.sendAttachmentsToMessage`, which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented, not probed |
 | spi-code sweep log | 13 sweeps on one machine: 43–718 s (median about 110 s; the first, cold sweep was the longest). GraphQL cost 45–114 points, 15–71 calls, nothing deferred | Measured in the ADE, not in this host |
 | Measured | Reading, hashing and parsing a 2.5 MB snapshot takes 15–25 ms | Measured off-host on Node 26; the host runs Node 24 |
-| Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; sweep duration inside the host | Probe step and slices (§14) |
+| Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; sweep duration inside the host | Slice checkpoints (§14) |
 
 ## 1. Shape
 
@@ -226,13 +226,13 @@ Native tools, declared in `extension.json` so they are listed before the process
 - `spi_pack_context`: checks the key, captures bounded evidence for a subject and stores an immutable context record.
 - `spi_sweep`: request a sweep; returns a receipt, not a reading.
 - `spi_watch_diagnostics`: read-only host diagnostics (development plan §3).
-- `defer: "never"` on `spi_brief` and `spi_inspect` only if the probe step shows `extension.json` accepts it **with no manifest diagnostic**. A diagnostic counts as a failed probe, because an unknown field silently forces eager start.
+- `defer: "never"` on `spi_brief` and `spi_inspect` only if the slice 0 checkpoint shows `extension.json` accepts it **with no manifest diagnostic**. A diagnostic counts as a failed probe, because an unknown field silently forces eager start.
 - Results stay within 12,000 bytes, keep timestamps, source state and omissions, and use typed errors.
-- **Token cost.** The probe step measures what the tool definitions cost per conversation. If the cost is high, merge or hide tools (`exposure`) before adding more.
+- **Token cost.** The slice 0 checkpoint measures what the tool definitions cost per conversation. If the cost is high, merge or hide tools (`exposure`) before adding more.
 
 ### Boundary features to push
 
-Each starts as a probe. What works becomes a feature; what fails goes in the findings log.
+Each starts as a probe in the slice that needs it. What works becomes a feature; what fails goes in the findings log.
 
 | Feature | SDK surface | SPI Watch use |
 |---|---|---|
@@ -250,7 +250,7 @@ Each starts as a probe. What works becomes a feature; what fails goes in the fin
 | B. Attached | `session.send` with an `ExtensionContextAttachment` | Whether it's accepted without the runtime stamping `extensionId` and `capturedAt`, and how it appears |
 | C. Staged | `session.extensions.sendAttachmentsToMessage` stages the evidence; the operator sends | Whether the question text can be staged too, and what the operator has to do |
 
-The probe step picks the variant. Copy stays as the fallback whichever wins.
+The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever wins.
 
 ## 7. Ask about this
 
@@ -274,7 +274,7 @@ The probe step picks the variant. Copy stays as the fallback whichever wins.
 ## 8. Canvas and transport
 
 - Loopback only, ephemeral port per process. A random capability token goes in the URL fragment, is exchanged for in-memory authorization and removed from history.
-- Every route checks `Host`, `Origin` and the token. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
+- Routes come in three classes, because a browser's first navigation carries neither the fragment nor an `Origin` header. The **inert shell** (HTML and static assets) is served with no token, holds no data and checks `Host`. The **token exchange** is one `POST` carrying the fragment token with `Origin` equal to the loopback origin. **Authenticated** routes (every data route and the stream) check `Host`, `Origin` and the exchanged authorization. A reload, or a second webview for the same canvas, gets a fresh token from the host's next `createCanvas` call; the old authorization stays valid until its process exits. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. Inline styles are allowed only because host theme variables need them.
 - Change notifications use SSE framing over authenticated `fetch`. Subscribe, fetch the full snapshot, fetch again when a newer key is announced.
 - Budgets (self-imposed; the host's are undocumented): `canvas.open` under 1 s and never waiting on the store; actions and tools under 2 s; at most 4 host calls in flight per process, the fifth refused with `extension_busy`.
@@ -345,7 +345,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 
 **Stop rule.** Stop building and go straight to the findings write-up when any of these hold. A stop is a result, not a failure.
 
-1. The probe step shows the host kills or restarts extensions so often in normal use that sweeps rarely publish, even with checkpoints.
+1. The slice 0 stop-rule checkpoint shows the host kills or restarts extensions so often in normal use that sweep-length jobs rarely complete, even with checkpoints.
 2. No Send variant puts a question and its evidence into the conversation, **and** S2 fails with Copy as well.
 3. After slice 6, S1, S2 and S4 don't all work, and the cause is the host, not SPI Watch.
 
@@ -353,11 +353,11 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 
 | Question | Settled by |
 |---|---|
-| Does `extension.json` accept `defer` with no diagnostic? | Probe step |
-| How does each Send variant appear, and does the model use the evidence? | Probe step |
-| Does `onSessionStart` context reach the model, in eager and dormant builds, and what does it cost? | Probe step |
-| Does `/clear` change `sessionId`? Do two conversations run two processes at once? What happens to the background conversation's process on a switch? | Probe step |
-| What do the tool definitions cost per conversation? | Probe step |
+| Does `extension.json` accept `defer` with no diagnostic? | Slice 0 checkpoint |
+| How does each Send variant appear, and does the model use the evidence? | Slice 6 checkpoint |
+| Does `onSessionStart` context reach the model, in eager and dormant builds, and what does it cost? | Slice 9 |
+| Does `/clear` change `sessionId`? Do two conversations run two processes at once? What happens to the background conversation's process on a switch? | Slice 0 stop-rule checkpoint, first |
+| What do the tool definitions cost per conversation? | Slice 0 checkpoint |
 | How long does a sweep take inside the host, and how much GraphQL budget does it spend? | Slice 2, live run |
 | Does projection on a live fleet fit the budgets on the main thread? | Slice 2 measurement |
 

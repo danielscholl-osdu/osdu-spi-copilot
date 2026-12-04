@@ -54,4 +54,4 @@ Program writes (dispatch, rerun, merge, push, pin, reset), unattended collection
 
 ## Plan
 
-See the [architecture](architecture.md) and the [development plan](development-plan.md). A probe step in `spike/` answers the host questions first. Slice 0 builds the skeleton. Slice 2 takes the first live reading.
+See the [architecture](architecture.md) and the [development plan](development-plan.md). Slice 0 builds the skeleton and answers the host's process-model questions. Slice 6 settles Send. Slice 2 takes the first live reading.

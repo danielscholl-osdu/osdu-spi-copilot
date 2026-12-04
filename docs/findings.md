@@ -18,11 +18,11 @@ What the GitHub Copilot app lets a canvas extension do, and what it doesn't. Pro
 | F2 | External **app-tier** packages (`manifest.json`, `owner: "app"`) are never scanned on this account. `external_app_extensions` is in the app's feature-flag table. No local setting or environment variable turns it on | Observed; the flag's role is inferred | Spike 2, step 1 | No single app-wide process, no sidebar attention, no sidebar listing. Re-check on each app update |
 | F3 | A `^0.3.0` app manifest that also declares a session activation is rejected; canvas attention needs `^0.3.0` | Documented | App-extensions README, "Admission and lifetime" | If the app tier opens up, attention and session tools need two packages |
 | F4 | Each extension reload starts a new process for the same conversation; the old one sees `stdin` end | Observed twice | Spike 1, P07 | Nothing durable may live in memory |
-| F5 | Extensions reload on `/clear` and on foreground-session replacement; Windows stops them with no grace period | Documented for the CLI; not yet observed in the app | SDK `docs/extensions.md` | No exit-time flush. Sweeps checkpoint per area. Drafts keyed by subject, not conversation. Probe P4 checks the app |
+| F5 | Extensions reload on `/clear` and on foreground-session replacement; Windows stops them with no grace period | Documented for the CLI; not yet observed in the app | SDK `docs/extensions.md` | No exit-time flush. Sweeps checkpoint per area. Drafts keyed by subject, not conversation. The slice 0 checkpoint checks the app |
 | F6 | `process.execPath` is `copilot.exe`, which refuses to run scripts, so an extension cannot start a helper process with its own runtime | Observed | Spike 1, P08 | No helper or daemon. Bounded `gh`/`glab` calls are fine |
 | F7 | First recorded demand was `canvas.open` 548 ms and, later, 5,277 ms after process start | Observed | Spike 1, P15 | Activation may be eager or on demand; don't depend on either |
 | F21 | Hooks, background observers and workflows must not depend on request-driven activation | Documented | SDK `docs/extensions.md` | The session-start brief needs eager start: a separate opt-in build |
-| F22 | An unknown `extension.json` field produces a diagnostic and forces eager start | Documented | SDK `docs/extensions.md` | A manifest diagnostic fails the `defer` probe (P8) |
+| F22 | An unknown `extension.json` field produces a diagnostic and forces eager start | Documented | SDK `docs/extensions.md` | A manifest diagnostic fails the `defer` probe (slice 0) |
 | F23 | The host strips `GITHUB_TOKEN` from extension processes | Documented | SDK `docs/extensions.md` | Sweeps rely on the CLIs' stored sign-in; SPI Watch requests no environment variables |
 
 ## Canvas
@@ -49,7 +49,7 @@ What the GitHub Copilot app lets a canvas extension do, and what it doesn't. Pro
 
 | # | Finding | How established | Source | Consequence |
 |---|---|---|---|---|
-| F17 | One plain `session.send` was admitted; where and how it appeared is unknown | Observed (admission only) | Spike 1, P11 | The probe step tries three Send variants (P1–P3) |
+| F17 | One plain `session.send` was admitted; where and how it appeared is unknown | Observed (admission only) | Spike 1, P11 | Slice 6 tries three Send variants |
 | F25 | `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, which the runtime stamps through `session.extensions.sendAttachmentsToMessage`; that call stages attachments for the next user message | Documented in types | SDK `types.d.ts`, `generated/rpc.d.ts`, `generated/session-events.d.ts` | Send variant C; variant B may be rejected |
 | F18 | The extension receives `user.message` and `assistant.message` events | Observed (names only) | Spike 1, P12 | Product code subscribes to no events; never store chat content |
 | F19 | Canvas context `sessionId` equals the joined session's ID | Observed | Spike 1, P01 | "This conversation" is well defined for Send |
@@ -59,12 +59,12 @@ What the GitHub Copilot app lets a canvas extension do, and what it doesn't. Pro
 
 | Question | Planned in |
 |---|---|
-| How each Send variant appears, and whether the model uses the evidence | Probe step P1–P3 |
-| Whether `/clear` changes `sessionId`, and how many sweep checkpoints survive it | P4 |
-| What happens to a background conversation's process; whether two conversations run two processes | P5, P6 |
-| Whether `onSessionStart` context reaches the model in eager and dormant builds | P7 |
-| Whether `extension.json` accepts `defer` with no diagnostic | P8 |
-| Whether slash commands and `defineWorkflow` work from a user-scoped extension | P9, P10 |
-| What the tool definitions cost per conversation | P11 |
+| How each Send variant appears, and whether the model uses the evidence | Slice 6 checkpoint |
+| Whether `/clear` changes `sessionId`, and how many sweep checkpoints survive it | Slice 0 checkpoint |
+| What happens to a background conversation's process; whether two conversations run two processes | Slice 0 checkpoint |
+| Whether `onSessionStart` context reaches the model in eager and dormant builds | Slice 9 |
+| Whether `extension.json` accepts `defer` with no diagnostic | Slice 0 checkpoint |
+| Whether slash commands and `defineWorkflow` work from a user-scoped extension | Slice 9 |
+| What the tool definitions cost per conversation | Slice 0 checkpoint |
 | Sweep duration and GraphQL cost inside the host | Slices 2 and 3 |
 | Dark mode and narrowest width | Slice 3 |
