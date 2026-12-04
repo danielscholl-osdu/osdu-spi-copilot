@@ -60,7 +60,7 @@ export function layout(page, body) {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="stage"><div class="stage-in"><div class="stage-lead"><span class="stage-dot" aria-hidden="true"></span><span><b>${e(STAGE.headline)}</b> · ${e(STAGE.detail)}</span></div><a class="stage-link" href="factory.html#plan">View the build plan ${icon('arrowRight', 13)}</a></div></div>
+<div class="stage"><div class="stage-in"><div class="stage-lead"><span class="stage-dot" aria-hidden="true"></span><span><b>${e(STAGE.headline)}</b> · ${e(STAGE.detail)}</span></div></div></div>
 <header class="site-head">
 <div class="site-head-in">
 <a class="brand" href="index.html">${brandMark(34)}<span class="brand-text"><span class="brand-name">SPI Watch</span><span class="brand-sub">Azure OSDU · Copilot Extension</span></span></a>

@@ -43,7 +43,7 @@ a:hover { color: var(--azure-deep); }
 button, textarea { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
-.bg-ink :focus-visible, .bg-night :focus-visible, .bg-night-2 :focus-visible, .stage :focus-visible, .cp-window :focus-visible { outline-color: var(--azure-light); }
+.bg-ink :focus-visible, .bg-night :focus-visible, .bg-night-2 :focus-visible, .cp-window :focus-visible { outline-color: var(--azure-light); }
 .bg-teal :focus-visible { outline-color: var(--white); }
 h1, h2, h3 { text-wrap: balance; }
 .ic { display: inline-block; flex-shrink: 0; vertical-align: -0.14em; }
@@ -58,8 +58,6 @@ h1, h2, h3 { text-wrap: balance; }
 .stage-lead { display: flex; align-items: center; gap: 9px; }
 .stage-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-bright); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25); flex-shrink: 0; }
 .stage b { color: var(--white); font-weight: 600; }
-.stage-link { color: var(--azure-light); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.stage-link:hover { color: var(--white); }
 
 .site-head { background: var(--white); border-bottom: 1px solid var(--line); }
 .site-head-in { max-width: 1120px; margin: 0 auto; padding: 12px var(--gutter); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
