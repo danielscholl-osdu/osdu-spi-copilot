@@ -171,7 +171,7 @@ ${eyebrow('The experience', 'c-azure')}
 <div class="d-flex col gap-10">
 ${eyebrow('Project objectives', 'c-teal')}
 <h2 class="m-0 fs-34 ls-n01">What we're setting out to prove</h2>
-<p class="m-0 c-soft">SPI Watch grows out of <b>SPI Code</b>, an earlier desktop tool for the same services. Two questions drive the experiment; a third tests how it is built.</p>
+<p class="m-0 c-soft">SPI Watch grows out of <b>SPI Code</b>, an agentic development environment (ADE) built only for SPI work, where we explore different ways of showing and working with this data that feel natural. The <b>GitHub Copilot app</b> is also an ADE, with an extension model, but an extension can't go as deep as an app built for one job. What carries over is the experiment: two questions test it, and a third tests how it is built.</p>
 </div>
 <div class="d-grid cols-fit-300 gap-20">
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
