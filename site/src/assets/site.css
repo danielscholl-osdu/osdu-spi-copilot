@@ -613,7 +613,7 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes hc-roll { from { opacity: 0; transform: translateY(-0.3em); } to { opacity: 1; transform: none; } }
 @keyframes hc-press { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 153, 220, 0.55); } 60% { transform: scale(1.01); box-shadow: 0 0 0 8px rgba(0, 153, 220, 0); } 100% { transform: none; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { [data-ui="honest-counts"] * { animation: none !important; } .hc-ring { display: none; } }
-@media (max-width: 720px) { .hc-line { font-size: 17px; } .hc-caption { flex-basis: 100%; min-height: 8em; } }
+@media (max-width: 720px) { .hc-caption { flex-basis: 100%; } }
 
 /* Honest counts, trap two: a timeline of reads and the two stamps it produces. */
 .ot-track { position: relative; height: 120px; margin: 8px 28px 56px; border-bottom: 2px solid var(--line-strong); }
@@ -638,7 +638,7 @@ h1, h2, h3 { text-wrap: balance; }
 .ff-arrow { align-self: center; font-size: 28px; color: var(--muted); }
 .ff-axis { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 16px 18px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); }
-.gate-lead { font-weight: 700; margin-right: 4px; }
+.gate-lead { flex-basis: 100%; font-weight: 700; }
 .gate-chip { border-radius: 999px; padding: 4px 12px; font: 600 13px var(--mono); background: var(--red-tint); color: var(--red-deep); }
 .gate-chip.is-ok { background: var(--teal-tint); color: var(--teal-deep); }
 .gate-out { flex-basis: 100%; color: var(--soft); font-size: 15px; }

@@ -17,7 +17,7 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-32 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('alert', 14)}Product &amp; Design · Honest Counts</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Every count only claims what was actually read</h1>
-<p class="m-0 fs-19 c-soft">Most dashboards count a source they couldn't read as zero.</p>
+<p class="m-0 fs-19 c-soft">A source that wasn't read is not a zero.</p>
 <p class="hc-try m-0">${icon('arrowUp', 16)}<span><b>Watch the story, then try it yourself.</b></span></p>
 <div id="hc-status" class="sr-only" aria-live="polite"></div>
 </section>
@@ -33,8 +33,8 @@ ${render(initial)}
 <p class="m-0 c-soft">Now say GitLab was read once, at 09:24, and then its sign-in expired.</p>
 </div>
 
-<figure class="ot m-0" aria-label="Timeline from 09:20 to now, 09:40: a good read at 09:24, then failed tries at 09:31 and 09:38.">
-<div class="ot-track">
+<figure class="ot m-0" role="img" aria-label="Timeline: GitLab read at 09:24 and found 0. Tries at 09:31 and 09:38 failed. Now 09:40, 16 minutes with no good read.">
+<div class="ot-track" aria-hidden="true">
 <span class="ot-age" style="left:20%;right:0"><span>16 min, no good read</span></span>
 <span class="ot-mark is-ok" style="left:20%"><i>✓</i><b>09:24</b><small>read · 0 found</small></span>
 <span class="ot-mark is-fail" style="left:55%"><i>✕</i><b>09:31</b><small>failed</small></span>
@@ -93,14 +93,14 @@ ${render(initial)}
 
 <div class="gate">
 <span class="gate-lead">“No action needed” needs all four:</span>
-<span class="gate-chip is-ok"><span aria-hidden="true">✓ </span>Nothing actionable found<span class="sr-only">: holds</span></span>
+<span class="gate-chip is-ok"><span aria-hidden="true">✓ </span>Nothing actionable found at 09:24<span class="sr-only">: holds</span></span>
 <span class="gate-chip is-ok"><span aria-hidden="true">✓ </span>Required evidence complete<span class="sr-only">: holds</span></span>
 <span class="gate-chip"><span aria-hidden="true">✕ </span>Required evidence current<span class="sr-only">: fails</span></span>
 <span class="gate-chip"><span aria-hidden="true">✕ </span>No failed relevant attempt<span class="sr-only">: fails</span></span>
-<span class="gate-out">Nothing found at 09:24, but it’s stale and the last try failed: <b>?</b>, not “No action needed.”</span>
+<span class="gate-out">Stale, and the last try failed: <b>?</b>, not “No action needed.”</span>
 </div>
-<div class="recap" aria-label="The three rules">
-<span><b>Unread</b> ≠ 0</span><span><b>A failed retry</b> ≠ fresh</span><span><b>Calm</b> is earned</span>
+<div class="recap">
+<span><b>Unread</b> ≠ 0</span><span><b>A failed retry</b> ≠ fresh</span><span><b>“No action needed”</b> is earned</span>
 </div>
 </section>`;
 }

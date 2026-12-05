@@ -103,7 +103,7 @@ const ring = (ms) => `<svg class="hc-ring" viewBox="0 0 36 36" aria-hidden="true
 function storyBar(state) {
   const button = state.playing ? 'Pause' : state.beat === null || state.beat === LAST ? 'Replay' : 'Play';
   return `<div class="hc-story">
-<div class="hc-caption"><span class="mono fs-12 c-muted">${state.beat === null ? 'Your turn' : state.beat === LAST && !state.playing ? `Step ${STORY.length} of ${STORY.length} · Your turn: fail a source or pick a scenario` : `Step ${state.beat + 1} of ${STORY.length}`}</span><span class="hc-line">${e(caption(state))}</span></div>
+<div class="hc-caption"><span class="mono fs-12 c-muted">${state.beat === null ? 'Your turn' : state.beat === LAST && !state.playing ? `Step ${STORY.length} of ${STORY.length} · Your turn` : `Step ${state.beat + 1} of ${STORY.length}`}</span><span class="hc-line">${e(caption(state))}</span></div>
 <div class="hc-controls">
 <div class="d-flex gap-4" role="group" aria-label="Story steps">
 ${STORY.map((_, i) => `<button type="button" class="hc-dot" data-act="step" data-arg="${i}" aria-label="Step ${i + 1} of ${STORY.length}"${state.beat === i ? ' aria-current="step"' : ''}>${i + 1}${state.beat === i && i < LAST ? ring(STORY[i].ms) : ''}</button>`).join('')}
@@ -183,6 +183,9 @@ function summary(state) {
  * on its own after the reader has touched the controls or asked for reduced motion. Where the
  * panels are too tall to see at once, the reader starts it with Play.
  */
+// How much of a result card must be on screen for the story to count it as seen.
+const SHOWN = 0.45;
+
 export function start({ root, dispatch, getState }) {
   const status = document.getElementById('hc-status');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -237,14 +240,14 @@ export function start({ root, dispatch, getState }) {
     ? new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.target.isConnected) seen.set(entry.target, entry.intersectionRatio);
       const ratios = [...seen.values()];
-      visible = ratios.some((r) => r >= 0.6);
-      if (!begun && !held && ratios.length === 2 && ratios.every((x) => x >= 0.45)) {
+      visible = ratios.some((r) => r >= SHOWN);
+      if (!begun && !held && ratios.length === 2 && ratios.every((x) => x >= SHOWN)) {
         begun = true;
         dispatch('autoplay');
         if (status) status.textContent = summary(getState());
       }
       run();
-    }, { threshold: [0, 0.6] })
+    }, { threshold: [0, SHOWN] })
     : null;
 
   // The panels are repainted on every step, so the observer follows the newest copies.
