@@ -120,14 +120,15 @@ ${eyebrow('The problem', 'c-muted')}
 <div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">Code builds the picture. Copilot investigates it.</h2>
 <p class="m-0 fs-18 c-mist-3">No model writes what the SPI Watch canvas reports.</p>
-<p class="m-0 c-mist-2">Each sweep is read-only code with no model in the loop. It reads the services you approved by the same rules every time, writes nothing back to GitHub or GitLab, and records what it read, when, and what it couldn't read. You inspect that saved reading in the canvas, and Copilot works from the same reading, never a model's retelling of it. Copilot can ask for a fresh sweep, but it never chooses what SPI Watch reads or how a gap is counted.</p>
+<p class="m-0 c-mist-2">SPI Watch sweeps in the background, every few minutes while it's open and whenever you ask. Each sweep is read-only code with no model in the loop: it reads the services you approved by the same rules every time and writes nothing back to GitHub or GitLab. It saves the result locally as a reading: what it found, when each source was read, and what it couldn't read.</p>
+<p class="m-0 c-mist-2">The canvas and Copilot both start from that saved reading, so neither has to query GitHub and GitLab to learn where things stand. You inspect it in the canvas, and Copilot works from the same reading, never a model's retelling of it. Copilot can ask for a fresh sweep, but it never chooses what SPI Watch reads or how a gap is counted.</p>
 </div>
 <div class="d-grid cols-fit-300 gap-16">
 <div class="b-night-line bg-night-2 r-12 p-22 d-flex col gap-10">
 <div class="d-iflex ai-center gap-8 mono fs-13 fw-600 c-teal-bright">${icon('database', 15)}SPI Watch · deterministic</div>
 <div class="bt-night-line pt-10 c-mist-2 fs-15">Reads the services you approved by fixed rules and writes nothing back</div>
 <div class="bt-night-line pt-10 c-mist-2 fs-15">Computes status, counts, and who owns the fix, ours or upstream</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Marks unread sources and failed reads</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Saves each reading, with unread sources and failed reads marked</div>
 </div>
 <div class="b-night-line bg-night-2 r-12 p-22 d-flex col gap-10">
 <div class="d-iflex ai-center gap-8 mono fs-13 fw-600 c-copilot-bright">${icon('sparkle', 15)}Copilot · reasoning</div>
