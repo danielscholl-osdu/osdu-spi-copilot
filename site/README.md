@@ -27,7 +27,7 @@ The build fails on a broken internal link or anchor.
 | Path | What |
 |---|---|
 | `build.mjs` | Renders every page into `dist/` and checks links |
-| `src/layout.mjs` | The shell: stage strip, navigation, footer. The project's stage is stated once, here |
+| `src/layout.mjs` | The shell: stage strip, navigation, footer. The project's place on the roadmap is stated once, here, in `ROADMAP` |
 | `src/pages/*.mjs` | One module per page: `page` (title, description, footer) and `body()` |
 | `src/ui/*.mjs` | The four demos plus `icons.mjs` (inline SVG brand mark and icons). Each demo exports `initial`, `render(state)` and `actions`; the build calls `render` for the first paint and the browser runs the same module |
 | `src/ui/mount.mjs` | Wires a demo's `data-act` controls to its actions |
@@ -45,8 +45,8 @@ The build fails on a broken internal link or anchor.
 
 ## Rules the pages follow
 
-- **State the project phase once, and tag empirical claims accurately.** The top phase bar
-  states where the build stands. Empirical findings and host capabilities carry explicit tags
+- **State the project phase once, and tag empirical claims accurately.** `ROADMAP` in
+  `layout.mjs` is the one source: the top bar, the home roadmap and the factory's build plan read it. Empirical findings and host capabilities carry explicit tags
   (Observed, Documented, Measured, Open, Unproven), and simulations say so clearly.
 - **Brand color bridge:** GitHub Primer neutrals for chrome, OSDU deep petrol and emerald for
   domain identity and verified states, Azure blue for links and primary actions, and Copilot

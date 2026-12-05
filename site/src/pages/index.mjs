@@ -1,5 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
+import { ROADMAP } from '../layout.mjs';
+import { e } from '../ui/html.mjs';
 import { brandMark, icon } from '../ui/icons.mjs';
 
 export const page = {
@@ -222,27 +224,16 @@ ${eyebrow('How we build', 'c-copilot-bright')}
 <div class="d-flex col gap-10">
 ${eyebrow('The roadmap', 'c-azure')}
 <h2 class="m-0 fs-34 ls-n01">From design to working software</h2>
-<p class="m-0 c-soft">Four phases, each ending with a check in the real app, except the last, which publishes the findings.</p>
+<p class="m-0 c-soft">Four build phases follow plan and design, starting with a check of the host and ending with published findings. Each slice still plans and gets a person's approval before it builds.</p>
 </div>
-<div class="d-grid cols-fit-230 gap-16">
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Test whether long sweeps survive clearing or switching the conversation, then stand up the factory.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 2</div><div class="fw-700 fs-19 lh-1_25">Build the foundation</div><div class="c-soft fs-15">Bring over the evidence model and take the first live reading.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 3</div><div class="fw-700 fs-19 lh-1_25">Ship the experience</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Upstream, and the Copilot handoff.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 4</div><div class="fw-700 fs-19 lh-1_25">Evaluate and publish</div><div class="c-soft fs-15">Try the remaining host features and publish what the app can and can't do.</div></div>
-</div>
+<ol class="rm-grid">
+${ROADMAP.map((p) => `<li class="rm-step${p.state ? ` is-${p.state}` : ''}"${p.state === 'now' ? ' aria-current="step"' : ''}><div class="mono fs-13 ${p.state === 'now' ? 'c-teal-deep fw-600' : 'c-muted'}">${p.state === 'now' ? 'Now · ' : p.state === 'done' ? 'Done · ' : ''}${e(p.tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(p.name)}</div><div class="c-soft fs-15">${e(p.detail)}</div>${p.state === 'now' ? `<a href="planning.html" class="fs-14 fw-600 d-iflex ai-center gap-6 td-none mt-auto">How we plan ${icon('arrowRight', 13)}</a>` : ''}</li>`).join('\n')}
+</ol>
 <div class="d-flex wrap gap-8-24 ai-baseline jc-between">
 <p class="m-0 c-soft fs-15"><b>Stopping early is a valid outcome.</b> If the platform can't carry the product, we stop and publish the findings.</p>
 <a href="factory.html#plan" class="fw-600 d-iflex ai-center gap-6 td-none">See the full build plan and stop rule ${icon('arrowRight', 15)}</a>
 </div>
 </div>
 </section>
-
-<section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-24">
-<div class="d-flex col gap-10">
-${eyebrow('About this site', 'c-teal')}
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">One decision, written for two readers</h2>
-<p class="m-0 c-soft">This site is the view for people; specifications and tasks are the view for the agents that build. A person decides, and AI writes each view for its reader. It is an experiment, and here is why we are running it.</p>
-</div>
-<a href="planning.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">How we plan, and why ${icon('arrowRight', 14)}</a>
-</section>`;
+`;
 }

@@ -5,11 +5,24 @@ import { brandMark, icon } from './ui/icons.mjs';
 
 export const REPO = 'https://github.com/danielscholl-osdu/osdu-spi-copilot';
 
-/** Single source of truth for the project's current phase. Shown once in the top bar. */
-const STAGE = {
-  headline: 'Design stage',
-  detail: 'Next: test whether the GitHub Copilot app can host SPI Watch. No product code yet.',
-};
+/** Single source of truth for where the project is on its roadmap: the top bar, the home page and the factory's build plan read it. `state` is 'done', 'now' or absent (not yet). */
+export const ROADMAP = [
+  { name: 'Plan & design', tag: 'Before the build', state: 'now', detail: 'Define the product and plan the build. Our experiment: this site for people, specs for agents.' },
+  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', detail: 'Test whether a sweep-length job can resume after clearing or switching chats, then build the factory scripts.' },
+  { name: 'Build the foundation', tag: 'Phase 2 · Slices 1–3', detail: 'Bring over the evidence model and take the first live reading.' },
+  { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'Today, Evidence, Service, Environment, Upstream, and the Copilot handoff.' },
+  { name: 'Evaluate & publish', tag: 'Phase 4 · Slices 9–10', detail: "Try the remaining host features and publish what the app can and can't do." },
+];
+export const ROADMAP_NOTE = 'No product code yet';
+const NOW = ROADMAP.find((p) => p.state === 'now');
+
+function stageBar() {
+  const steps = ROADMAP.map((p) => p === NOW
+    ? `<li class="is-now"><span class="stage-dot" aria-hidden="true"></span>${e(p.name)}<span class="stage-now">now</span></li>`
+    : `<li${p.state === 'done' ? ' class="is-done"' : ''}>${e(p.name)}</li>`).join('');
+  const label = `Roadmap: now ${NOW.name}, ${NOW.tag.toLowerCase()}. ${ROADMAP_NOTE}.`;
+  return `<div class="stage"><a class="stage-in" href="index.html#roadmap" aria-label="${e(label)}"><span class="stage-label">Roadmap</span><ol class="stage-steps">${steps}</ol><span class="stage-note">${e(ROADMAP_NOTE)}</span></a></div>`;
+}
 
 export const TRACKS = [
   { name: 'Overview', pages: [['index', 'Home']] },
@@ -64,7 +77,7 @@ export function layout(page, body) {
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="stage"><div class="stage-in"><div class="stage-lead"><span class="stage-dot" aria-hidden="true"></span><span><b>${e(STAGE.headline)}</b> · ${e(STAGE.detail)}</span></div></div></div>
+${stageBar()}
 <header class="site-head">
 <div class="site-head-in">
 <a class="brand" href="index.html">${brandMark(34)}<span class="brand-text"><span class="brand-name">SPI Watch</span><span class="brand-sub">Azure OSDU · Copilot Extension</span></span></a>

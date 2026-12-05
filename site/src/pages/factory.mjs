@@ -1,6 +1,6 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
-import { REPO } from '../layout.mjs';
+import { REPO, ROADMAP } from '../layout.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
 import { initial, render } from '../ui/land.mjs';
@@ -131,13 +131,13 @@ ${render(initial, v.land)}
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
 <h2 class="m-0 fs-32 ls-n01">The build plan: eleven slices, four phases</h2>
-<p class="m-0 c-soft">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. Inside a slice, beads wait on the beads they depend on and go out in waves, one wave at a time. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
+<p class="m-0 c-soft">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. The phases follow plan and design. Inside a slice, beads wait on the beads they depend on and go out in waves, one wave at a time. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
 </div>
 <div class="d-grid cols-fit-230 gap-16">
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1 · Slice 0</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Build the factory scripts and repo skeleton. A host-lifecycle checkpoint runs before any other Slice 0 work.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate: do checkpointed multi-minute sweeps survive <span class="mono">/clear</span> and conversation switches?</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 2 · Slices 1 to 3</div><div class="fw-700 fs-19 lh-1_25">Build the foundation</div><div class="c-soft fs-15">Bring over the evidence model, SQLite store, and first live GitHub sweep inside the app.</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 3 · Slices 4 to 8</div><div class="fw-700 fs-19 lh-1_25">Ship the experience</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Ask about this, saved drafts, and the GitLab upstream collector.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate at Slice 6: which chat handoff mechanism works reliably?</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 4 · Slices 9 &amp; 10</div><div class="fw-700 fs-19 lh-1_25">Evaluate and publish</div><div class="c-soft fs-15">Test session-start hooks, slash commands, and workflows, then document the final verdict.</div></div>
+<div class="${ROADMAP[1].state ? 'b-line' : 'b-dash-muted'} r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">${e(ROADMAP[1].tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(ROADMAP[1].name)}</div><div class="c-soft fs-15">Build the factory scripts and repo skeleton. A host-lifecycle checkpoint runs before any other Slice 0 work.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate: do checkpointed multi-minute sweeps survive <span class="mono">/clear</span> and conversation switches?</div></div>
+<div class="${ROADMAP[2].state ? 'b-line' : 'b-dash-muted'} r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">${e(ROADMAP[2].tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(ROADMAP[2].name)}</div><div class="c-soft fs-15">Bring over the evidence model, SQLite store, and first live GitHub sweep inside the app.</div></div>
+<div class="${ROADMAP[3].state ? 'b-line' : 'b-dash-muted'} r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">${e(ROADMAP[3].tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(ROADMAP[3].name)}</div><div class="c-soft fs-15">Today, Evidence, Service, Environment, Ask about this, saved drafts, and the GitLab upstream collector.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate at Slice 6: which chat handoff mechanism works reliably?</div></div>
+<div class="${ROADMAP[4].state ? 'b-line' : 'b-dash-muted'} r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">${e(ROADMAP[4].tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(ROADMAP[4].name)}</div><div class="c-soft fs-15">Test session-start hooks, slash commands, and workflows, then document the final verdict.</div></div>
 </div>
 <div class="bl-3-red bg-paper r-8 p-14-18 c-soft fs-15"><b>Stopping early is a valid outcome.</b> We stop building and go straight to the findings write-up if the Slice 0 checkpoint shows the host kills or restarts extensions so often in normal use that sweeps rarely finish even with checkpoints; if no Send variant gets a question and its evidence into the conversation and the failing-service scenario also fails with Copy; or if, after Slice 6, the morning-check, failing-service, and agent-first scenarios don't all work because of the host.</div>
 </div>
