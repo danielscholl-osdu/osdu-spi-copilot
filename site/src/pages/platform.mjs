@@ -9,7 +9,6 @@ export const page = {
   title: 'Platform capabilities',
   description: 'What an external developer can build in the GitHub Copilot app today: Session vs. App extensions, patterns from first-party plugins, and host constraints.',
   source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/research.md">Spec: research, with how each claim was established</a>`,
-  next: ['findings.html', 'Next: the findings, one by one'],
 };
 
 const HOW = 'mono fs-12 r-pill p-2-9 nowrap ';

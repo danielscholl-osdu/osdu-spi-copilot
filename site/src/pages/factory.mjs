@@ -10,7 +10,6 @@ export const page = {
   title: 'How we build it',
   description: 'How an AI software factory inside GitHub Copilot builds SPI Watch: human approval gates, cross-provider model reviews, exact-commit landing checks, and seat assignments.',
   source: `<span class="mono fs-13">Spec: <a href="${REPO}/blob/main/docs/sdlc.md">SDLC process</a> and <a href="${REPO}/tree/main/.agents">.agents/ rules</a></span>`,
-  next: ['index.html', 'Back to home'],
   demos: ['land'],
 };
 

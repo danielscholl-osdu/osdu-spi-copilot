@@ -7,7 +7,6 @@ export const page = {
   title: 'SPI Watch: operational intelligence for the Azure SPI Services, inside GitHub Copilot',
   description: 'The design for SPI Watch, a planned read-only GitHub Copilot extension that brings operational intelligence to the Azure SPI Services. No product code yet.',
   source: 'Product design, architecture, and delivery plan for the Azure OSDU SPI Copilot extension.',
-  next: ['honest-counts.html', 'Next: honest counts'],
 };
 
 const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;

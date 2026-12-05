@@ -11,7 +11,6 @@ export const page = {
   title: 'Findings',
   description: 'Twenty-five findings on what the GitHub Copilot app allows a canvas extension to do, where it stops you, and the eleven open questions left to test.',
   source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/findings.md">Rendered from the findings log in the repository</a>`,
-  next: ['design.html', 'Next: the architecture these findings shaped'],
   demos: ['findings'],
 };
 

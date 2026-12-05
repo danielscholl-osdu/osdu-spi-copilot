@@ -40,7 +40,7 @@ function demoScripts(names) {
 
 /**
  * Wraps a page body in the shared shell.
- * `page` is { slug, title, description, source (HTML for the footer's left side), next: [href, label], demos }.
+ * `page` is { slug, title, description, source (HTML for the footer's left side), demos }.
  */
 export function layout(page, body) {
   const title = page.slug === 'index' ? page.title : `${page.title} · SPI Watch`;
@@ -80,7 +80,6 @@ ${body}
 <footer class="site-foot">
 <div class="site-foot-row">
 <span>${page.source}</span>
-<a class="d-iflex ai-center gap-6 fw-600 td-none" href="${page.next[0]}">${e(page.next[1])} ${icon('arrowRight', 14)}</a>
 </div>
 <div class="site-foot-row site-foot-fine">
 <span>MIT · Copyright 2026, Daniel Scholl · <a href="${REPO}">Source on GitHub</a></span>
