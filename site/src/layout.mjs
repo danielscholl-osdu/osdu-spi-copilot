@@ -13,15 +13,14 @@ export const ROADMAP = [
   { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'Today, Evidence, Service, Environment, Upstream, and the Copilot handoff.' },
   { name: 'Evaluate & publish', tag: 'Phase 4 · Slices 9–10', detail: "Try the remaining host features and publish what the app can and can't do." },
 ];
-export const ROADMAP_NOTE = 'No product code yet';
 const NOW = ROADMAP.find((p) => p.state === 'now');
 
 function stageBar() {
   const steps = ROADMAP.map((p) => p === NOW
     ? `<li class="is-now"><span class="stage-dot" aria-hidden="true"></span>${e(p.name)}<span class="stage-now">now</span></li>`
     : `<li${p.state === 'done' ? ' class="is-done"' : ''}>${e(p.name)}</li>`).join('');
-  const label = `Roadmap: now ${NOW.name}, ${NOW.tag.toLowerCase()}. ${ROADMAP_NOTE}.`;
-  return `<div class="stage"><a class="stage-in" href="index.html#roadmap" aria-label="${e(label)}"><span class="stage-label">Roadmap</span><ol class="stage-steps">${steps}</ol><span class="stage-note">${e(ROADMAP_NOTE)}</span></a></div>`;
+  const label = `Roadmap: now ${NOW.name}, ${NOW.tag.toLowerCase()}.`;
+  return `<div class="stage"><a class="stage-in" href="index.html#roadmap" aria-label="${e(label)}"><span class="stage-label">Roadmap</span><ol class="stage-steps">${steps}</ol></a></div>`;
 }
 
 export const TRACKS = [
