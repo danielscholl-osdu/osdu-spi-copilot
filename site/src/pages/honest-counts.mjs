@@ -8,7 +8,7 @@ export const page = {
   slug: 'honest-counts',
   title: 'Honest counts',
   description: 'Watch an ordinary dashboard report "all clear" when a source cannot be read while SPI Watch reports "?", then try it yourself.',
-  source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/architecture.md#5-identity-and-consistency">Spec: architecture §5, evidence and count rules</a>`,
+  source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/architecture.md#evidence-and-count-rules-carried-over-unchanged">Spec: architecture §5, evidence and count rules</a>`,
   next: ['canvas-study.html', 'Next: the canvas study'],
   demos: ['honest-counts'],
 };
@@ -18,7 +18,7 @@ export function body() {
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('alert', 14)}Product &amp; Design · Honest Counts</span><span class="mono fs-12 r-pill p-3-10 bg-white b-line c-soft">Interactive simulation</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Every count only claims what was actually read</h1>
 <p class="m-0 fs-19 c-soft">A dashboard that treats a failed API call or expired login as zero items turns a blind spot into a false "all clear."</p>
-<p class="hc-try m-0">${icon('arrowUp', 16)}<span><b>Watch the story, then try it yourself.</b> Fail a source or change what is really blocked, and see which count stays honest.</span></p>
+<p class="hc-try m-0">${icon('arrowUp', 16)}<span><b>Watch the story, then try it yourself.</b></span></p>
 <div id="hc-status" class="sr-only" aria-live="polite"></div>
 </section>
 
@@ -29,14 +29,12 @@ ${render(initial)}
 <section class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
-<span class="mono fs-13 ls-06 upper c-azure">Trap two · Stale looks fresh</span>
 <h2 class="m-0 fs-30 ls-n01">A failed retry doesn't make old evidence new</h2>
-<p class="m-0 c-soft">GitLab was last read at 09:24. Every try since has failed.</p>
 </div>
 
 <figure class="ot m-0" aria-label="Timeline from 09:20 to now, 09:40: a good read at 09:24, then failed tries at 09:31 and 09:38.">
 <div class="ot-track">
-<span class="ot-age" style="left:20%;right:0"><span>09:24 → now 09:40 · 16 min with no good read</span></span>
+<span class="ot-age" style="left:20%;right:0"><span>16 min since the last good read</span></span>
 <span class="ot-mark is-ok" style="left:20%"><i>✓</i><b>09:24</b><small>read</small></span>
 <span class="ot-mark is-fail" style="left:55%"><i>✕</i><b>09:31</b><small>failed</small></span>
 <span class="ot-mark is-fail" style="left:90%"><i>✕</i><b>09:38</b><small>failed</small></span>
@@ -67,9 +65,8 @@ ${render(initial)}
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
-<span class="mono fs-13 ls-06 upper c-azure">Trap three · One colour, many meanings</span>
 <h2 class="m-0 fs-30 ls-n01">One green dot hides five facts</h2>
-<p class="m-0 c-soft">Same moment, same GitLab source. SPI Watch keeps each fact on its own line.</p>
+<p class="m-0 c-soft">The same GitLab moment, at 09:40.</p>
 </div>
 
 <div class="ff">
@@ -85,22 +82,22 @@ ${render(initial)}
 <div class="hc-card hc-panel ff-five">
 <div class="hc-bar">${brandMark(18)}<b>SPI Watch</b><span class="mono fs-12 c-muted">GitLab upstream</span></div>
 <div class="hc-rows">
-<div class="hc-row"><span class="ff-axis">Completeness</span><span class="c-amber-ink fw-700">Not read · sign-in expired</span></div>
-<div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">Last good read 16 min ago</span></div>
-<div class="hc-row"><span class="ff-axis">Latest attempt</span><span class="c-red-deep fw-700">Failed at 09:38</span></div>
-<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="fw-600">Host up · sign-in refused</span></div>
-<div class="hc-row"><span class="ff-axis">Action state</span><span class="fw-700">At least 2 waiting on you</span></div>
+<div class="hc-row"><span class="ff-axis">Completeness</span><span class="fw-700">Complete as of 09:24</span></div>
+<div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">16 min old</span></div>
+<div class="hc-row"><span class="ff-axis">Latest attempt</span><span class="c-red-deep fw-700">Failed 09:38 · sign-in expired</span></div>
+<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="fw-700">Host reachable</span></div>
+<div class="hc-row"><span class="ff-axis">Action state</span><span class="c-amber-ink fw-700">? · none found at 09:24</span></div>
 </div>
 </div>
 </div>
 
-<div class="gate" role="group" aria-label="When SPI Watch may say No action needed">
-<span class="gate-lead">“No action needed” only when all four hold:</span>
-<span class="gate-chip">✕ Nothing waiting</span>
-<span class="gate-chip">✕ Every source read</span>
-<span class="gate-chip">✕ Every reading current</span>
-<span class="gate-chip">✕ No failed try</span>
-<span class="gate-out">Here none hold, so SPI Watch says “at least 2,” never “all clear.”</span>
+<div class="gate">
+<span class="gate-lead">“No action needed” needs all four:</span>
+<span class="gate-chip is-ok"><span aria-hidden="true">✓ </span>Nothing actionable found<span class="sr-only">: holds</span></span>
+<span class="gate-chip is-ok"><span aria-hidden="true">✓ </span>Required evidence complete<span class="sr-only">: holds</span></span>
+<span class="gate-chip"><span aria-hidden="true">✕ </span>Required evidence current<span class="sr-only">: fails</span></span>
+<span class="gate-chip"><span aria-hidden="true">✕ </span>No failed relevant attempt<span class="sr-only">: fails</span></span>
+<span class="gate-out">Nothing was found, but two fail. SPI Watch shows <b>?</b>, never “all clear.”</span>
 </div>
 </section>`;
 }

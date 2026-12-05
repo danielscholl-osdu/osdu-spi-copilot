@@ -29,8 +29,8 @@ const NO_GITLAB = { gh: true, gl: false, sec: true };
 const STORY = [
   { scenario: 'none', read: ALL, ms: 3400, caption: 'Every source is read and nothing is blocked. Both say 0, and both are right.' },
   { scenario: 'hidden', read: ALL, ms: 3400, caption: 'A change gets blocked upstream. Both read GitLab, so both say 1.' },
-  { scenario: 'hidden', read: NO_GITLAB, ms: 5600, caption: "GitLab sign-in expires. The dashboard counts it as zero and says all clear. SPI Watch says it can't tell." },
-  { scenario: 'busy', read: NO_GITLAB, ms: 4800, caption: 'Two GitHub pull requests get blocked too. The dashboard says 2 and misses 1. SPI Watch says at least 2.' },
+  { scenario: 'hidden', read: NO_GITLAB, ms: 6000, caption: "GitLab sign-in expires. The dashboard counts it as zero and says all clear. SPI Watch says it can't tell." },
+  { scenario: 'busy', read: NO_GITLAB, ms: 6500, caption: 'Two GitHub pull requests get blocked too. The dashboard says 2 and misses 1. SPI Watch says at least 2.' },
   { scenario: 'busy', read: ALL, ms: 0, caption: 'GitLab is read again. Both say 3, and both are right.' },
 ];
 const LAST = STORY.length - 1;
@@ -131,13 +131,13 @@ export function render(state, props, prev) {
   return `<section class="mw-1120 mx-auto p-0-32-56 d-flex wrap gap-20 ai-stretch">
 ${storyBar(state)}
 
-<div class="fx-1_15-1-320 minw-0 bg-white b-line r-14 p-24 d-flex col gap-12">
+<div class="fx-1_15-1-320 minw-0 bg-white b-line r-14 p-24 d-flex col gap-12 hc-setup">
 <div class="fw-700 fs-18">What is really blocked</div>
 <div class="d-flex wrap gap-8" role="group" aria-label="Choose what is really blocked">
 ${SCENARIOS.map(([id, label]) => `<button type="button" class="pill${state.scenario === id ? changed(id, prev?.scenario) : ''}" data-act="scenario" data-arg="${id}" aria-pressed="${state.scenario === id}">${e(label)}</button>`).join('')}
 </div>
 <div class="fw-700 fs-18 mt-6">Data sources</div>
-${v.sources.map((s, i) => `<button type="button" class="source${changed(s.read, p?.sources[i].read)}" data-act="toggle" data-arg="${s.id}" aria-pressed="${s.read}">
+${v.sources.map((s, i) => `<button type="button" class="source${s.read ? ' is-read' : ''}${changed(s.read, p?.sources[i].read)}" data-act="toggle" data-arg="${s.id}" aria-label="${s.read ? 'Fail' : 'Restore'} ${e(s.label)}. ${s.read ? `Read, ${s.n} blocked` : 'Not read'}.">
 <span class="d-flex col gap-2 ta-left"><span class="fw-600">${e(s.label)}</span><span class="mono fs-13">${s.read ? `Read · ${s.n} blocked` : 'Not read · sign-in expired'}</span></span>
 <span class="fs-13 fw-700 b-current r-pill p-4-12 nowrap">${s.read ? 'Fail it' : 'Restore'}</span>
 </button>`).join('\n')}
@@ -212,6 +212,7 @@ export function start({ root, dispatch, getState }) {
       timer = 0;
       key = now;
       left = state.beat === null ? 0 : STORY[state.beat].ms;
+      if (state.playing && status) status.textContent = summary(state);
     }
     const going = state.playing && visible && !held && !document.hidden;
     root.toggleAttribute('data-held', !going);
@@ -235,9 +236,10 @@ export function start({ root, dispatch, getState }) {
       for (const entry of entries) if (entry.target.isConnected) seen.set(entry.target, entry.intersectionRatio);
       const ratios = [...seen.values()];
       visible = ratios.some((r) => r >= 0.6);
-      if (!begun && !held && ratios.length === 2 && ratios.every((r) => r >= 0.6)) {
+      if (!begun && !held && visible) {
         begun = true;
         dispatch('autoplay');
+        if (status) status.textContent = summary(getState());
       }
       run();
     }, { threshold: [0, 0.6] })

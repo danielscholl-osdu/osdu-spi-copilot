@@ -502,7 +502,7 @@ h1, h2, h3 { text-wrap: balance; }
 .figure { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
 .fails { border-bottom: 2px dashed var(--paper); }
 .source { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border-radius: 10px; border: 1px dashed var(--red); background: var(--red-tint); color: var(--red-deep); }
-.source[aria-pressed="true"] { border: 1px solid var(--teal-line); background: var(--teal-tint); color: var(--ink); }
+.source.is-read { border: 1px solid var(--teal-line); background: var(--teal-tint); color: var(--ink); }
 .finding { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--white); border: 1px solid var(--line); border-top: 3px solid var(--edge); border-radius: 10px; }
 .finding-works { --edge: var(--teal); }
 .finding-limit { --edge: var(--ink); }
@@ -610,7 +610,7 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes hc-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hc-roll { from { opacity: 0; transform: translateY(-0.3em); } to { opacity: 1; transform: none; } }
 @keyframes hc-press { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 153, 220, 0.55); } 60% { transform: scale(1.01); box-shadow: 0 0 0 8px rgba(0, 153, 220, 0); } 100% { transform: none; box-shadow: none; } }
-@media (prefers-reduced-motion: reduce) { .hc-changed, .fs-112.hc-changed, .pill.hc-changed, .source.hc-changed, .hc-row.hc-changed { animation: none; } .hc-ring { display: none; } }
+@media (prefers-reduced-motion: reduce) { [data-ui="honest-counts"] * { animation: none !important; } .hc-ring { display: none; } }
 @media (max-width: 720px) { .hc-line { font-size: 17px; } .hc-caption { flex-basis: 100%; min-height: 8em; } }
 
 /* Honest counts, trap two: a timeline of reads and the two stamps it produces. */
@@ -635,7 +635,11 @@ h1, h2, h3 { text-wrap: balance; }
 .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 16px 18px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); }
 .gate-lead { font-weight: 700; margin-right: 4px; }
 .gate-chip { border-radius: 999px; padding: 4px 12px; font: 600 13px var(--mono); background: var(--red-tint); color: var(--red-deep); }
+.gate-chip.is-ok { background: var(--teal-tint); color: var(--teal-deep); }
 .gate-out { flex-basis: 100%; color: var(--soft); font-size: 15px; }
+/* Below a desktop width the two counts share a row above the controls, so the story line sits on them. */
+@media (max-width: 1000px) { [data-ui="honest-counts"] [data-result] { order: 1; } .hc-setup { order: 2; flex-basis: 100%; } }
+@media (max-width: 720px) { .hc-story { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 10px 2px 12px; box-shadow: 0 1px 0 var(--line); } }
 .hc-try { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 10px; background: var(--azure-tint); border: 1px solid var(--azure-line); color: var(--ink); font-size: 17px; }
 .hc-try svg { flex: none; margin-top: 4px; color: var(--azure); transform: rotate(180deg); }
 @media (max-width: 720px) { .ff { grid-template-columns: 1fr; } .ff-arrow { transform: rotate(90deg); justify-self: center; } .ot-track { margin: 8px 18px 56px; } .ot-age span { font-size: 11px; } .ot-stamp { font-size: 28px; } }
