@@ -25,8 +25,7 @@ function stageBar() {
 }
 
 export const TRACKS = [
-  { name: 'Overview', pages: [['index', 'Home']] },
-  { name: 'Product & design', pages: [['honest-counts', 'Honest counts'], ['canvas-study', 'Canvas study']] },
+  { name: 'Product & design', pages: [['index', 'Overview'], ['honest-counts', 'Honest counts'], ['canvas-study', 'Canvas study']] },
   { name: 'Architecture & platform', pages: [['platform', 'Capabilities'], ['findings', 'Findings'], ['design', 'Architecture']] },
   { name: 'Engineering & delivery', pages: [['planning', 'How we plan'], ['factory', 'How we build it']] },
 ];
