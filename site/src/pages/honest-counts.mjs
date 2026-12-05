@@ -66,7 +66,7 @@ ${render(initial)}
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
 <h2 class="m-0 fs-30 ls-n01">One green dot hides five facts</h2>
-<p class="m-0 c-soft">The same GitLab moment, at 09:40.</p>
+<p class="m-0 c-soft">The same GitLab moment, at 09:40. Here, evidence older than 15 minutes is stale.</p>
 </div>
 
 <div class="ff">
@@ -82,11 +82,11 @@ ${render(initial)}
 <div class="hc-card hc-panel ff-five">
 <div class="hc-bar">${brandMark(18)}<b>SPI Watch</b><span class="mono fs-12 c-muted">GitLab upstream</span></div>
 <div class="hc-rows">
-<div class="hc-row"><span class="ff-axis">Completeness</span><span class="fw-700">Complete as of 09:24</span></div>
-<div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">16 min old · stale</span></div>
-<div class="hc-row"><span class="ff-axis">Latest attempt</span><span class="c-red-deep fw-700">Failed 09:38 · sign-in expired</span></div>
-<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="c-teal-deep fw-700">Host reachable</span></div>
-<div class="hc-row"><span class="ff-axis">Action state</span><span class="c-amber-ink fw-700">? · none found at 09:24</span></div>
+<div class="hc-row"><span class="ff-k"><span class="ff-axis">Completeness</span><span class="ff-ask">Did we get everything?</span></span><span class="fw-700">Complete as of 09:24</span></div>
+<div class="hc-row"><span class="ff-k"><span class="ff-axis">Freshness</span><span class="ff-ask">How current is it?</span></span><span class="c-amber-ink fw-700">16 min old · stale</span></div>
+<div class="hc-row"><span class="ff-k"><span class="ff-axis">Latest attempt</span><span class="ff-ask">Did the last check work?</span></span><span class="c-red-deep fw-700">Failed 09:38 · sign-in expired</span></div>
+<div class="hc-row"><span class="ff-k"><span class="ff-axis">Connectivity</span><span class="ff-ask">Can we reach the source?</span></span><span class="c-teal-deep fw-700">Host reachable</span></div>
+<div class="hc-row"><span class="ff-k"><span class="ff-axis">Action state</span><span class="ff-ask">Do I need to act?</span></span><span class="c-amber-ink fw-700">? · none found at 09:24</span></div>
 </div>
 </div>
 </div>

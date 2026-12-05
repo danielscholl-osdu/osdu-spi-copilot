@@ -637,6 +637,8 @@ h1, h2, h3 { text-wrap: balance; }
 .ff-dot { width: 56px; height: 56px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 8px var(--teal-tint); }
 .ff-arrow { align-self: center; font-size: 28px; color: var(--muted); }
 .ff-axis { font: 600 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ff-k { display: flex; flex-direction: column; gap: 2px; }
+.ff-ask { font-size: 14px; color: var(--soft); }
 .gate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 16px 18px; border-radius: 12px; background: var(--white); border: 1px solid var(--line); }
 .gate-lead { flex-basis: 100%; font-weight: 700; }
 .gate-chip { border-radius: 999px; padding: 4px 12px; font: 600 13px var(--mono); background: var(--red-tint); color: var(--red-deep); }
