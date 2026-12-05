@@ -1,7 +1,6 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { OPEN_QUESTIONS } from '../data/findings.mjs';
-import { REPO } from '../layout.mjs';
 import { initial, render } from '../ui/findings.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
@@ -10,7 +9,6 @@ export const page = {
   slug: 'findings',
   title: 'Findings',
   description: 'Twenty-five findings on what the GitHub Copilot app allows a canvas extension to do, where it stops you, and the eleven open questions left to test.',
-  source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/findings.md">Rendered from the findings log in the repository</a>`,
   demos: ['findings'],
 };
 

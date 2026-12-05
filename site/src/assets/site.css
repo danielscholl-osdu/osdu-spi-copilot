@@ -84,8 +84,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 .site-foot { max-width: 1120px; margin: 0 auto; padding: 36px var(--gutter) 48px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; color: var(--muted); }
 .site-foot-row { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: center; }
-.site-foot-fine { border-top: 1px solid var(--line); padding-top: 14px; font-size: 13px; }
-.site-foot-fine:first-child { border-top: 0; padding-top: 0; }
+.site-foot-fine { font-size: 13px; }
 
 /* Hero & Brand Surfaces */
 .hero-band {

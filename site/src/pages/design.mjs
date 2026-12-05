@@ -8,7 +8,6 @@ export const page = {
   slug: 'design',
   title: 'Architecture',
   description: 'The SPI Watch architecture inside the GitHub Copilot app: checkpointed sweeps, one local SQLite store, dual readers on a pinned revision, and a read-only CLI allowlist.',
-  source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/architecture.md">Spec: architecture</a>`,
 };
 
 const AREAS = ['fleet', 'github', 'runs', 'approvals', 'lifecycle', 'details', 'upstream', 'radar', 'template', 'auth', 'security'];

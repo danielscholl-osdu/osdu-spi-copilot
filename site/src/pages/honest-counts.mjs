@@ -1,6 +1,5 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
-import { REPO } from '../layout.mjs';
 import { initial, render } from '../ui/honest-counts.mjs';
 import { brandMark, icon } from '../ui/icons.mjs';
 
@@ -8,7 +7,6 @@ export const page = {
   slug: 'honest-counts',
   title: 'Honest counts',
   description: 'Watch an ordinary dashboard report "all clear" when a source cannot be read while SPI Watch reports "?", then try it yourself.',
-  source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/architecture.md#evidence-and-count-rules-carried-over-unchanged">Spec: architecture §5, evidence and count rules</a>`,
   demos: ['honest-counts'],
 };
 

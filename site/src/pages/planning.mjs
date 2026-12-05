@@ -7,7 +7,6 @@ export const page = {
   slug: 'planning',
   title: 'How we plan',
   description: 'Why SPI Watch plans with one decision written twice: a view for people to judge and specifications for agents to build from. An experiment, not yet proven.',
-  source: `<span class="mono fs-13">Spec: <a href="${REPO}/blob/main/docs/sdlc.md">SDLC process</a> and <a href="${REPO}/blob/main/docs/architecture.md#evidence-and-count-rules-carried-over-unchanged">architecture §5</a> and <a href="${REPO}/blob/main/docs/architecture.md#13-goal-1-scenarios-and-stop-rule">§13</a></span>`,
 };
 
 const cell = (pair, name, what, weak) =>

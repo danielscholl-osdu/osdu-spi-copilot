@@ -8,7 +8,6 @@ export const page = {
   slug: 'canvas-study',
   title: 'Canvas study',
   description: 'Interactive v0.7 layout study of the SPI Watch panel beside a GitHub Copilot conversation, covering four reading states and two panel widths.',
-  source: `<a class="mono fs-13" href="${REPO}/blob/main/docs/visual-design.md">Spec: visual and interaction design</a>`,
   demos: ['canvas-study'],
 };
 

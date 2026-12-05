@@ -51,7 +51,7 @@ function demoScripts(names) {
 
 /**
  * Wraps a page body in the shared shell.
- * `page` is { slug, title, description, source (optional HTML for the footer's first row), demos }.
+ * `page` is { slug, title, description, demos }.
  */
 export function layout(page, body) {
   const title = page.slug === 'index' ? page.title : `${page.title} · SPI Watch`;
@@ -89,10 +89,7 @@ ${nav(page.slug)}
 ${body}
 </main>
 <footer class="site-foot">
-${page.source ? `<div class="site-foot-row">
-<span>${page.source}</span>
-</div>
-` : ''}<div class="site-foot-row site-foot-fine">
+<div class="site-foot-row site-foot-fine">
 <span>MIT · Copyright 2026, Daniel Scholl</span>
 </div>
 </footer>
