@@ -27,11 +27,11 @@ const NO_GITLAB = { gh: true, gl: false, sec: true };
 
 // The story plays once, from nothing blocked to an exact count again, then waits for Replay.
 const STORY = [
-  { scenario: 'none', read: ALL, ms: 2200, caption: 'Every source was read. Nothing is blocked, and both say 0.' },
-  { scenario: 'hidden', read: ALL, ms: 2400, caption: 'A change gets blocked upstream. Both read GitLab, so both say 1.' },
-  { scenario: 'hidden', read: NO_GITLAB, ms: 4000, caption: "GitLab sign-in expires. The dashboard drops to all clear. SPI Watch says it can't tell." },
-  { scenario: 'busy', read: NO_GITLAB, ms: 3000, caption: 'Two GitHub pull requests get blocked too. SPI Watch says at least 2.' },
-  { scenario: 'busy', read: ALL, ms: 0, caption: 'GitLab is read again. Both say 3, exact.' },
+  { scenario: 'none', read: ALL, ms: 3400, caption: 'Every source is read and nothing is blocked. Both say 0, and both are right.' },
+  { scenario: 'hidden', read: ALL, ms: 3400, caption: 'A change gets blocked upstream. Both read GitLab, so both say 1.' },
+  { scenario: 'hidden', read: NO_GITLAB, ms: 5600, caption: "GitLab sign-in expires. The dashboard counts it as zero and says all clear. SPI Watch says it can't tell." },
+  { scenario: 'busy', read: NO_GITLAB, ms: 4800, caption: 'Two GitHub pull requests get blocked too. The dashboard says 2 and misses 1. SPI Watch says at least 2.' },
+  { scenario: 'busy', read: ALL, ms: 0, caption: 'GitLab is read again. Both say 3, and both are right.' },
 ];
 const LAST = STORY.length - 1;
 
@@ -57,9 +57,18 @@ export const actions = {
   },
 };
 
-export const caption = (state) => (state.beat === null
-  ? 'Your own scenario. Change anything, or replay the story.'
-  : STORY[state.beat].caption);
+export const caption = (state) => (state.beat === null ? explain(view(state)) : STORY[state.beat].caption);
+
+// Outside the story, the line above the cards says what the reader's own scenario shows.
+function explain(v) {
+  if (v.allRead) return `Every source is read. Both say ${v.known}, and both are right.`;
+  const missing = v.sources.filter((s) => !s.read);
+  if (missing.length === v.sources.length) return "No source is read. The dashboard says all clear anyway. SPI Watch says it can't tell.";
+  const unread = `${missing.map((s) => s.label).join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not read.`;
+  const honest = v.known > 0 ? `SPI Watch says at least ${v.known}.` : "SPI Watch says it can't tell.";
+  if (v.known < v.truth) return `${unread} The dashboard counts ${missing.length > 1 ? 'them' : 'it'} as zero and misses ${v.truth - v.known}. ${honest}`;
+  return `${unread} The dashboard is right only by luck. ${honest}`;
+}
 
 function view(state) {
   const found = FOUND[state.scenario];
@@ -70,11 +79,6 @@ function view(state) {
   const allRead = unread === 0;
   const calm = allRead && known === 0;
 
-  let honestWhy = 'Every source was read. This number is exact.';
-  if (unread === sources.length) honestWhy = 'No source was read, so nothing is claimed.';
-  else if (!allRead && known === 0) honestWhy = `Finding 0 in the sources that were read is not a count of 0. With ${unread} unread, nothing is claimed.`;
-  else if (!allRead) honestWhy = `${unread} not read, so this is a floor, not a total.`;
-
   return {
     sources,
     truth,
@@ -82,15 +86,14 @@ function view(state) {
     allRead,
     calm,
     naiveLabel: known === 0 ? 'All clear' : `${known} blocked`,
-    naiveNote: allRead
-      ? { tone: 'bg-paper c-soft', text: 'Matches reality: every source was read.' }
+    naiveMark: allRead
+      ? { tone: 'bg-teal-tint c-teal-deep', text: 'Right' }
       : known < truth
-        ? { tone: 'bg-red-tint c-red-deep', text: `Wrong. It counted the unread source as zero and missed ${truth - known}.` }
-        : { tone: 'bg-amber-tint c-amber-ink', text: 'Right by luck. It assumed the unread source was zero.' },
+        ? { tone: 'bg-red-tint c-red-deep', text: 'Wrong' }
+        : { tone: 'bg-amber-tint c-amber-ink', text: 'Lucky' },
     honest: allRead ? String(known) : known > 0 ? `${known}+` : '?',
     honestTone: calm ? 'c-teal-bright' : allRead ? 'c-mist-3' : 'c-amber-bright',
     honestLabel: calm ? 'No action needed' : allRead ? `${known} blocked` : known > 0 ? `At least ${known} blocked` : 'Unknown',
-    honestWhy,
     conditions: [
       { text: 'Nothing actionable was found in the sources that were read.', met: known === 0 },
       { text: 'Every required source was read, is current, and had no failed attempt.', met: allRead },
@@ -138,14 +141,13 @@ ${v.sources.map((s, i) => `<button type="button" class="source${changed(s.read, 
 </div>
 
 <div class="fx-1-1-250 minw-0 bg-white b-dash-line-strong r-14 p-24 d-flex col gap-10" data-result>
-<div class="mono fs-13 c-muted">A dashboard that counts only what it read</div>
+<div class="mono fs-13 c-muted">A typical dashboard</div>
 <div class="mono fs-112 lh-1 fw-600 c-muted tnum${changed(v.known, p?.known)}">${v.known}</div>
-<div class="fs-20 fw-700 c-soft">${e(v.naiveLabel)}</div>
+<div class="d-flex ai-center gap-10 wrap"><span class="fs-20 fw-700 c-soft">${e(v.naiveLabel)}</span><span class="hc-mark ${v.naiveMark.tone}${changed(v.naiveMark.text, p?.naiveMark.text)}">${v.naiveMark.text}</span></div>
 <div class="d-flex col gap-4 fs-14 c-soft bt-line-soft pt-10 mt-6">
 <div class="mono fs-12 c-muted">How it added up</div>
 ${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)}</span><span class="figure${s.read ? '' : ' c-red-deep'}">${s.read ? s.n : '0, assumed'}</span></div>`).join('\n')}
 </div>
-<div class="mt-auto hc-note ${v.naiveNote.tone} r-8 p-10-12 fs-15${changed(v.naiveNote.text, p?.naiveNote.text)}">${e(v.naiveNote.text)}</div>
 </div>
 
 <div class="fx-1-1-250 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-10" data-result>
@@ -156,7 +158,6 @@ ${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)
 <div class="mono fs-12 c-mist">How it added up</div>
 ${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)}</span><span class="figure${s.read ? '' : ' c-amber-bright'}">${s.read ? s.n : 'not read'}</span></div>`).join('\n')}
 </div>
-<div class="mt-auto hc-why c-mist-2 fs-15">${e(v.honestWhy)}</div>
 </div>
 
 </section>
