@@ -575,7 +575,24 @@ h1, h2, h3 { text-wrap: balance; }
 .hc-dot { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--grey); background: var(--white); color: var(--muted); font: 600 13px var(--mono); }
 .hc-dot[aria-current="step"] { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .hc-play { min-width: 92px; }
-.hc-row { margin: 0 -8px; padding: 1px 8px; border-radius: 6px; }
+/* The two result cards: a generic status dashboard and a slice of the SPI Watch panel. */
+.hc-card { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.hc-panel { border-color: var(--azure-line); box-shadow: 0 6px 24px -12px color-mix(in srgb, var(--azure) 45%, transparent); }
+.hc-bar { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.hc-dash .hc-bar { background: var(--paper-2); color: var(--muted); font-weight: 600; }
+.hc-panel .hc-bar b { font-weight: 700; color: var(--ink); }
+.hc-tiles { display: inline-grid; grid-template-columns: 6px 6px; gap: 2px; } .hc-tiles i { width: 6px; height: 6px; border-radius: 1px; background: var(--grey); }
+.hc-gap { margin-left: auto; border-radius: 6px; padding: 3px 10px; font: 600 13px var(--sans); }
+.hc-gap.is-ok { background: var(--teal-tint); color: var(--teal-deep); }
+.hc-gap.is-gap { background: var(--amber-tint); color: var(--amber-ink); border: 1px dashed var(--amber-line); }
+.hc-gap.hc-changed { animation: hc-press 650ms ease-out; }
+.hc-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; }
+.hc-rows { display: flex; flex-direction: column; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; overflow: hidden; }
+.hc-light { width: 9px; height: 9px; border-radius: 50%; flex: none; } .hc-light.is-ok { background: var(--teal); } .hc-light.is-bad { background: var(--red); }
+.hc-assumed { font: 600 11px var(--mono); color: var(--red-deep); }
+.hc-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; }
+.hc-row + .hc-row { border-top: 1px solid var(--line-soft); }
+.hc-row.is-gap { background: var(--amber-wash); }
 .hc-hot { font-weight: 700; color: var(--ink); background: var(--azure-tint); margin-right: -8px; padding: 0 8px; border-radius: 999px; }
 .bg-ink .hc-hot { color: var(--white); background: color-mix(in srgb, var(--azure-bright) 30%, transparent); }
 .hc-row.hc-changed { animation: hc-flag 1600ms ease-out; }

@@ -92,7 +92,7 @@ function view(state) {
         ? { tone: 'bg-red-tint c-red-deep', text: 'Wrong' }
         : { tone: 'bg-amber-tint c-amber-ink', text: 'Lucky' },
     honest: allRead ? String(known) : known > 0 ? `${known}+` : '?',
-    honestTone: calm ? 'c-teal-bright' : allRead ? 'c-mist-3' : 'c-amber-bright',
+    honestTone: calm ? 'c-teal-deep' : allRead ? 'c-ink' : 'c-amber',
     honestLabel: calm ? 'No action needed' : allRead ? `${known} blocked` : known > 0 ? `At least ${known} blocked` : 'Unknown',
     conditions: [
       { text: 'Nothing actionable was found in the sources that were read.', met: known === 0 },
@@ -122,10 +122,12 @@ ${STORY.map((_, i) => `<button type="button" class="hc-dot" data-act="step" data
 const changed = (now, before) => (before !== undefined && now !== before ? ' hc-changed' : '');
 
 // One "How it added up" row. A count above zero stands out, and a row that changed flashes.
-function row(s, before, value, tone) {
+function row(s, before, value, tone, note = '', dot) {
   const key = (x) => `${x.read}:${x.n}`;
   const hot = s.read && s.n > 0 ? ' hc-hot' : '';
-  return `<div class="hc-row d-flex jc-between gap-10${before ? changed(key(s), key(before)) : ''}"><span>${e(s.label)}</span><span class="figure${tone}${hot}">${value}</span></div>`;
+  const light = dot === undefined ? '' : `<span class="hc-light ${dot > 0 ? 'is-bad' : 'is-ok'}" aria-hidden="true"></span>`;
+  const gap = !s.read && dot === undefined ? ' is-gap' : '';
+  return `<div class="hc-row${gap}${before ? changed(key(s), key(before)) : ''}"><span class="d-iflex ai-center gap-8">${light}${e(s.label)}</span><span class="d-iflex ai-center gap-6">${note}<span class="figure${tone}${hot}">${value}</span></span></div>`;
 }
 
 export function render(state, props, prev) {
@@ -147,23 +149,25 @@ ${v.sources.map((s, i) => `<button type="button" class="source${changed(s.read, 
 <div class="mt-auto bt-line pt-12 d-flex jc-between gap-12 ai-baseline"><span class="mono fs-13 c-muted">Answer key · the truth</span><span class="fw-700${changed(v.truth, p?.truth)}">${v.truth} blocked</span></div>
 </div>
 
-<div class="fx-1-1-250 minw-0 bg-white b-dash-line-strong r-14 p-24 d-flex col gap-10" data-result>
-<div class="mono fs-13 c-muted">A typical dashboard</div>
-<div class="mono fs-112 lh-1 fw-600 c-muted tnum${changed(v.known, p?.known)}">${v.known}</div>
-<div class="d-flex ai-center gap-10 wrap"><span class="fs-20 fw-700 c-soft">${e(v.naiveLabel)}</span><span class="hc-mark ${v.naiveMark.tone}${changed(v.naiveMark.text, p?.naiveMark.text)}">${v.naiveMark.text}</span></div>
-<div class="d-flex col gap-4 fs-14 c-soft bt-line-soft pt-10 mt-6">
-<div class="mono fs-12 c-muted">How it added up</div>
-${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : '0, assumed', s.read ? '' : ' c-red-deep')).join('\n')}
+<div class="fx-1-1-250 minw-0 hc-card hc-dash" data-result>
+<div class="hc-bar"><span class="hc-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Status dashboard</div>
+<div class="hc-body">
+<div class="mono fs-112 lh-1 fw-600 c-soft tnum${changed(v.known, p?.known)}">${v.known}</div>
+<div class="d-flex ai-center gap-10 wrap"><span class="hc-light ${v.known === 0 ? 'is-ok' : 'is-bad'}" aria-hidden="true"></span><span class="fs-20 fw-700 c-soft">${e(v.naiveLabel)}</span><span class="hc-mark ${v.naiveMark.tone}${changed(v.naiveMark.text, p?.naiveMark.text)}">${v.naiveMark.text}</span></div>
+<div class="hc-rows">
+${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : '0', '', s.read ? '' : '<span class="hc-assumed">assumed</span>', s.read ? s.n : 0)).join('\n')}
+</div>
 </div>
 </div>
 
-<div class="fx-1-1-250 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-10" data-result>
-<div class="d-iflex ai-center gap-8 mono fs-13 c-mist">${brandMark(18)}SPI Watch</div>
+<div class="fx-1-1-250 minw-0 hc-card hc-panel" data-result>
+<div class="hc-bar">${brandMark(18)}<b>SPI Watch</b><span class="hc-gap ${v.allRead ? 'is-ok' : 'is-gap'}${changed(v.allRead, p?.allRead)}">${v.allRead ? 'All read' : `${v.sources.filter((x) => !x.read).length} not read`}</span></div>
+<div class="hc-body">
 <div class="mono fs-112 lh-1 fw-600 tnum ${v.honestTone}${changed(v.honest, p?.honest)}">${e(v.honest)}</div>
 <div class="fs-20 fw-700">${e(v.honestLabel)}</div>
-<div class="d-flex col gap-4 fs-14 c-mist-2 bt-night-line pt-10 mt-6">
-<div class="mono fs-12 c-mist">How it added up</div>
-${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : 'not read', s.read ? '' : ' c-amber-bright')).join('\n')}
+<div class="hc-rows">
+${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : 'Not read · ?', s.read ? '' : ' c-amber-ink fw-700')).join('\n')}
+</div>
 </div>
 </div>
 
