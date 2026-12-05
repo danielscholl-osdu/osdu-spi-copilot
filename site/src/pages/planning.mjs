@@ -107,7 +107,7 @@ ${gate(7, 'Accept', 'The real result in the Copilot app, against the slice\'s ou
 </div>
 <div class="pl-walk"><span class="mono fs-12 c-muted">When a decision has a view <span class="pl-src pl-src-new">proposed</span></span><span class="pl-step">${icon('book', 14)}Look at the view</span><span class="ev-arr" aria-hidden="true">→</span><span class="pl-step">${icon('code', 14)}Check the spec lines it cites</span><span class="ev-arr" aria-hidden="true">→</span><span class="pl-step">${icon('user', 14)}Decide</span></div>
 <p class="m-0 c-soft fs-15">A view adds to the prototype at Validate and the running app at Accept. It never replaces them.</p>
-<div class="pl-hand"><span class="pl-hand-plan">Stages 1 to 5 · how we plan</span><span class="ev-arr" aria-hidden="true">→</span><a href="factory.html#loop">Stage 6 · how we build it ${icon('arrowRight', 13)}</a><span class="ev-arr" aria-hidden="true">→</span><span class="pl-hand-acc">Stage 7 · accept</span></div>
+<div class="pl-hand"><span class="pl-hand-plan">Stages 1 to 5 · how we plan</span><span class="ev-arr" aria-hidden="true">→</span><a href="factory.html#loop">Stage 6 · how we build ${icon('arrowRight', 13)}</a><span class="ev-arr" aria-hidden="true">→</span><span class="pl-hand-acc">Stage 7 · accept</span></div>
 </div>
 </section>
 

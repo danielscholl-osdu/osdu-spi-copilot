@@ -7,8 +7,8 @@ export const REPO = 'https://github.com/danielscholl-osdu/osdu-spi-copilot';
 
 /** Single source of truth for where the project is on its roadmap: the top bar, the home page and the factory's build plan read it. `state` is 'done', 'now' or absent (not yet). */
 export const ROADMAP = [
-  { name: 'Plan & design', tag: 'Before the build', state: 'now', detail: 'Define the product and plan the build. Our experiment: this site for people, specs for agents.' },
-  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', detail: 'Test whether a sweep-length job can resume after clearing or switching chats, then build the factory scripts.' },
+  { name: 'Plan & design', tag: 'Before the build', state: 'now', link: ['planning.html', 'How we plan'], detail: 'Define the product and plan the build. Our experiment: this site for people, specs for agents.' },
+  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', link: ['factory.html', 'How we build'], detail: 'Test whether a sweep-length job can resume after clearing or switching chats, then build the factory scripts.' },
   { name: 'Build the foundation', tag: 'Phase 2 · Slices 1–3', detail: 'Bring over the evidence model and take the first live reading.' },
   { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'Today, Evidence, Service, Environment, Upstream, and the Copilot handoff.' },
   { name: 'Evaluate & publish', tag: 'Phase 4 · Slices 9–10', detail: "Try the remaining host features and publish what the app can and can't do." },
@@ -26,7 +26,7 @@ function stageBar() {
 export const TRACKS = [
   { name: 'Product & design', pages: [['index', 'Overview'], ['honest-counts', 'Honest counts'], ['canvas-study', 'Canvas study']] },
   { name: 'Architecture & platform', pages: [['platform', 'Capabilities'], ['findings', 'Findings'], ['design', 'Architecture']] },
-  { name: 'Engineering & delivery', pages: [['planning', 'How we plan'], ['factory', 'How we build it']] },
+  { name: 'Engineering & delivery', pages: [['planning', 'How we plan'], ['factory', 'How we build']] },
 ];
 
 function nav(current) {

@@ -7,7 +7,7 @@ import { initial, render } from '../ui/land.mjs';
 
 export const page = {
   slug: 'factory',
-  title: 'How we build it',
+  title: 'How we build',
   description: 'How an AI software factory inside GitHub Copilot builds SPI Watch: human approval gates, cross-provider model reviews, exact-commit landing checks, and seat assignments.',
   source: `<span class="mono fs-13">Spec: <a href="${REPO}/blob/main/docs/sdlc.md">SDLC process</a> and <a href="${REPO}/tree/main/.agents">.agents/ rules</a></span>`,
   demos: ['land'],
@@ -50,7 +50,7 @@ function view(context) {
 export function body(context) {
   const v = view(context);
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery · How We Build It</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery · How We Build</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Multi-model development, checked before landing</h1>
 <p class="m-0 fs-19 c-soft">SPI Watch is built by a small AI software factory running inside GitHub Copilot. Because Copilot gives access to models from Anthropic, OpenAI, Microsoft, and Google, every code change is built by one model and reviewed by a model from a different provider. The human maintainer sets intent, approves each slice plan, and accepts the running extension. No model's work reaches main on its own say-so.</p>
 <nav class="fl-layers" aria-label="The factory by layer">

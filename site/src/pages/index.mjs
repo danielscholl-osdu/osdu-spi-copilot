@@ -227,12 +227,9 @@ ${eyebrow('The roadmap', 'c-azure')}
 <p class="m-0 c-soft">Four build phases follow plan and design, starting with a check of the host and ending with published findings. Each slice still plans and gets a person's approval before it builds.</p>
 </div>
 <ol class="rm-grid">
-${ROADMAP.map((p) => `<li class="rm-step${p.state ? ` is-${p.state}` : ''}"${p.state === 'now' ? ' aria-current="step"' : ''}><div class="mono fs-13 ${p.state === 'now' ? 'c-teal-deep fw-600' : 'c-muted'}">${p.state === 'now' ? 'Now · ' : p.state === 'done' ? 'Done · ' : ''}${e(p.tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(p.name)}</div><div class="c-soft fs-15">${e(p.detail)}</div>${p.state === 'now' ? `<a href="planning.html" class="fs-14 fw-600 d-iflex ai-center gap-6 td-none mt-auto">How we plan ${icon('arrowRight', 13)}</a>` : ''}</li>`).join('\n')}
+${ROADMAP.map((p) => `<li class="rm-step${p.state ? ` is-${p.state}` : ''}"${p.state === 'now' ? ' aria-current="step"' : ''}><div class="mono fs-13 ${p.state === 'now' ? 'c-teal-deep fw-600' : 'c-muted'}">${p.state === 'now' ? 'Now · ' : p.state === 'done' ? 'Done · ' : ''}${e(p.tag)}</div><div class="fw-700 fs-19 lh-1_25">${e(p.name)}</div><div class="c-soft fs-15">${e(p.detail)}</div>${p.link ? `<a href="${p.link[0]}" class="fs-14 fw-600 d-iflex ai-center gap-6 td-none mt-auto">${e(p.link[1])} ${icon('arrowRight', 13)}</a>` : ''}</li>`).join('\n')}
 </ol>
-<div class="d-flex wrap gap-8-24 ai-baseline jc-between">
 <p class="m-0 c-soft fs-15"><b>Stopping early is a valid outcome.</b> If the platform can't carry the product, we stop and publish the findings.</p>
-<a href="factory.html#plan" class="fw-600 d-iflex ai-center gap-6 td-none">See the full build plan and stop rule ${icon('arrowRight', 15)}</a>
-</div>
 </div>
 </section>
 `;
