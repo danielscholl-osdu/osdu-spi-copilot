@@ -121,6 +121,13 @@ ${STORY.map((_, i) => `<button type="button" class="hc-dot" data-act="step" data
 // Marks a value that changed since the last paint, so the eye lands on it.
 const changed = (now, before) => (before !== undefined && now !== before ? ' hc-changed' : '');
 
+// One "How it added up" row. A count above zero stands out, and a row that changed flashes.
+function row(s, before, value, tone) {
+  const key = (x) => `${x.read}:${x.n}`;
+  const hot = s.read && s.n > 0 ? ' hc-hot' : '';
+  return `<div class="hc-row d-flex jc-between gap-10${before ? changed(key(s), key(before)) : ''}"><span>${e(s.label)}</span><span class="figure${tone}${hot}">${value}</span></div>`;
+}
+
 export function render(state, props, prev) {
   const v = view(state);
   const p = prev ? view(prev) : null;
@@ -146,7 +153,7 @@ ${v.sources.map((s, i) => `<button type="button" class="source${changed(s.read, 
 <div class="d-flex ai-center gap-10 wrap"><span class="fs-20 fw-700 c-soft">${e(v.naiveLabel)}</span><span class="hc-mark ${v.naiveMark.tone}${changed(v.naiveMark.text, p?.naiveMark.text)}">${v.naiveMark.text}</span></div>
 <div class="d-flex col gap-4 fs-14 c-soft bt-line-soft pt-10 mt-6">
 <div class="mono fs-12 c-muted">How it added up</div>
-${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)}</span><span class="figure${s.read ? '' : ' c-red-deep'}">${s.read ? s.n : '0, assumed'}</span></div>`).join('\n')}
+${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : '0, assumed', s.read ? '' : ' c-red-deep')).join('\n')}
 </div>
 </div>
 
@@ -156,7 +163,7 @@ ${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)
 <div class="fs-20 fw-700">${e(v.honestLabel)}</div>
 <div class="d-flex col gap-4 fs-14 c-mist-2 bt-night-line pt-10 mt-6">
 <div class="mono fs-12 c-mist">How it added up</div>
-${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)}</span><span class="figure${s.read ? '' : ' c-amber-bright'}">${s.read ? s.n : 'not read'}</span></div>`).join('\n')}
+${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : 'not read', s.read ? '' : ' c-amber-bright')).join('\n')}
 </div>
 </div>
 
@@ -191,7 +198,7 @@ ${v.conditions.map((c) => `<div class="d-flex gap-12 ai-start b-line r-10 p-14">
 function summary(state) {
   const v = view(state);
   const counts = `Dashboard: ${v.known}, ${v.naiveLabel.toLowerCase()}. SPI Watch: ${v.honest}, ${v.honestLabel.toLowerCase()}.`;
-  return state.beat === null ? counts : `${caption(state)} ${counts}`;
+  return `${caption(state)} ${counts}`;
 }
 
 /**
