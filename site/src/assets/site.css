@@ -537,6 +537,10 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-sweep { min-height: 32px; padding: 0 12px; border: 1px solid var(--host-line); border-radius: 6px; background: var(--white); color: var(--host-ink); font-weight: 600; font-size: 13px; }
 .cs-sweep.busy { background: var(--host-surface); color: var(--host-muted); border-style: dashed; cursor: default; }
 
+/* The experience film: a poster that plays in place, never wider than the copy beside it. */
+.film { flex: 1 1 340px; max-width: 460px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-2); }
+
 /* Narrow screens: smaller gutters and display type, set once here. */
 @media (max-width: 720px) {
   :root { --gutter: 18px; }

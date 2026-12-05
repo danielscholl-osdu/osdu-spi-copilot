@@ -115,10 +115,18 @@ ${eyebrow('The problem', 'c-muted')}
 </section>
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
-<div class="d-flex col gap-10">
+<div class="d-flex wrap gap-24-56 ai-center">
+<div class="fx-1_4-1-440 minw-0 d-flex col gap-10">
 ${eyebrow('The experience', 'c-azure')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">A morning in the life of an SPI engineer</h2>
 <p class="m-0 c-soft">This is the morning SPI Watch is designed for: what happened overnight, what is blocked, and where to focus. SPI Watch keeps the facts, Copilot holds the conversation, and both read the same saved evidence.</p>
+</div>
+<figure class="film">
+<video controls playsinline preload="none" poster="assets/film/the-line-poster.jpg" width="1280" height="720" aria-label="The Line: a one-minute film of a morning on the SPI line, with narration">
+<source src="assets/film/the-line.mp4" type="video/mp4">
+</video>
+<figcaption class="mono fs-12 c-muted">The Line · 1:00 · with narration</figcaption>
+</figure>
 </div>
 <ol class="m-0 p-0 d-grid cols-fit-260 gap-10" role="list" aria-label="How evidence flows">
 <li class="d-block bg-white b-line r-12 p-16"><div class="mono fs-12 c-muted">1 · Read only</div><div class="fw-700">GitHub and GitLab</div><div class="c-soft fs-14">A <b>sweep</b> reads forks, upstream, and runs. Nothing is written back.</div></li>
