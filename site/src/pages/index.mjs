@@ -118,31 +118,31 @@ ${eyebrow('The problem', 'c-muted')}
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
 <div class="d-flex col gap-10">
 <div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">Code builds the picture. Copilot investigates it.</h2>
-<p class="m-0 fs-18 c-mist-2">No model writes what the SPI Watch canvas reports.</p>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Reliable facts. Intelligent investigation.</h2>
+<p class="m-0 fs-18 c-mist-2">SPI Watch builds the operational picture directly from source data, by defined rules. Copilot works from that same evidence to help you investigate.</p>
 </div>
 <figure class="pflow" aria-label="How SPI Watch builds the picture you and Copilot see">
-<div class="pf-node"><b>${icon('layers', 16)}GitHub and GitLab</b><span>Services you chose</span></div>
-<div class="pf-link"><span class="pf-say">Reads while open, or when you ask</span><span class="pf-line" aria-hidden="true"></span><span class="pf-tags"><span>fixed rules</span><span>no model</span><span>writes nothing back</span></span></div>
-<div class="pf-node pf-saved"><b>${icon('database', 16)}Saved reading</b><span>Kept on your machine, gaps marked</span></div>
-<div class="pf-link"><span class="pf-say">Both use it</span><span class="pf-line" aria-hidden="true"></span></div>
+<div class="pf-node"><b>${icon('layers', 16)}GitHub and GitLab</b><span>Your selected services</span></div>
+<div class="pf-link"><span class="pf-say">Reads while open, or when you ask</span><span class="pf-line" aria-hidden="true"></span><span class="pf-tags"><span>defined rules</span><span>no AI</span><span>read-only</span></span></div>
+<div class="pf-node pf-saved"><b>${icon('database', 16)}Shared evidence</b><span>Saved on your machine, gaps marked</span></div>
+<div class="pf-link"><span class="pf-say">Same evidence</span><span class="pf-line" aria-hidden="true"></span></div>
 <div class="pf-ends">
-<div class="pf-node pf-canvas"><b>${icon('panel', 16)}Canvas</b><span>You see it</span></div>
-<div class="pf-node pf-copilot"><b>${icon('sparkle', 16)}Copilot</b><span>Investigates it</span></div>
-<div class="pf-note">${icon('refresh', 13)}Copilot can ask for a fresh read, never choose the sources</div>
+<div class="pf-node pf-canvas"><b>${icon('panel', 16)}SPI Watch</b><span>See and understand</span></div>
+<div class="pf-node pf-copilot"><b>${icon('sparkle', 16)}Copilot</b><span>Investigate and assist</span></div>
+<div class="pf-note">${icon('refresh', 13)}Copilot can request a fresh read. You control which sources are included.</div>
 </div>
 </figure>
-<p class="m-0 c-mist-2"><b class="c-mist-3">Why it matters.</b> A picture a model writes can sound sure and be wrong, and Copilot may spend tokens checking it. A saved reading lets Copilot start on the work.</p>
+<p class="m-0 c-mist-2"><b class="c-mist-3">Why it matters.</b> You and Copilot start from the same evidence. Instead of rebuilding the picture in every conversation, Copilot can focus on the problem and help you resolve it.</p>
 <div class="d-flex col gap-12">
-<div class="fw-600">Counts that never overclaim</div>
+<div class="fw-600 fs-20">Never turn an unread source into a green check</div>
 <div class="d-grid cols-fit-210 gap-12">
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-teal-bright">0</span><span class="fw-600">Exact zero</span></div><div class="c-mist-2 fs-14">All sources read, none found</div></div>
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-mist-3">2</span><span class="fw-600">Exact count</span></div><div class="c-mist-2 fs-14">All sources read, two found</div></div>
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">2+</span><span class="fw-600">Lower bound</span></div><div class="c-mist-2 fs-14">Two found, one source not read</div></div>
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">?</span><span class="fw-600">Unknown</span></div><div class="c-mist-2 fs-14">None confirmed, one source not read</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-teal-bright">0</span><span class="fw-600">Exact zero</span></div><div class="c-mist-2 fs-14">Nothing found</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-mist-3">2</span><span class="fw-600">Exact count</span></div><div class="c-mist-2 fs-14">Two found</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">2+</span><span class="fw-600">Lower bound</span></div><div class="c-mist-2 fs-14">More may exist</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">?</span><span class="fw-600">Unknown</span></div><div class="c-mist-2 fs-14">Can't tell yet</div></div>
 </div>
 </div>
-<a href="honest-counts.html" class="c-azure-light fw-600 as-start p-10-0 d-iflex ai-center gap-6 td-none">Try it: fail a source and compare a naive dashboard with SPI Watch ${icon('arrowRight', 15)}</a>
+<a href="honest-counts.html" class="c-azure-light fw-600 as-start p-10-0 d-iflex ai-center gap-6 td-none">Try it: what happens when a data source fails? ${icon('arrowRight', 15)}</a>
 </div>
 </section>
 
@@ -151,7 +151,7 @@ ${eyebrow('The problem', 'c-muted')}
 <div class="fx-1_4-1-440 minw-0 d-flex col gap-10">
 ${eyebrow('The experience', 'c-azure')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">A morning in the life of an SPI engineer</h2>
-<p class="m-0 c-soft">This is the morning SPI Watch is designed for: what happened overnight, what is blocked, and where to focus. Here is that split between code and Copilot on a typical morning.</p>
+<p class="m-0 c-soft">This is the morning SPI Watch is designed for: what happened overnight, what is blocked, and where to focus. Here is that principle on a typical morning.</p>
 </div>
 <figure class="film">
 <video controls playsinline preload="none" poster="assets/film/the-line-poster.jpg" width="1280" height="720" aria-label="The Line: a one-minute film of a morning on the SPI line, with narration">
@@ -178,7 +178,7 @@ ${eyebrow('Project objectives', 'c-teal')}
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
 <div class="d-iflex ai-center gap-8 mono c-azure fs-13 fw-600">${icon('panel', 15)}01 · Product</div>
 <h3 class="m-0 fs-22 lh-1_25">Can engineers triage from a panel and hand questions to Copilot?</h3>
-<p class="m-0 c-soft">We will run real scenarios on live SPI data, from the morning check to a source that could not be read, and check that Copilot's answers rest on <a href="#principle">the same saved reading</a>.</p>
+<p class="m-0 c-soft">We will run real scenarios on live SPI data, from the morning check to a source that could not be read, and check that Copilot's answers rest on <a href="#principle">the same evidence</a>.</p>
 <div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> Experience designed. Live scenarios planned.</div>
 <a href="canvas-study.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the design ${icon('arrowRight', 14)}</a>
 </div>
