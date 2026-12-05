@@ -2,7 +2,7 @@
 
 *Part 4 of the [SPI Watch documentation](README.md). Builds on [Architecture](architecture.md).*
 
-**Status:** Design v0.7, aligned with [architecture.md](architecture.md).
+**Status:** Design v0.7, aligned with [architecture.md](architecture.md). Revised 5 December 2026 from the [canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html): Service leaves the place bar, Blocked stays exact on a partial read, and the environment is a rail stage.
 
 **Companions:** [Product description](product-description.md), [Copilot app research](research.md), [Architecture](architecture.md), and [clickable v0.4 study](prototype.html).
 
@@ -43,7 +43,7 @@ The canvas is the only UI surface SPI Watch owns. It never tries to replace Copi
 Primary navigation inside the canvas:
 
 - **Today:** **Yours** (actionable items grouped by urgency) and **Forks** (compact fleet matrix).
-- **Service:** single-service view with a service switcher.
+- **Service:** single-service drill-in, opened from any fork name. It is not in the place bar: with no fork chosen it would have nothing to show, and **Today › Forks** is the switcher.
 - **Environment:** shared environment state, active borrows, and run timeline.
 - **Upstream:** **Open upstream**, **Queued**, and **Synced**, viewable **By fork** or **By change**.
 - **Evidence:** all sources or the specific dependencies and gaps behind one selected claim.
@@ -72,7 +72,7 @@ In host probes, observed panel widths ranged from 791 to 924 CSS px at 1.5× dis
 Every page follows the same vertical rhythm:
 
 1. Compact identity bar: **SPI Watch**, active **profile** (wrapped or abbreviated below 600 px, never hidden), and current reading status.
-2. Place navigation (`Today`, `Service`, `Environment`, `Upstream`, `Evidence`).
+2. Place navigation (`Today`, `Environment`, `Upstream`, `Evidence`). A Service page adds crumbs back to the place it was opened from and to **All forks**.
 3. Page title, optional source-gap link (e.g., *"2 not read"*), and context-specific actions.
 4. One calm summary line or concise operational reading.
 5. Flow rail, tabs, and one ordered body.
@@ -129,16 +129,17 @@ Color is never the sole indicator. Labels like *"Stopped"*, *"Not read"*, *"Runn
 - Title **Today**, with a direct source-gap link (e.g., *"2 not read"*) to **Evidence** whenever any source is missing, never a fake reassurance banner.
 - Primary flow rail, followed by **Yours** and **Forks**.
 - **Yours** orders groups strictly as: **Blocked**, **To do**, **Automation**, **Backlog**, and **Activity**.
-- Counts obey the honesty rules: a complete read might say **2 blocked / 3 to do**; a partial read with unread sources says **2+ blocked / 3+ to do** (explicit lower bounds on decisions/dispatches, distinct from the count of displayed cards).
+- Counts obey the honesty rules: a complete read might say **2 blocked / 3 to do**. A lower bound goes only on a count whose facts rest on the unread source: with GitLab unread, a partial read says **2 blocked / 3+ to do**, because a halt is a GitHub fact. Lower bounds count decisions, not displayed cards.
+- The shared environment is a flow rail stage, not a **Blocked** row. A fork that waits on a maintenance hold names it in its own row, so the hold is not counted twice.
 - Rows expand inline to show cause, known evidence, missing evidence, next step, and **Ask about this**. Because SPI Watch is read-only, rows never display live **Rerun** or **Merge** buttons.
 
 ### Today / Forks
 
-A compact service matrix sorted with stopped and actionable forks first. Selecting a service opens its **Service** view.
+A compact service matrix sorted with stopped and actionable forks first. Selecting a service opens its **Service** view; this matrix is the service switcher.
 
 ### Service
 
-- Header names the repository and active service switcher.
+- Header names the repository. Crumbs return to the place it was opened from and to **All forks**; there is no separate header switcher.
 - Smaller service-level flow rail plus six tabs: **Overview**, **Upstream**, **PRs and issues**, **Runs**, **Security**, **Work**.
 - **Overview** surfaces active halts (e.g., a halted `entitlements` sync), affected branches, and where the fix belongs.
 - **Runs** shows observed attempts and decisive outcomes.

@@ -16,13 +16,18 @@ export function mount(root, ui) {
     const next = ui.actions[act]?.(state, arg, props);
     if (!next) return;
     const focused = root.contains(document.activeElement) ? document.activeElement.closest('[data-act]') : null;
+    const target = fromUser ? selector(act, arg) : focused && selector(focused.dataset.act, focused.dataset.arg);
+    // Two controls can share an action and argument; remember which one had focus.
+    const nth = target && focused ? [...root.querySelectorAll(target)].indexOf(focused) : -1;
     const prev = state;
     state = next;
     root.innerHTML = ui.render(state, props, prev);
     // A repaint must not strand keyboard focus: return it to the control that had it.
-    const target = fromUser ? selector(act, arg) : focused && selector(focused.dataset.act, focused.dataset.arg);
-    if (target) root.querySelector(target)?.focus({ preventScroll: true });
-    ui.after?.(act, root);
+    if (target) {
+      const all = root.querySelectorAll(target);
+      (all[nth] || all[0])?.focus({ preventScroll: true });
+    }
+    ui.after?.(act, root, arg, state);
   }
 
   root.addEventListener('click', (event) => {
