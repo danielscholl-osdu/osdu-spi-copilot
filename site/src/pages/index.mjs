@@ -167,7 +167,8 @@ ${eyebrow('The experience', 'c-azure')}
 </div>
 </section>
 
-<section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-24">
+<section class="bg-white bt-line bb-line">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-10">
 ${eyebrow('Project objectives', 'c-teal')}
 <h2 class="m-0 fs-34 ls-n01">What we're setting out to prove</h2>
@@ -194,6 +195,7 @@ ${eyebrow('Project objectives', 'c-teal')}
 <p class="m-0 c-soft">We will track fix rounds, time to land, model cost, and defects caught in review as each part is built.</p>
 <div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> Process defined and followed by hand. Automated enforcement planned.</div>
 <a href="factory.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the factory ${icon('arrowRight', 14)}</a>
+</div>
 </div>
 </div>
 </section>
