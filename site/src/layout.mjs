@@ -26,12 +26,16 @@ function nav(current) {
   ).join('\n');
 }
 
+// Stamped onto asset URLs so a browser never pairs new HTML with a cached older stylesheet or script.
+let version = '';
+export function setAssetVersion(v) { version = v ? `?v=${v}` : ''; }
+
 function demoScripts(names) {
   if (!names?.length) return '';
   const lines = names.map(
-    (name, i) => `import * as ui${i} from './assets/ui/${name}.mjs';\nmount(document.querySelector('[data-ui="${name}"]'), ui${i});`,
+    (name, i) => `import * as ui${i} from './assets/ui/${name}.mjs${version}';\nmount(document.querySelector('[data-ui="${name}"]'), ui${i});`,
   );
-  return `<script type="module">\nimport { mount } from './assets/ui/mount.mjs';\n${lines.join('\n')}\n</script>`;
+  return `<script type="module">\nimport { mount } from './assets/ui/mount.mjs${version}';\n${lines.join('\n')}\n</script>`;
 }
 
 /**
@@ -56,7 +60,7 @@ export function layout(page, body) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css${version}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

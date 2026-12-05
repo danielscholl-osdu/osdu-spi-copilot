@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 // Builds the public site into site/dist. No dependencies: `node site/build.mjs`.
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { layout } from './src/layout.mjs';
+import { layout, setAssetVersion } from './src/layout.mjs';
 import { MARK_SVG } from './src/ui/icons.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,21 @@ await writeFile(join(dist, 'assets', 'mark.svg'), MARK_SVG);
 // Demos run the same modules in the browser that render them here.
 await cp(join(src, 'ui'), join(dist, 'assets', 'ui'), { recursive: true });
 await cp(join(src, 'data'), join(dist, 'assets', 'data'), { recursive: true });
+
+// One version for the stylesheet and every browser module, from their contents. Module imports
+// inside dist are stamped too, so a changed helper is never served from an older cache.
+const hash = createHash('sha256');
+const versioned = [join(dist, 'assets', 'site.css')];
+for (const dir of ['ui', 'data']) {
+  for (const name of (await readdir(join(dist, 'assets', dir))).sort()) versioned.push(join(dist, 'assets', dir, name));
+}
+for (const file of versioned) hash.update(await readFile(file));
+const version = hash.digest('hex').slice(0, 10);
+setAssetVersion(version);
+for (const file of versioned.filter((f) => f.endsWith('.mjs'))) {
+  const code = await readFile(file, 'utf8');
+  await writeFile(file, code.replace(/(from\s+'\.{1,2}\/[^']+\.mjs)'/g, `$1?v=${version}'`));
+}
 
 const built = new Map();
 for (const slug of PAGES) {

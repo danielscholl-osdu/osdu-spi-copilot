@@ -42,12 +42,12 @@ export const initial = { ...at(0), beat: 0, playing: false };
 export const actions = {
   scenario: (state, id) => ({ ...state, scenario: id, beat: null, playing: false }),
   toggle: (state, id) => ({ ...state, read: { ...state.read, [id]: !state.read[id] }, beat: null, playing: false }),
-  step: (state, i) => ({ ...at(Number(i)), beat: Number(i), playing: false }),
+  step: (state, i) => ({ ...at(Number(i)), beat: Number(i), playing: false, seq: (state.seq ?? 0) + 1 }),
   // Starts the story only from a fresh first step; a reader's own play or pause always wins.
   autoplay: (state) => (state.beat === 0 && !state.playing ? { ...state, playing: true } : null),
   play: (state) => {
     if (state.playing) return { ...state, playing: false };
-    if (state.beat === null || state.beat === LAST) return { ...at(0), beat: 0, playing: true };
+    if (state.beat === null || state.beat === LAST) return { ...at(0), beat: 0, playing: true, seq: (state.seq ?? 0) + 1 };
     return { ...state, playing: true };
   },
   tick: (state) => {
@@ -99,14 +99,16 @@ function view(state) {
   };
 }
 
+// A ring that fills around the current step dot while it plays: progress at the edge of vision.
+const ring = (ms) => `<svg class="hc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.5" pathLength="100" style="animation-duration:${ms}ms"/></svg>`;
+
 function storyBar(state) {
   const button = state.playing ? 'Pause' : state.beat === null || state.beat === LAST ? 'Replay' : 'Play';
   return `<div class="hc-story">
-${state.playing ? `<span class="hc-progress" style="animation-duration:${STORY[state.beat].ms}ms" aria-hidden="true"></span>` : ''}
-<div class="hc-caption"><span class="mono fs-12 c-muted">${state.beat === null ? 'Your turn' : `Step ${state.beat + 1} of ${STORY.length}`}</span><span class="fw-600">${e(caption(state))}</span></div>
+<div class="hc-caption"><span class="mono fs-12 c-muted">${state.beat === null ? 'Your turn' : `Step ${state.beat + 1} of ${STORY.length}`}</span><span class="hc-line">${e(caption(state))}</span></div>
 <div class="hc-controls">
 <div class="d-flex gap-4" role="group" aria-label="Story steps">
-${STORY.map((_, i) => `<button type="button" class="hc-dot" data-act="step" data-arg="${i}" aria-label="Step ${i + 1} of ${STORY.length}"${state.beat === i ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('')}
+${STORY.map((_, i) => `<button type="button" class="hc-dot" data-act="step" data-arg="${i}" aria-label="Step ${i + 1} of ${STORY.length}"${state.beat === i ? ' aria-current="step"' : ''}>${i + 1}${state.beat === i && i < LAST ? ring(STORY[i].ms) : ''}</button>`).join('')}
 </div>
 <button type="button" class="pill hc-play" data-act="play">${button}</button>
 </div>
@@ -135,7 +137,7 @@ ${v.sources.map((s, i) => `<button type="button" class="source${changed(s.read, 
 <div class="mt-auto bt-line pt-12 d-flex jc-between gap-12 ai-baseline"><span class="mono fs-13 c-muted">Answer key · the truth</span><span class="fw-700${changed(v.truth, p?.truth)}">${v.truth} blocked</span></div>
 </div>
 
-<div class="fx-1-1-250 minw-0 bg-white b-dash-line-strong r-14 p-24 d-flex col gap-10">
+<div class="fx-1-1-250 minw-0 bg-white b-dash-line-strong r-14 p-24 d-flex col gap-10" data-result>
 <div class="mono fs-13 c-muted">A dashboard that counts only what it read</div>
 <div class="mono fs-112 lh-1 fw-600 c-muted tnum${changed(v.known, p?.known)}">${v.known}</div>
 <div class="fs-20 fw-700 c-soft">${e(v.naiveLabel)}</div>
@@ -146,7 +148,7 @@ ${v.sources.map((s) => `<div class="d-flex jc-between gap-10"><span>${e(s.label)
 <div class="mt-auto hc-note ${v.naiveNote.tone} r-8 p-10-12 fs-15${changed(v.naiveNote.text, p?.naiveNote.text)}">${e(v.naiveNote.text)}</div>
 </div>
 
-<div class="fx-1-1-250 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-10">
+<div class="fx-1-1-250 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-10" data-result>
 <div class="d-iflex ai-center gap-8 mono fs-13 c-mist">${brandMark(18)}SPI Watch</div>
 <div class="mono fs-112 lh-1 fw-600 tnum ${v.honestTone}${changed(v.honest, p?.honest)}">${e(v.honest)}</div>
 <div class="fs-20 fw-700">${e(v.honestLabel)}</div>
@@ -186,9 +188,9 @@ ${v.conditions.map((c) => `<div class="d-flex gap-12 ai-start b-line r-10 p-14">
 
 // What a screen reader hears after the reader changes the demo themselves.
 function summary(state) {
-  if (state.beat !== null) return caption(state);
   const v = view(state);
-  return `Dashboard: ${v.known}, ${v.naiveLabel.toLowerCase()}. SPI Watch: ${v.honest}, ${v.honestLabel.toLowerCase()}.`;
+  const counts = `Dashboard: ${v.known}, ${v.naiveLabel.toLowerCase()}. SPI Watch: ${v.honest}, ${v.honestLabel.toLowerCase()}.`;
+  return state.beat === null ? counts : `${caption(state)} ${counts}`;
 }
 
 /**
@@ -207,7 +209,7 @@ export function start({ root, dispatch, getState }) {
   let timer = 0;
   let due = 0;
   let left = 0;
-  let beat = null;
+  let key = '';
 
   const hold = () => {
     if (!timer) return;
@@ -219,11 +221,13 @@ export function start({ root, dispatch, getState }) {
   // One clock drives both the step and its progress bar, so a hold pauses both in place.
   function run() {
     const state = getState();
-    if (state.beat !== beat) {
+    // A new step, a chosen dot or a replay starts the clock fresh; Pause then Play keeps its place.
+    const now = `${state.beat}:${state.seq ?? 0}`;
+    if (now !== key) {
       clearTimeout(timer);
       timer = 0;
-      beat = state.beat;
-      left = beat === null ? 0 : STORY[beat].ms;
+      key = now;
+      left = state.beat === null ? 0 : STORY[state.beat].ms;
     }
     const going = state.playing && visible && !held && !document.hidden;
     root.toggleAttribute('data-held', !going);
@@ -232,16 +236,22 @@ export function start({ root, dispatch, getState }) {
       due = Date.now() + left;
       timer = setTimeout(() => { timer = 0; dispatch('tick'); }, left);
     }
-    const bar = root.querySelector('.hc-progress');
-    if (bar && state.beat !== null) bar.style.animationDelay = `${(timer ? due - Date.now() : left) - STORY[state.beat].ms}ms`;
+    // The ring is set from the same clock on every pass, and paused or played with the step.
+    const anim = root.querySelector('.hc-ring circle')?.getAnimations?.()[0];
+    if (anim && state.beat !== null) {
+      anim.currentTime = STORY[state.beat].ms - (timer ? due - Date.now() : left);
+      if (going) anim.play(); else anim.pause();
+    }
   }
 
+  // Seen is how much of each result panel is on screen; the story needs the comparison, not the controls.
+  const seen = new Map();
   const observer = observed
     ? new IntersectionObserver((entries) => {
-      const entry = entries.find((x) => x.target.isConnected);
-      if (!entry) return;
-      visible = entry.isIntersecting;
-      if (!begun && entry.intersectionRatio >= 0.6) {
+      for (const entry of entries) if (entry.target.isConnected) seen.set(entry.target, entry.intersectionRatio);
+      const ratios = [...seen.values()];
+      visible = ratios.some((r) => r >= 0.6);
+      if (!begun && !held && ratios.length === 2 && ratios.every((r) => r >= 0.6)) {
         begun = true;
         dispatch('autoplay');
       }
@@ -249,14 +259,16 @@ export function start({ root, dispatch, getState }) {
     }, { threshold: [0, 0.6] })
     : null;
 
-  // The panels are repainted on every step, so the observer follows the newest copy.
+  // The panels are repainted on every step, so the observer follows the newest copies.
   function watch() {
     if (!observer) return;
     observer.disconnect();
-    observer.observe(root.querySelector('section'));
+    seen.clear();
+    root.querySelectorAll('[data-result]').forEach((panel) => observer.observe(panel));
   }
 
   root.addEventListener('focusin', (event) => {
+    begun = true;
     held = !event.target.closest('.hc-play');
     run();
   });
