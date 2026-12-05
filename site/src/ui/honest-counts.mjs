@@ -129,7 +129,6 @@ export function render(state, props, prev) {
   const v = view(state);
   const p = prev ? view(prev) : null;
   return `<section class="mw-1120 mx-auto p-0-32-56 d-flex wrap gap-20 ai-stretch">
-${storyBar(state)}
 
 <div class="fx-1_15-1-320 minw-0 bg-white b-line r-14 p-24 d-flex col gap-12 hc-setup">
 <div class="fw-700 fs-18">What is really blocked</div>
@@ -165,7 +164,7 @@ ${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : 'Not read · ?', 
 </div>
 </div>
 </div>
-
+${storyBar(state)}
 </section>
 `;
 }

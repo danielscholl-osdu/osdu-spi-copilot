@@ -566,7 +566,7 @@ h1, h2, h3 { text-wrap: balance; }
   .pf-line::after { right: auto; top: auto; left: -4px; bottom: -1px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid var(--mist); border-bottom: 0; }
 }
 
-/* Honest counts story: a caption bar above the panels, and a brief highlight on what changed. */
+/* Honest counts story: a caption bar under the panels, read like subtitles, and a brief highlight on what changed. */
 /* The story line is narration, not a card: no box, larger ink type on the page itself. */
 .hc-story { position: relative; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; min-height: 64px; padding: 0 2px 2px; }
 .hc-caption { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; min-height: 5em; }
@@ -642,10 +642,10 @@ h1, h2, h3 { text-wrap: balance; }
 .gate-chip { border-radius: 999px; padding: 4px 12px; font: 600 13px var(--mono); background: var(--red-tint); color: var(--red-deep); }
 .gate-chip.is-ok { background: var(--teal-tint); color: var(--teal-deep); }
 .gate-out { flex-basis: 100%; color: var(--soft); font-size: 15px; }
-/* Below a desktop width the two counts share a row above the controls, so the story line sits on them. */
-@media (max-width: 1000px) { [data-ui="honest-counts"] [data-result] { order: 1; } .hc-setup { order: 2; flex-basis: 100%; } }
+/* Below a desktop width the two counts share a row above the controls, with the story line under them. */
+@media (max-width: 1000px) { [data-ui="honest-counts"] [data-result], .hc-story { order: 1; } .hc-setup { order: 2; flex-basis: 100%; } }
 @media (max-width: 720px) {
-  .hc-story { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 8px 2px 10px; gap: 6px; box-shadow: 0 1px 0 var(--line); min-height: 0; }
+  .hc-story { order: 3; position: sticky; bottom: 0; z-index: 2; background: var(--paper); padding: 10px 2px 8px; gap: 6px; box-shadow: 0 -1px 0 var(--line); min-height: 0; }
   .hc-story .hc-caption { min-height: 0; }
   .hc-story .hc-line { min-height: 4.1em; font-size: 16px; }
   .hc-dot { width: 28px; height: 28px; } .hc-ring { width: 36px; height: 36px; } .hc-play { min-width: 76px; min-height: 36px; }
@@ -654,7 +654,7 @@ h1, h2, h3 { text-wrap: balance; }
   [data-ui="honest-counts"] .hc-rows { margin-top: 4px; font-size: 13px; }
   [data-ui="honest-counts"] .hc-row { min-height: 30px; }
   .ot-now-label, .ot-age span { font-size: 11px; }
-  [data-ui="honest-counts"] button { scroll-margin-top: 150px; }
+  [data-ui="honest-counts"] button { scroll-margin-bottom: 150px; }
 }
 .hc-try { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 10px; background: var(--azure-tint); border: 1px solid var(--azure-line); color: var(--ink); font-size: 17px; }
 .hc-try svg { flex: none; margin-top: 4px; color: var(--azure); transform: rotate(180deg); }
