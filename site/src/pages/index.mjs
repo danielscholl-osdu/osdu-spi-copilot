@@ -159,11 +159,10 @@ ${eyebrow('The experience', 'c-azure')}
 <figcaption class="mono fs-12 c-muted">The Line · 1:00 · with narration</figcaption>
 </figure>
 </div>
-<div class="d-grid cols-fit-230 gap-16">
-<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-azure">01</span>${icon('fork', 18, 'c-azure')}</div><div class="fw-700 fs-18">See what needs attention</div><div class="c-soft fs-15"><b>Today</b> opens from the last saved reading, with the halted entitlements sync and storage's failing run at the top.</div></div>
-<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-amber">02</span>${icon('alert', 18, 'c-amber')}</div><div class="fw-700 fs-18">See what couldn't be read</div><div class="c-soft fs-15">Your GitLab sign-in expired overnight, so upstream is marked unread and the blocked count shows 2+, not 2.</div></div>
-<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-teal">03</span>${icon('database', 18, 'c-teal')}</div><div class="fw-700 fs-18">Inspect the evidence</div><div class="c-soft fs-15">See why something is flagged, where it came from, and when that source was read.</div></div>
-<div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-copilot">04</span>${icon('sparkle', 18, 'c-copilot')}</div><div class="fw-700 fs-18">Investigate with Copilot</div><div class="c-soft fs-15"><b>Ask about this</b> drafts a question with the relevant rows and what's missing. You review the draft, then hand it to Copilot.</div></div>
+<div class="d-grid cols-fit-300 gap-16">
+<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-azure">${icon('alert', 14)}Spot it</span><div class="fw-700 fs-18">See what needs attention</div><div class="c-soft fs-15"><b>Today</b> opens with the halted entitlements sync and storage's failing run at the top. GitLab couldn't be read, so the count shows 2+, not&nbsp;2.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-teal-deep">${icon('database', 14)}Understand it</span><div class="fw-700 fs-18">Inspect the evidence</div><div class="c-soft fs-15">See why something is flagged, where it came from, and when that source was read.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-copilot-deep">${icon('sparkle', 14)}Act on it</span><div class="fw-700 fs-18">Find the fix with Copilot</div><div class="c-soft fs-15"><b>Ask about this</b> drafts a question with the relevant rows and what's missing. You review it, then Copilot helps find where the fix belongs.</div></div>
 </div>
 </section>
 
