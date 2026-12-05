@@ -94,11 +94,6 @@ function view(state) {
     honest: allRead ? String(known) : known > 0 ? `${known}+` : '?',
     honestTone: calm ? 'c-teal-deep' : allRead ? 'c-ink' : 'c-amber',
     honestLabel: calm ? 'No action needed' : allRead ? `${known} blocked` : known > 0 ? `At least ${known} blocked` : 'Unknown',
-    conditions: [
-      { text: 'Nothing actionable was found in the sources that were read.', met: known === 0 },
-      { text: 'Every required source was read, is current, and had no failed attempt.', met: allRead },
-    ],
-    verdict: calm ? 'Both hold, so SPI Watch may say "No action needed".' : 'Not both, so SPI Watch may not say it.',
   };
 }
 
@@ -108,7 +103,7 @@ const ring = (ms) => `<svg class="hc-ring" viewBox="0 0 36 36" aria-hidden="true
 function storyBar(state) {
   const button = state.playing ? 'Pause' : state.beat === null || state.beat === LAST ? 'Replay' : 'Play';
   return `<div class="hc-story">
-<div class="hc-caption"><span class="mono fs-12 c-muted">${state.beat === null ? 'Your turn' : `Step ${state.beat + 1} of ${STORY.length}`}</span><span class="hc-line">${e(caption(state))}</span></div>
+<div class="hc-caption"><span class="mono fs-12 c-muted">${state.beat === null ? 'Your turn' : state.beat === LAST && !state.playing ? `Step ${STORY.length} of ${STORY.length} · Your turn: fail a source or pick a scenario` : `Step ${state.beat + 1} of ${STORY.length}`}</span><span class="hc-line">${e(caption(state))}</span></div>
 <div class="hc-controls">
 <div class="d-flex gap-4" role="group" aria-label="Story steps">
 ${STORY.map((_, i) => `<button type="button" class="hc-dot" data-act="step" data-arg="${i}" aria-label="Step ${i + 1} of ${STORY.length}"${state.beat === i ? ' aria-current="step"' : ''}>${i + 1}${state.beat === i && i < LAST ? ring(STORY[i].ms) : ''}</button>`).join('')}
@@ -172,30 +167,7 @@ ${v.sources.map((s, i) => row(s, p?.sources[i], s.read ? s.n : 'Not read · ?', 
 </div>
 
 </section>
-
-<section class="bg-white bt-line bb-line">
-<div class="mw-1120 mx-auto p-56-32 d-flex wrap gap-40">
-<div class="fx-1-1-380 minw-0 d-flex col gap-14">
-<h2 class="m-0 fs-30 ls-n01">When "No action needed" may appear</h2>
-<p class="m-0 c-soft">Both must hold. They follow the demo above.</p>
-${v.conditions.map((c) => `<div class="d-flex gap-12 ai-start b-line r-10 p-14">
-<span class="mono fw-600 minw-72 ${c.met ? 'c-teal' : 'c-amber'}">${c.met ? 'Holds' : 'Not yet'}</span>
-<span>${e(c.text)}</span>
-</div>`).join('\n')}
-<div class="fw-700">${e(v.verdict)}</div>
-</div>
-<div class="fx-1-1-380 minw-0 d-flex col gap-14">
-<h2 class="m-0 fs-30 ls-n01">A failed retry does not make old evidence new</h2>
-<p class="m-0 c-soft">"Read" is not the whole story. A source can have a good older reading and a failed latest attempt. SPI Watch keeps both facts.</p>
-<div class="b-line r-10 p-16 d-flex col gap-6">
-<div class="d-flex jc-between gap-12"><b>GitLab upstream</b><span class="mono fs-12 c-muted">Illustrative</span></div>
-<div class="mono fs-14">Observed 09:24 · last attempt 09:31 failed</div>
-<div class="bg-amber-tint c-amber-ink r-8 p-10-12">Last attempt failed; showing saved evidence from 09:24.</div>
-<div class="c-soft fs-15">The read time stays 09:24, so the evidence keeps getting older. It never resets because the screen redrew.</div>
-</div>
-</div>
-</div>
-</section>`;
+`;
 }
 
 // What a screen reader hears after the reader changes the demo themselves.
