@@ -189,6 +189,8 @@ export function start({ root, dispatch, getState }) {
   const observed = 'IntersectionObserver' in window;
   let visible = !observed;
   let held = false;
+  // A reader who presses Play wants the story even if the cards are not yet fully on screen.
+  let chosen = false;
   let begun = calm || !observed;
   let timer = 0;
   let due = 0;
@@ -214,7 +216,7 @@ export function start({ root, dispatch, getState }) {
       left = state.beat === null ? 0 : STORY[state.beat].ms;
       if (state.playing && status) status.textContent = summary(state);
     }
-    const going = state.playing && visible && !held && !document.hidden;
+    const going = state.playing && (visible || chosen) && !held && !document.hidden;
     root.toggleAttribute('data-held', !going);
     if (!going) hold();
     else if (!timer) {
@@ -269,6 +271,7 @@ export function start({ root, dispatch, getState }) {
   root.addEventListener('click', (event) => {
     if (!event.target.closest('[data-act]')) return;
     begun = true;
+    if (event.target.closest('.hc-play')) chosen = getState().playing;
     if (status && !getState().playing) status.textContent = summary(getState());
   });
 

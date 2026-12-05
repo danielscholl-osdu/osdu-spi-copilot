@@ -596,7 +596,7 @@ h1, h2, h3 { text-wrap: balance; }
 .hc-hot { font-weight: 700; color: var(--ink); background: var(--azure-tint); margin-right: -8px; padding: 0 8px; border-radius: 999px; }
 .bg-ink .hc-hot { color: var(--white); background: color-mix(in srgb, var(--azure-bright) 30%, transparent); }
 .hc-row.hc-changed { animation: hc-flag 1600ms ease-out; }
-@keyframes hc-flag { from, 35% { background: color-mix(in srgb, var(--azure-bright) 22%, transparent); } to { background: transparent; } }
+@keyframes hc-flag { from, 35% { background: color-mix(in srgb, var(--azure-bright) 22%, transparent); } }
 @media (min-width: 721px) and (max-width: 960px) { .hc-caption { min-height: 6.6em; } }
 .hc-mark { border-radius: 999px; padding: 3px 12px; font: 700 13px var(--mono); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

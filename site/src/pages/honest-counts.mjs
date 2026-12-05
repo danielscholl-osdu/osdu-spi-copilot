@@ -75,7 +75,7 @@ ${render(initial)}
 <div class="hc-body">
 <span class="ff-dot" aria-hidden="true"></span>
 <span class="fs-20 fw-700 c-soft">GitLab upstream</span>
-<span class="mono fs-13 c-muted">One dot: OK</span>
+<span class="mono fs-13 c-muted">Green: the host answered</span>
 </div>
 </div>
 <div class="ff-arrow" aria-hidden="true">→</div>
@@ -85,7 +85,7 @@ ${render(initial)}
 <div class="hc-row"><span class="ff-axis">Completeness</span><span class="fw-700">Complete as of 09:24</span></div>
 <div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">16 min old</span></div>
 <div class="hc-row"><span class="ff-axis">Latest attempt</span><span class="c-red-deep fw-700">Failed 09:38 · sign-in expired</span></div>
-<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="fw-700">Host reachable</span></div>
+<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="c-teal-deep fw-700">Host reachable · the dot’s only fact</span></div>
 <div class="hc-row"><span class="ff-axis">Action state</span><span class="c-amber-ink fw-700">? · none found at 09:24</span></div>
 </div>
 </div>
