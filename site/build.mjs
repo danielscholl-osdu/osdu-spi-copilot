@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, 'src');
 const dist = join(here, 'dist');
 
-const PAGES = ['index', 'honest-counts', 'canvas-study', 'platform', 'findings', 'design', 'factory'];
+const PAGES = ['index', 'honest-counts', 'canvas-study', 'platform', 'findings', 'design', 'planning', 'factory'];
 
 // Facts the site renders rather than restates come from the repository's own files.
 const context = {

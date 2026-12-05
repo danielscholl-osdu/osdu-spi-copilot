@@ -240,41 +240,9 @@ ${eyebrow('The roadmap', 'c-azure')}
 <section class="mw-1120 mx-auto p-64-32-40 d-flex col gap-24">
 <div class="d-flex col gap-10">
 ${eyebrow('About this site', 'c-teal')}
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">One project, two views: one for people, one for agents</h2>
-<p class="m-0 c-soft">Agents need precise, checkable instructions. People need the context to judge whether the work is right and to direct it. This site is the people's view of the project: the product, the design, the decisions, and the progress.</p>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">One decision, written for two readers</h2>
+<p class="m-0 c-soft">This site is the view for people; specifications and tasks are the view for the agents that build. A person decides, and AI writes each view for its reader. It is an experiment, and here is why we are running it.</p>
 </div>
-<div class="d-grid cols-fit-290 gap-16">
-<div class="bg-white b-line r-12 p-22 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-teal fw-600">${icon('user', 14)}This site · for people</div><div class="fw-700 fs-19">Understanding · Direction · Acceptance</div><div class="c-soft fs-15">Understand the product, explore the design, weigh the architectural decisions, and follow the work as it is built.</div></div>
-<div class="bg-white b-line r-12 p-22 d-flex col gap-6"><div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('code', 14)}Specifications and tasks · for agents</div><div class="fw-700 fs-19">Precision · Execution · Verification</div><div class="c-soft fs-15">Precise specifications, engineering constraints, scoped tasks, and acceptance criteria that can be checked.</div></div>
-</div>
-<p class="m-0 c-soft fs-15">Both describe the same project. The specifications govern what gets built; this site is where people review and question the decisions behind them. When a decision changes, the specification changes first and the site follows. The site is made outside the factory, so changes to it need no task and no separate review.</p>
-<h2 class="m-0 mt-14 fs-26 ls-n01">Explore the project</h2>
-<div class="d-grid cols-fit-290 gap-16">
-<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-azure">${icon('panel', 14)}Product &amp; Design</div>
-<div class="fs-20 fw-700 lh-1_25">What are we building, and how will it work?</div>
-<div>
-<a href="honest-counts.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Honest counts<span class="d-block fw-400 c-soft fs-14">Fail a source and compare the counts.</span></a>
-<a href="canvas-study.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Canvas study<span class="d-block fw-400 c-soft fs-14">Click through the panel design.</span></a>
-</div>
-</div>
-<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-teal">${icon('database', 14)}Architecture &amp; Platform</div>
-<div class="fs-20 fw-700 lh-1_25">How does it work, and why is it designed this way?</div>
-<div>
-<a href="platform.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Platform capabilities<span class="d-block fw-400 c-soft fs-14">What outside developers can build today.</span></a>
-<a href="findings.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Findings<span class="d-block fw-400 c-soft fs-14">25 findings and 11 open questions.</span></a>
-<a href="design.html" class="d-block p-10-0 bt-line-soft td-none fw-600">Architecture<span class="d-block fw-400 c-soft fs-14">How readings are taken, stored, and shared.</span></a>
-</div>
-</div>
-<div class="bg-white b-line r-12 p-24 d-flex col gap-10">
-<div class="d-iflex ai-center gap-6 mono fs-12 ls-08 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery</div>
-<div class="fs-20 fw-700 lh-1_25">How will we build it, and know it works?</div>
-<div>
-<a href="factory.html" class="d-block p-10-0 bt-line-soft td-none fw-600">How we build it<span class="d-block fw-400 c-soft fs-14">Approval gates, model assignments, and metrics.</span></a>
-<a href="factory.html#land" class="d-block p-10-0 bt-line-soft td-none fw-600">Try the landing gate<span class="d-block fw-400 c-soft fs-14">Simulate which changes may land, and why.</span></a>
-</div>
-</div>
-</div>
+<a href="planning.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">How we plan, and why ${icon('arrowRight', 14)}</a>
 </section>`;
 }

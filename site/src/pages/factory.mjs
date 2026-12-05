@@ -53,6 +53,13 @@ export function body(context) {
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery · How We Build It</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Multi-model development, checked before landing</h1>
 <p class="m-0 fs-19 c-soft">SPI Watch is built by a small AI software factory running inside GitHub Copilot. Because Copilot gives access to models from Anthropic, OpenAI, Microsoft, and Google, every code change is built by one model and reviewed by a model from a different provider. The human maintainer sets intent, approves each slice plan, and accepts the running extension. No model's work reaches main on its own say-so.</p>
+<nav class="fl-layers" aria-label="The factory by layer">
+<a href="#stages"><b>Methodology</b><span>Seven stages, three human gates</span></a>
+<a href="#loop"><b>Loop</b><span>One bead: build, review, fix</span></a>
+<a href="#plan"><b>Graph</b><span>Slices, then beads in waves</span></a>
+<a href="#land"><b>Harness</b><span>The landing gate</span></a>
+</nav>
+<p class="m-0 c-soft fs-15">The plan it builds from is made first: <a href="planning.html">how we plan</a>.</p>
 </section>
 
 <section class="bg-ink c-mist-3">
@@ -81,7 +88,7 @@ export function body(context) {
 <p class="m-0 c-soft">A <b>bead</b> is one self-contained task small enough for a single reviewer to reason through completely; the bead database is the factory's shared memory. <b>Pinned</b> means the exact model ID is specified up front so Copilot never routes silently to the wrong provider.</p>
 </section>
 
-<section class="bg-white bt-line bb-line">
+<section id="loop" class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-20">
 <h2 class="m-0 fs-32 ls-n01">Lifecycle of one bead</h2>
 <div class="d-flex wrap gap-10 ai-stretch">
@@ -106,7 +113,7 @@ ${render(initial, v.land)}
 </div>
 </section>
 
-<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-14">
+<section id="stages" class="mw-1120 mx-auto p-56-32-40 d-flex col gap-14">
 <h2 class="m-0 fs-32 ls-n01">Seven SDLC stages, three human gates</h2>
 <div class="d-grid cols-fit-140 gap-8">
 <div class="bg-white b-line r-10 p-14"><div class="mono fs-13 c-muted">1</div><b>Define</b><div class="fs-14 c-soft">Problem &amp; target outcome</div></div>
@@ -124,7 +131,7 @@ ${render(initial, v.land)}
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
 <h2 class="m-0 fs-32 ls-n01">The build plan: eleven slices, four phases</h2>
-<p class="m-0 c-soft">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
+<p class="m-0 c-soft">Work is broken into eleven vertical <b>slices</b> (0 through 10). Each slice ends with a demonstration the maintainer accepts, except the last, which is the findings write-up. Inside a slice, beads wait on the beads they depend on and go out in waves, one wave at a time. <a href="${REPO}/blob/main/docs/development-plan.md#5-slices">Every slice, in the development plan</a>.</p>
 </div>
 <div class="d-grid cols-fit-230 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-6"><div class="mono fs-13 c-muted">Phase 1 · Slice 0</div><div class="fw-700 fs-19 lh-1_25">Test the platform</div><div class="c-soft fs-15">Build the factory scripts and repo skeleton. A host-lifecycle checkpoint runs before any other Slice 0 work.</div><div class="mt-auto fs-13 fw-600 c-amber-deep pt-8">Gate: do checkpointed multi-minute sweeps survive <span class="mono">/clear</span> and conversation switches?</div></div>
