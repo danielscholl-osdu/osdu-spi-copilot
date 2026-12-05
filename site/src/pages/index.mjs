@@ -114,12 +114,48 @@ ${eyebrow('The problem', 'c-muted')}
 </div>
 </section>
 
+<section id="principle" class="bg-ink c-mist-3">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+<div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Code builds the picture. Copilot investigates it.</h2>
+<p class="m-0 fs-18 c-mist-3">No model writes what the SPI Watch canvas reports.</p>
+<p class="m-0 c-mist-2">Each sweep is read-only code with no model in the loop. It reads the services you approved by the same rules every time, writes nothing back to GitHub or GitLab, and records what it read, when, and what it couldn't read. You inspect that saved reading in the canvas, and Copilot works from the same reading, never a model's retelling of it. Copilot can ask for a fresh sweep, but it never chooses what SPI Watch reads or how a gap is counted.</p>
+</div>
+<div class="d-grid cols-fit-300 gap-16">
+<div class="b-night-line bg-night-2 r-12 p-22 d-flex col gap-10">
+<div class="d-iflex ai-center gap-8 mono fs-13 fw-600 c-teal-bright">${icon('database', 15)}SPI Watch · deterministic</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Reads the services you approved by fixed rules and writes nothing back</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Computes status, counts, and who owns the fix, ours or upstream</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Marks unread sources and failed reads</div>
+</div>
+<div class="b-night-line bg-night-2 r-12 p-22 d-flex col gap-10">
+<div class="d-iflex ai-center gap-8 mono fs-13 fw-600 c-copilot-bright">${icon('sparkle', 15)}Copilot · reasoning</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Explains why something is blocked</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Investigates the failure across sources</div>
+<div class="bt-night-line pt-10 c-mist-2 fs-15">Works toward the fix with your tools</div>
+</div>
+</div>
+<p class="m-0 c-mist-2"><b class="c-mist-3">Why it matters.</b> If a model gathered the facts, you would get an answer that sounds sure and may be wrong, and Copilot may have to spend tokens re-checking claims before it could help. The bet is that a reading you can inspect lets Copilot start with the work itself.</p>
+<div class="d-flex col gap-12">
+<div class="fw-600">What it looks like: counts that never overclaim</div>
+<div class="d-grid cols-fit-210 gap-12">
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-teal-bright">0</span><span class="fw-600">Exact zero</span></div><div class="c-mist-2 fs-14">Every required source was read and held none.</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-mist-3">2</span><span class="fw-600">Exact count</span></div><div class="c-mist-2 fs-14">Every required source was read; together they hold two.</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">2+</span><span class="fw-600">Lower bound</span></div><div class="c-mist-2 fs-14">Two blockers are confirmed; an unread source may hold more.</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">?</span><span class="fw-600">Unknown</span></div><div class="c-mist-2 fs-14">None confirmed, and at least one required source failed or wasn't read.</div></div>
+</div>
+</div>
+<a href="honest-counts.html" class="c-azure-light fw-600 as-start p-10-0 d-iflex ai-center gap-6 td-none">Try it: fail a source and compare a naive dashboard with SPI Watch ${icon('arrowRight', 15)}</a>
+</div>
+</section>
+
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex wrap gap-24-56 ai-center">
 <div class="fx-1_4-1-440 minw-0 d-flex col gap-10">
 ${eyebrow('The experience', 'c-azure')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">A morning in the life of an SPI engineer</h2>
-<p class="m-0 c-soft">This is the morning SPI Watch is designed for: what happened overnight, what is blocked, and where to focus. SPI Watch keeps the facts, Copilot holds the conversation, and both read the same saved evidence.</p>
+<p class="m-0 c-soft">This is the morning SPI Watch is designed for: what happened overnight, what is blocked, and where to focus. Here is that split between code and Copilot on a typical morning.</p>
 </div>
 <figure class="film">
 <video controls playsinline preload="none" poster="assets/film/the-line-poster.jpg" width="1280" height="720" aria-label="The Line: a one-minute film of a morning on the SPI line, with narration">
@@ -128,35 +164,11 @@ ${eyebrow('The experience', 'c-azure')}
 <figcaption class="mono fs-12 c-muted">The Line · 1:00 · with narration</figcaption>
 </figure>
 </div>
-<ol class="m-0 p-0 d-grid cols-fit-260 gap-10" role="list" aria-label="How evidence flows">
-<li class="d-block bg-white b-line r-12 p-16"><div class="mono fs-12 c-muted">1 · Read only</div><div class="fw-700">GitHub and GitLab</div><div class="c-soft fs-14">A <b>sweep</b> reads forks, upstream, and runs. Nothing is written back.</div></li>
-<li class="d-block bg-teal-tint b-teal-line r-12 p-16"><div class="mono fs-12 c-teal-deep">2 · One reading</div><div class="fw-700">Saved evidence</div><div class="c-soft fs-14">Every source, when it was read, and what failed.</div></li>
-<li class="d-block bg-white b-line r-12 p-16"><div class="mono fs-12 c-muted">3 · Two views</div><div class="fw-700"><span class="c-azure">SPI Watch</span> and <span class="c-copilot-deep">Copilot</span></div><div class="c-soft fs-14">See and inspect in the panel; ask and investigate in chat.</div></li>
-</ol>
 <div class="d-grid cols-fit-230 gap-16">
 <div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-azure">01</span>${icon('fork', 18, 'c-azure')}</div><div class="fw-700 fs-18">See what needs attention</div><div class="c-soft fs-15"><b>Today</b> opens from the last saved reading, with the halted entitlements sync and storage's failing run at the top.</div></div>
 <div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-amber">02</span>${icon('alert', 18, 'c-amber')}</div><div class="fw-700 fs-18">See what couldn't be read</div><div class="c-soft fs-15">Your GitLab sign-in expired overnight, so upstream is marked unread and the blocked count shows 2+, not 2.</div></div>
 <div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-teal">03</span>${icon('database', 18, 'c-teal')}</div><div class="fw-700 fs-18">Inspect the evidence</div><div class="c-soft fs-15">See why something is flagged, where it came from, and when that source was read.</div></div>
 <div class="bg-white b-line r-12 p-20 d-flex col gap-6"><div class="d-flex jc-between ai-center"><span class="mono fs-24 fw-600 c-copilot">04</span>${icon('sparkle', 18, 'c-copilot')}</div><div class="fw-700 fs-18">Investigate with Copilot</div><div class="c-soft fs-15"><b>Ask about this</b> drafts a question with the relevant rows and what's missing. You review the draft, then hand it to Copilot.</div></div>
-</div>
-</section>
-
-<section class="bg-ink c-mist-3">
-<div class="mw-1120 mx-auto p-56-32 d-flex col gap-32">
-<div class="d-flex wrap gap-16-48 ai-baseline jc-between">
-<div class="d-flex col gap-8 ai-start">
-<div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
-<h2 class="m-0 fs-34 ls-n01">Never turn an unread source into a green check</h2>
-</div>
-<p class="m-0 c-mist-2">Every number in SPI Watch is exact, a proven lower bound, or unknown. A timed-out API or expired login never quietly becomes a zero or an "all clear."</p>
-</div>
-<div class="d-grid cols-fit-210 gap-16">
-<div class="b-night-line bg-night-2 r-12 p-20"><div class="mono fs-64 lh-1 fw-600 c-teal-bright">0</div><div class="mt-12 fw-600">Exact zero</div><div class="c-mist-2 fs-15">Every required source was read and held no matching items.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-20"><div class="mono fs-64 lh-1 fw-600 c-mist-3">2</div><div class="mt-12 fw-600">Exact count</div><div class="c-mist-2 fs-15">Every required source was read; together they hold two.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-20"><div class="mono fs-64 lh-1 fw-600 c-amber-bright">2+</div><div class="mt-12 fw-600">Lower bound</div><div class="c-mist-2 fs-15">Two blockers are confirmed, but at least one unread source may hold more.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-20"><div class="mono fs-64 lh-1 fw-600 c-amber-bright">?</div><div class="mt-12 fw-600">Unknown</div><div class="c-mist-2 fs-15">Zero items in the sources that succeeded proves nothing about the one that failed.</div></div>
-</div>
-<a href="honest-counts.html" class="c-azure-light fw-600 as-start p-10-0 d-iflex ai-center gap-6 td-none">Try it: fail a source and compare a naive dashboard with SPI Watch ${icon('arrowRight', 15)}</a>
 </div>
 </section>
 
@@ -170,7 +182,7 @@ ${eyebrow('Project objectives', 'c-teal')}
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
 <div class="d-iflex ai-center gap-8 mono c-azure fs-13 fw-600">${icon('panel', 15)}01 · Product</div>
 <h3 class="m-0 fs-22 lh-1_25">Can engineers triage from a panel and hand questions to Copilot?</h3>
-<p class="m-0 c-soft">We will run real scenarios on live SPI data, from the morning check to a source that could not be read, and check that Copilot's answers rest on the evidence.</p>
+<p class="m-0 c-soft">We will run real scenarios on live SPI data, from the morning check to a source that could not be read, and check that Copilot's answers rest on <a href="#principle">the same saved reading</a>.</p>
 <div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> Experience designed. Live scenarios planned.</div>
 <a href="canvas-study.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the design ${icon('arrowRight', 14)}</a>
 </div>
