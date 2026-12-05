@@ -119,32 +119,27 @@ ${eyebrow('The problem', 'c-muted')}
 <div class="d-flex col gap-10">
 <div class="mono fs-12 ls-08 upper c-teal-bright">Core product principle</div>
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">Code builds the picture. Copilot investigates it.</h2>
-<p class="m-0 fs-18 c-mist-3">No model writes what the SPI Watch canvas reports.</p>
-<p class="m-0 c-mist-2">SPI Watch sweeps in the background, every few minutes while it's open and whenever you ask. Each sweep is read-only code with no model in the loop: it reads the services you approved by the same rules every time and writes nothing back to GitHub or GitLab. It saves the result locally as a reading: what it found, when each source was read, and what it couldn't read.</p>
-<p class="m-0 c-mist-2">The canvas and Copilot both start from that saved reading, so neither has to query GitHub and GitLab to learn where things stand. You inspect it in the canvas, and Copilot works from the same reading, never a model's retelling of it. Copilot can ask for a fresh sweep, but it never chooses what SPI Watch reads or how a gap is counted.</p>
+<p class="m-0 fs-18 c-mist-2">No model writes what the SPI Watch canvas reports.</p>
 </div>
-<div class="d-grid cols-fit-300 gap-16">
-<div class="b-night-line bg-night-2 r-12 p-22 d-flex col gap-10">
-<div class="d-iflex ai-center gap-8 mono fs-13 fw-600 c-teal-bright">${icon('database', 15)}SPI Watch · deterministic</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Reads the services you approved by fixed rules and writes nothing back</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Computes status, counts, and who owns the fix, ours or upstream</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Saves each reading, with unread sources and failed reads marked</div>
+<figure class="pflow" aria-label="How SPI Watch builds the picture you and Copilot see">
+<div class="pf-node"><b>${icon('layers', 16)}GitHub and GitLab</b><span>Services you chose</span></div>
+<div class="pf-link"><span class="pf-say">Reads while open, or when you ask</span><span class="pf-line" aria-hidden="true"></span><span class="pf-tags"><span>fixed rules</span><span>no model</span><span>writes nothing back</span></span></div>
+<div class="pf-node pf-saved"><b>${icon('database', 16)}Saved reading</b><span>Kept on your machine, gaps marked</span></div>
+<div class="pf-link"><span class="pf-say">Both use it</span><span class="pf-line" aria-hidden="true"></span></div>
+<div class="pf-ends">
+<div class="pf-node pf-canvas"><b>${icon('panel', 16)}Canvas</b><span>You see it</span></div>
+<div class="pf-node pf-copilot"><b>${icon('sparkle', 16)}Copilot</b><span>Investigates it</span></div>
+<div class="pf-note">${icon('refresh', 13)}Copilot can ask for a fresh read, never choose the sources</div>
 </div>
-<div class="b-night-line bg-night-2 r-12 p-22 d-flex col gap-10">
-<div class="d-iflex ai-center gap-8 mono fs-13 fw-600 c-copilot-bright">${icon('sparkle', 15)}Copilot · reasoning</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Explains why something is blocked</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Investigates the failure across sources</div>
-<div class="bt-night-line pt-10 c-mist-2 fs-15">Works toward the fix with your tools</div>
-</div>
-</div>
-<p class="m-0 c-mist-2"><b class="c-mist-3">Why it matters.</b> If a model gathered the facts, you would get an answer that sounds sure and may be wrong, and Copilot may have to spend tokens re-checking claims before it could help. The bet is that a reading you can inspect lets Copilot start with the work itself.</p>
+</figure>
+<p class="m-0 c-mist-2"><b class="c-mist-3">Why it matters.</b> A picture a model writes can sound sure and be wrong, and Copilot may spend tokens checking it. A saved reading lets Copilot start on the work.</p>
 <div class="d-flex col gap-12">
-<div class="fw-600">What it looks like: counts that never overclaim</div>
+<div class="fw-600">Counts that never overclaim</div>
 <div class="d-grid cols-fit-210 gap-12">
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-teal-bright">0</span><span class="fw-600">Exact zero</span></div><div class="c-mist-2 fs-14">Every required source was read and held none.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-mist-3">2</span><span class="fw-600">Exact count</span></div><div class="c-mist-2 fs-14">Every required source was read; together they hold two.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">2+</span><span class="fw-600">Lower bound</span></div><div class="c-mist-2 fs-14">Two blockers are confirmed; an unread source may hold more.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-6"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">?</span><span class="fw-600">Unknown</span></div><div class="c-mist-2 fs-14">None confirmed, and at least one required source failed or wasn't read.</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-teal-bright">0</span><span class="fw-600">Exact zero</span></div><div class="c-mist-2 fs-14">All sources read, none found</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-mist-3">2</span><span class="fw-600">Exact count</span></div><div class="c-mist-2 fs-14">All sources read, two found</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">2+</span><span class="fw-600">Lower bound</span></div><div class="c-mist-2 fs-14">Two found, one source not read</div></div>
+<div class="b-night-line bg-night-2 r-12 p-16 d-flex col gap-4"><div class="d-flex ai-baseline gap-10"><span class="mono fs-32 lh-1 fw-600 c-amber-bright">?</span><span class="fw-600">Unknown</span></div><div class="c-mist-2 fs-14">None confirmed, one source not read</div></div>
 </div>
 </div>
 <a href="honest-counts.html" class="c-azure-light fw-600 as-start p-10-0 d-iflex ai-center gap-6 td-none">Try it: fail a source and compare a naive dashboard with SPI Watch ${icon('arrowRight', 15)}</a>
