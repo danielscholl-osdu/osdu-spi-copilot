@@ -36,7 +36,7 @@ ${render(initial)}
 <figure class="ot m-0" aria-label="Timeline from 09:20 to now, 09:40: a good read at 09:24, then failed tries at 09:31 and 09:38.">
 <div class="ot-track">
 <span class="ot-age" style="left:20%;right:0"><span>16 min, no good read</span></span>
-<span class="ot-mark is-ok" style="left:20%"><i>✓</i><b>09:24</b><small>read</small></span>
+<span class="ot-mark is-ok" style="left:20%"><i>✓</i><b>09:24</b><small>read · 0 found</small></span>
 <span class="ot-mark is-fail" style="left:55%"><i>✕</i><b>09:31</b><small>failed</small></span>
 <span class="ot-mark is-fail" style="left:90%"><i>✕</i><b>09:38</b><small>failed</small></span>
 <span class="ot-now" style="left:100%"></span><span class="ot-now-label">now 09:40</span>
@@ -83,7 +83,7 @@ ${render(initial)}
 <div class="hc-bar">${brandMark(18)}<b>SPI Watch</b><span class="mono fs-12 c-muted">GitLab upstream</span></div>
 <div class="hc-rows">
 <div class="hc-row"><span class="ff-axis">Completeness</span><span class="fw-700">Complete as of 09:24</span></div>
-<div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">16 min old</span></div>
+<div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">16 min old · stale</span></div>
 <div class="hc-row"><span class="ff-axis">Latest attempt</span><span class="c-red-deep fw-700">Failed 09:38 · sign-in expired</span></div>
 <div class="hc-row"><span class="ff-axis">Connectivity</span><span class="c-teal-deep fw-700">Host reachable</span></div>
 <div class="hc-row"><span class="ff-axis">Action state</span><span class="c-amber-ink fw-700">? · none found at 09:24</span></div>

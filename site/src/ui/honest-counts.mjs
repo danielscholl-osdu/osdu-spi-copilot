@@ -93,7 +93,7 @@ function view(state) {
         : { tone: 'bg-amber-tint c-amber-ink', text: 'Lucky' },
     honest: allRead ? String(known) : known > 0 ? `${known}+` : '?',
     honestTone: calm ? 'c-teal-deep' : allRead ? 'c-ink' : 'c-amber',
-    honestLabel: calm ? 'No action needed' : allRead ? `${known} blocked` : known > 0 ? `At least ${known} blocked` : 'Unknown',
+    honestLabel: calm ? 'No action needed' : allRead ? `${known} blocked` : known > 0 ? `At least ${known} blocked` : 'Count unknown',
   };
 }
 
@@ -238,7 +238,7 @@ export function start({ root, dispatch, getState }) {
       for (const entry of entries) if (entry.target.isConnected) seen.set(entry.target, entry.intersectionRatio);
       const ratios = [...seen.values()];
       visible = ratios.some((r) => r >= 0.6);
-      if (!begun && !held && ratios.length === 2 && ratios.every((x) => x >= 0.6)) {
+      if (!begun && !held && ratios.length === 2 && ratios.every((x) => x >= 0.45)) {
         begun = true;
         dispatch('autoplay');
         if (status) status.textContent = summary(getState());
@@ -272,7 +272,7 @@ export function start({ root, dispatch, getState }) {
     if (!event.target.closest('[data-act]')) return;
     begun = true;
     if (event.target.closest('.hc-play')) chosen = getState().playing;
-    if (status && !getState().playing) status.textContent = summary(getState());
+    if (status) status.textContent = summary(getState());
   });
 
   new MutationObserver(() => { watch(); run(); }).observe(root, { childList: true });
