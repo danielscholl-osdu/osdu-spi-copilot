@@ -27,9 +27,9 @@ const NO_GITLAB = { gh: true, gl: false, sec: true };
 
 // The story plays once, from nothing blocked to an exact count again, then waits for Replay.
 const STORY = [
-  { scenario: 'none', read: ALL, ms: 3400, caption: 'Every source is read and nothing is blocked. Both say 0, and both are right.' },
+  { scenario: 'none', read: ALL, ms: 4200, caption: 'Every source is read and nothing is blocked. Both say 0, and both are right.' },
   { scenario: 'hidden', read: ALL, ms: 3400, caption: 'A change gets blocked upstream. Both read GitLab, so both say 1.' },
-  { scenario: 'hidden', read: NO_GITLAB, ms: 6000, caption: "GitLab sign-in expires. The dashboard counts it as zero and says all clear. SPI Watch says it can't tell." },
+  { scenario: 'hidden', read: NO_GITLAB, ms: 6000, caption: "GitLab sign-in expires. The dashboard counts it as zero. SPI Watch says it can't tell." },
   { scenario: 'busy', read: NO_GITLAB, ms: 6500, caption: 'Two GitHub pull requests get blocked too. The dashboard says 2 and misses 1. SPI Watch says at least 2.' },
   { scenario: 'busy', read: ALL, ms: 0, caption: 'GitLab is read again. Both say 3, and both are right.' },
 ];
@@ -137,11 +137,11 @@ ${storyBar(state)}
 ${SCENARIOS.map(([id, label]) => `<button type="button" class="pill${state.scenario === id ? changed(id, prev?.scenario) : ''}" data-act="scenario" data-arg="${id}" aria-pressed="${state.scenario === id}">${e(label)}</button>`).join('')}
 </div>
 <div class="fw-700 fs-18 mt-6">Data sources</div>
-${v.sources.map((s, i) => `<button type="button" class="source${s.read ? ' is-read' : ''}${changed(s.read, p?.sources[i].read)}" data-act="toggle" data-arg="${s.id}" aria-label="${s.read ? 'Fail' : 'Restore'} ${e(s.label)}. ${s.read ? `Read, ${s.n} blocked` : 'Not read'}.">
+${v.sources.map((s, i) => `<button type="button" class="source${s.read ? ' is-read' : ''}${changed(s.read, p?.sources[i].read)}" data-act="toggle" data-arg="${s.id}" aria-label="${s.read ? 'Fail' : 'Restore'} ${e(s.label)}. ${s.read ? `Read, ${s.n} blocked` : 'Not read, sign-in expired'}.">
 <span class="d-flex col gap-2 ta-left"><span class="fw-600">${e(s.label)}</span><span class="mono fs-13">${s.read ? `Read · ${s.n} blocked` : 'Not read · sign-in expired'}</span></span>
 <span class="fs-13 fw-700 b-current r-pill p-4-12 nowrap">${s.read ? 'Fail it' : 'Restore'}</span>
 </button>`).join('\n')}
-<div class="mt-auto bt-line pt-12 d-flex jc-between gap-12 ai-baseline"><span class="mono fs-13 c-muted">Answer key · the truth</span><span class="fw-700${changed(v.truth, p?.truth)}">${v.truth} blocked</span></div>
+<div class="mt-auto bt-line pt-12 d-flex jc-between gap-12 ai-baseline"><span class="mono fs-13 c-muted">Answer key</span><span class="fw-700${changed(v.truth, p?.truth)}">${v.truth} blocked</span></div>
 </div>
 
 <div class="fx-1-1-250 minw-0 hc-card hc-dash" data-result>
@@ -214,7 +214,7 @@ export function start({ root, dispatch, getState }) {
       timer = 0;
       key = now;
       left = state.beat === null ? 0 : STORY[state.beat].ms;
-      if (state.playing && status) status.textContent = summary(state);
+      if ((state.playing || state.beat === LAST) && state.beat !== null && status) status.textContent = summary(state);
     }
     const going = state.playing && (visible || chosen) && !held && !document.hidden;
     root.toggleAttribute('data-held', !going);
@@ -238,7 +238,7 @@ export function start({ root, dispatch, getState }) {
       for (const entry of entries) if (entry.target.isConnected) seen.set(entry.target, entry.intersectionRatio);
       const ratios = [...seen.values()];
       visible = ratios.some((r) => r >= 0.6);
-      if (!begun && !held && visible) {
+      if (!begun && !held && ratios.length === 2 && ratios.every((x) => x >= 0.6)) {
         begun = true;
         dispatch('autoplay');
         if (status) status.textContent = summary(getState());

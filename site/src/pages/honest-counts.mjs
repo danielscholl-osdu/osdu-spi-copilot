@@ -15,9 +15,9 @@ export const page = {
 
 export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-32 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('alert', 14)}Product &amp; Design · Honest Counts</span><span class="mono fs-12 r-pill p-3-10 bg-white b-line c-soft">Interactive simulation</span></div>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('alert', 14)}Product &amp; Design · Honest Counts</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Every count only claims what was actually read</h1>
-<p class="m-0 fs-19 c-soft">A dashboard that treats a failed API call or expired login as zero items turns a blind spot into a false "all clear."</p>
+<p class="m-0 fs-19 c-soft">Most dashboards count a source they couldn't read as zero.</p>
 <p class="hc-try m-0">${icon('arrowUp', 16)}<span><b>Watch the story, then try it yourself.</b></span></p>
 <div id="hc-status" class="sr-only" aria-live="polite"></div>
 </section>
@@ -30,15 +30,16 @@ ${render(initial)}
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-8">
 <h2 class="m-0 fs-30 ls-n01">A failed retry doesn't make old evidence new</h2>
+<p class="m-0 c-soft">Now say GitLab was read once, at 09:24, and then its sign-in expired.</p>
 </div>
 
 <figure class="ot m-0" aria-label="Timeline from 09:20 to now, 09:40: a good read at 09:24, then failed tries at 09:31 and 09:38.">
 <div class="ot-track">
-<span class="ot-age" style="left:20%;right:0"><span>16 min since the last good read</span></span>
+<span class="ot-age" style="left:20%;right:0"><span>16 min, no good read</span></span>
 <span class="ot-mark is-ok" style="left:20%"><i>✓</i><b>09:24</b><small>read</small></span>
 <span class="ot-mark is-fail" style="left:55%"><i>✕</i><b>09:31</b><small>failed</small></span>
 <span class="ot-mark is-fail" style="left:90%"><i>✕</i><b>09:38</b><small>failed</small></span>
-<span class="ot-now" style="left:100%"></span>
+<span class="ot-now" style="left:100%"></span><span class="ot-now-label">now 09:40</span>
 </div>
 </figure>
 
@@ -54,9 +55,8 @@ ${render(initial)}
 <div class="fx-1-1-320 minw-0 hc-card hc-panel">
 <div class="hc-bar">${brandMark(18)}<b>SPI Watch</b><span class="hc-gap is-gap">Last try failed</span></div>
 <div class="hc-body">
-<div class="d-flex ai-center gap-10 wrap"><span class="fs-20 fw-700">GitLab upstream · from 09:24</span></div>
+<div class="d-flex ai-center gap-10 wrap"><span class="fs-20 fw-700">GitLab upstream · as of 09:24</span></div>
 <div class="ot-stamp c-amber">16 min old</div>
-<div class="mono fs-13 c-muted">The read time stays 09:24 until a read succeeds.</div>
 </div>
 </div>
 </div>
@@ -85,7 +85,7 @@ ${render(initial)}
 <div class="hc-row"><span class="ff-axis">Completeness</span><span class="fw-700">Complete as of 09:24</span></div>
 <div class="hc-row"><span class="ff-axis">Freshness</span><span class="c-amber-ink fw-700">16 min old</span></div>
 <div class="hc-row"><span class="ff-axis">Latest attempt</span><span class="c-red-deep fw-700">Failed 09:38 · sign-in expired</span></div>
-<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="c-teal-deep fw-700">Host reachable · the dot’s only fact</span></div>
+<div class="hc-row"><span class="ff-axis">Connectivity</span><span class="c-teal-deep fw-700">Host reachable</span></div>
 <div class="hc-row"><span class="ff-axis">Action state</span><span class="c-amber-ink fw-700">? · none found at 09:24</span></div>
 </div>
 </div>
@@ -97,7 +97,10 @@ ${render(initial)}
 <span class="gate-chip is-ok"><span aria-hidden="true">✓ </span>Required evidence complete<span class="sr-only">: holds</span></span>
 <span class="gate-chip"><span aria-hidden="true">✕ </span>Required evidence current<span class="sr-only">: fails</span></span>
 <span class="gate-chip"><span aria-hidden="true">✕ </span>No failed relevant attempt<span class="sr-only">: fails</span></span>
-<span class="gate-out">Nothing was found, but two fail. SPI Watch shows <b>?</b>, never “all clear.”</span>
+<span class="gate-out">Nothing found at 09:24, but it’s stale and the last try failed: <b>?</b>, not “No action needed.”</span>
+</div>
+<div class="recap" aria-label="The three rules">
+<span><b>Unread</b> ≠ 0</span><span><b>A failed retry</b> ≠ fresh</span><span><b>Calm</b> is earned</span>
 </div>
 </section>`;
 }
