@@ -55,7 +55,7 @@ const TRAIL = [
   { step: '03 Read', title: 'Two real canvases', text: 'Sentry Triage is small and complete. Azure DevOps is larger, with tests, and still a preview. Both run on the tier open to you.',
     src: [['sentry-triage', GH + 'github/awesome-copilot/tree/main/extensions/sentry-triage'], ['azure-devops-copilot-plugin', GH + 'microsoft/azure-devops-copilot-plugin']] },
   { step: '04 Ship', title: 'Get it listed', text: 'A canvas ships inside a plugin. List it in Awesome Copilot by pull request, or by review issue from your own public GitHub repository. Or run your own marketplace.',
-    src: [['CONTRIBUTING.md', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions'], ['Your own marketplace', 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces']] },
+    src: [['Pull request route', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions'], ['Review issue route', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-external-plugins'], ['Your own marketplace', 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces']] },
 ];
 const MISSING = ['API reference', 'Desktop host contract'];
 
