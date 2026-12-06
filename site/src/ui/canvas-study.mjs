@@ -15,7 +15,7 @@ const SCENARIOS = [
   ['first', 'First sweep'],
 ];
 
-const PLACES = [['today', 'Today'], ['environment', 'Environment'], ['upstream', 'Upstream'], ['evidence', 'Evidence']];
+const PLACES = [['today', 'Today'], ['environment', 'Environment'], ['upstream', 'Upstream']];
 
 const CHAT = {
   today: {
@@ -118,15 +118,14 @@ export const initial = {
 
 const say = (notice) => (state) => ({ ...state, notice });
 const go = (state, place) => ({ ...state, place, open: '', ask: false, sent: false, confirm: '', notice: '' });
-const rev = (state) => READING[state.scenario].rev;
+const at = (r) => `${r.day} ${r.at}`;
+const rev = (state) => at(READING[state.scenario]);
 const sent = (state, how = '') => ({ ...state, sent: true, confirm: '', notice: `Nothing was sent here. A direct send ${how}would say "Queued", never "Answered"; staging would say "Staged in composer". Slice 6 decides which.` });
 
 export const actions = {
   scenario: (state, id) => ({ ...state, scenario: id, stage: '', ask: false, sent: false, confirm: '', notice: '', fold: {} }),
   width: (state, px) => ({ ...state, width: Number(px) }),
-  place: (state, place) => (place === 'evidence'
-    ? { ...state, notice: 'Evidence is specified but not drawn yet. Every gap and "Ask about this" panel in this study is where it would open from.' }
-    : go(state, place)),
+  place: (state, place) => go(state, place),
   list: (state, list) => ({ ...state, list, open: '', ask: false, notice: '' }),
   fork: (state, fork) => (state.place === 'service'
     ? { ...go(state, 'service'), fork, tab: 'overview' }
@@ -147,13 +146,13 @@ export const actions = {
     return {
       ...state, ask: true, confirm: '', [k]: state[k] ?? p.question, [`cap:${k}`]: cap, [`fork:${k}`]: f, [`pack:${k}`]: state[`pack:${k}`] || p,
       notice: cap === state.scenario
-        ? `The product would pack this row's evidence against rev ${rev(state)} and save it as a draft before showing this panel. The question is yours to edit.`
-        : `This draft was packed against rev ${READING[cap].rev}. Its evidence stays as captured until you re-pack.`,
+        ? `The product would pack this row's evidence from the ${rev(state)} sweep and save it as a draft before showing this panel. The question is yours to edit.`
+        : `This draft was packed from the ${at(READING[cap])} sweep. Its evidence stays as captured until you re-pack.`,
     };
   },
   repack: (state, arg) => {
     const { k, p } = JSON.parse(arg);
-    return { ...state, confirm: '', [`cap:${k}`]: state.scenario, [`pack:${k}`]: p, notice: `Re-packed against rev ${rev(state)}. Your question was left as you wrote it.` };
+    return { ...state, confirm: '', [`cap:${k}`]: state.scenario, [`pack:${k}`]: p, notice: `Re-packed from the ${rev(state)} sweep. Your question was left as you wrote it.` };
   },
   keep: (state) => ({ ...state, ask: false, confirm: '', kept: state.open, open: state.open.startsWith('w-') ? '' : state.open, notice: 'Closing the panel keeps the draft and the evidence it was packed with. A fork’s drafts are listed under its Work tab and survive a restart.' }),
   del: (state, key) => {
@@ -242,9 +241,9 @@ ${[520, 360].map((px) => `<button type="button" class="pill pill-night" data-act
 <div class="fx-1-1-auto minh-280 b-copilot-line bg-white r-10 p-16 d-flex col gap-12">
 <div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('sparkle', 13)}Copilot conversation · owned by host · sample data</div>
 <div class="as-end mw-85pct bg-paper-2 b-line r-10 p-8-12 fs-15">${e(chat.q(state.fork))}</div>
-<div class="mono fs-12 c-copilot-deep bg-copilot-tint b-copilot-line r-6 p-4-12 as-start">${icon('code', 12)} ${chat.tool} → ${first ? 'no reading yet' : `rev ${reading.rev}`}</div>
+<div class="mono fs-12 c-copilot-deep bg-copilot-tint b-copilot-line r-6 p-4-12 as-start">${icon('code', 12)} ${chat.tool} → ${first ? 'no reading yet' : `reading of ${at(reading)}`}</div>
 <div class="fs-15 mw-90pct">${e(chat.a[sc](state.fork))}</div>
-<div class="fs-14 c-teal fw-600">${first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, rev ${reading.rev}.`}</div>
+<div class="fs-14 c-teal fw-600">${first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, swept ${at(reading)}.`}</div>
 ${state.sent ? '<div class="b-dash-amber bg-amber-tint c-amber-ink r-10 p-12 fs-14"><b>Your question and its evidence would arrive here.</b> How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>' : ''}
 <div class="mt-auto b-line-strong bg-paper r-10 p-12 fs-14 c-muted">The app's own message box. SPI Watch never adds a second one.</div>
 </div>
@@ -272,11 +271,11 @@ ${COMMITS[place].map(([head, text]) => `<div><div class="fw-700">${e(head)}</div
 
 <div class="d-flex wrap gap-4-12 ai-center jc-between p-10-14 bb-host-line">
 <div class="d-flex wrap gap-8 ai-center">${brandMark(20)}<span class="fw-700">SPI Watch</span><span class="c-host-muted">Azure SPI Services</span></div>
-<span class="host-mono fs-12 c-host-muted nowrap">${first ? 'no reading yet' : `rev ${reading.rev} · swept ${reading.day} ${reading.at}`}</span>
+<span class="host-mono fs-12 c-host-muted nowrap">${first ? 'no reading yet' : `swept ${at(reading)}`}</span>
 </div>
 
 <div class="cs-nav" role="group" aria-label="Canvas places">
-${PLACES.map(([id, label]) => `<button type="button" class="cs-place${id === 'evidence' ? ' later' : ''}" data-act="place" data-arg="${id}"${id === navPlace ? ' aria-current="page"' : ''}>${label}</button>`).join('')}
+${PLACES.map(([id, label]) => `<button type="button" class="cs-place" data-act="place" data-arg="${id}"${id === navPlace ? ' aria-current="page"' : ''}>${label}</button>`).join('')}
 </div>
 
 <div class="p-14 d-flex col gap-12">

@@ -44,15 +44,15 @@ function askPanel(state, key, live, ctx, gone = false) {
   const where = repack || `<span>${gone ? 'The row it was asked on is not in this reading.' : 'Re-pack from the row it was asked on.'}</span>`;
   return `<div class="b-azure r-8 p-10 d-flex col gap-8 bg-white">
 <div class="d-flex wrap gap-4-10 jc-between ai-baseline"><span class="fw-600 d-iflex ai-center gap-6">${icon('sparkle', 13, 'c-copilot')}Ask about this</span><button type="button" data-act="keep" class="minh-32 p-0-8 b-0 bg-none c-host-muted">Keep draft</button></div>
-<div class="d-flex wrap gap-0-8 host-mono fs-12 c-host-muted"><span class="nowrap">${e(ask.name)} · ${e(ask.scope)}</span><span class="nowrap">captured rev ${was.rev} · swept ${was.day} ${was.at}</span></div>
-${stale ? `<div class="cs-band"><span>Evidence from rev ${was.rev}. The canvas now shows rev ${ctx.reading.rev}.</span>${where}</div>` : ''}
+<div class="d-flex wrap gap-0-8 host-mono fs-12 c-host-muted"><span class="nowrap">${e(ask.name)} · ${e(ask.scope)}</span><span class="nowrap">captured from the ${was.day} ${was.at} sweep</span></div>
+${stale ? `<div class="cs-band"><span>Evidence from the ${was.day} ${was.at} sweep. The canvas now shows ${ctx.reading.day} ${ctx.reading.at}.</span>${where}</div>` : ''}
 <textarea rows="3" aria-label="Your question, editable" data-model="${key}" class="b-host-line r-6 p-8 bg-host-surface c-host-ink resize-v w-full bbox">${e(state[key] ?? ask.question)}</textarea>
 <div class="d-flex wrap gap-4-10 jc-between fs-12 c-host-muted"><span>Saved</span><span>Evidence · ${packed}</span></div>
 <div class="cs-evidence b-host-line r-6 fs-12" role="group" aria-label="The evidence that would be sent with the question">
 ${ask.evidence.map(([what, fact]) => `<div><span class="c-host-muted">${e(what)}</span><span>${e(fact)}</span></div>`).join('\n')}
 </div>
 ${ask.omit ? `<div class="bl-3-amber-line pl-8 c-amber-deep fs-12">${e(ask.omit)}</div>` : ''}
-${state.confirm === key ? `<div class="cs-band" role="group" aria-label="Send older evidence?"><span>This sends evidence from rev ${was.rev}.</span><span class="d-flex gap-8"><button type="button" data-act="sendas" class="cs-inline">Send as is</button>${repack || ''}</span></div>` : ''}
+${state.confirm === key ? `<div class="cs-band" role="group" aria-label="Send older evidence?"><span>This sends evidence from ${was.day} ${was.at}.</span><span class="d-flex gap-8"><button type="button" data-act="sendas" class="cs-inline">Send as is</button>${repack || ''}</span></div>` : ''}
 <div class="d-flex wrap gap-8 jc-between">
 <button type="button" data-act="del" data-arg="${e(key)}" class="minh-40 p-0-10 b-0 bg-none c-red">Delete draft</button>
 <span class="d-flex gap-8"><button type="button" data-act="copy" class="minh-40 p-0-14 r-6 b-host-line bg-host-surface c-host-ink fw-600">Copy</button><button type="button" data-act="send" data-arg="${stale ? e(key) : ''}" class="minh-40 p-0-16 r-6 b-azure bg-azure c-white fw-600">Send</button></span>
@@ -193,7 +193,7 @@ export function draftRows(state, ctx, keep = () => true) {
     const cap = READING[state[`cap:${k}`]];
     const subject = k.slice(6);
     const gone = state[`cap:${k}`] !== ctx.sc && !liveAsk(state, k, ctx);
-    return { id: `w-${k}`, draft: k, gone, title: 'Draft', what: state[k], sub: `${state[`pack:${k}`]?.name || subject} · captured at rev ${cap.rev}`, status: gone ? ['not in reading', 'nr'] : ['saved', 'plain'], when: '' };
+    return { id: `w-${k}`, draft: k, gone, title: 'Draft', what: state[k], sub: `${state[`pack:${k}`]?.name || subject} · captured ${cap.day} ${cap.at}`, status: gone ? ['not in reading', 'nr'] : ['saved', 'plain'], when: '' };
   });
 }
 

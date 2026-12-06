@@ -9,10 +9,10 @@
 export const t = (s) => (s.startsWith('y') ? 0 : 1440) + Number(s.replace('y', '').slice(0, 2)) * 60 + Number(s.slice(-2));
 
 export const READING = {
-  busy: { rev: 43, day: 'Sat', at: '09:41', now: t('09:41') },
-  partial: { rev: 44, day: 'Sat', at: '09:42', now: t('09:42') },
-  calm: { rev: 51, day: 'Sun', at: '09:58', now: t('09:58') },
-  first: { rev: 0, day: '', at: '', now: t('09:41') },
+  busy: { day: 'Sat', at: '09:41', now: t('09:41') },
+  partial: { day: 'Sat', at: '09:42', now: t('09:42') },
+  calm: { day: 'Sun', at: '09:58', now: t('09:58') },
+  first: { day: '', at: '', now: t('09:41') },
 };
 
 // An age that follows the reading, for events measured in minutes.

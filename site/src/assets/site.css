@@ -579,7 +579,6 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-line.ok { color: var(--teal-deep); }
 .cs-inline::after { content: ""; position: absolute; inset: -7px -4px; }
 .cs-inline { position: relative; padding: 0; border: 0; background: transparent; color: var(--azure); text-decoration: underline; text-underline-offset: 2px; font-size: inherit; }
-.cs-place.later { color: var(--host-muted); text-decoration: underline dashed var(--host-line-strong); text-underline-offset: 4px; }
 .cs-h { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
 .cs-mq { display: none; margin-left: 6px; font-size: 12px; color: var(--amber-deep); font-weight: 600; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
