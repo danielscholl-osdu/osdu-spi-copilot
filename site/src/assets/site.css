@@ -520,7 +520,15 @@ h1, h2, h3 { text-wrap: balance; }
 /* The canvas study draws the panel with stand-ins for the host's own type and color. */
 /* clip, not hidden: hidden would make a scroll box and stop the notice sticking. */
 .cs-study { overflow: clip; }
-.cs-app-row { display: flex; flex-wrap: wrap; }
+.cs-app-row { display: flex; flex-wrap: wrap; height: 760px; }
+/* A fixed window: the canvas body and the chat thread scroll inside it, as in the app. */
+.cs-app .cs-dock { height: 100%; }
+.cs-app .cs-canvas { display: flex; flex-direction: column; min-height: 0; }
+.cs-app .cs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cs-app .cs-body > * { flex-shrink: 0; }
+.cs-app .cs-body:focus { outline: none; }
+.cs-app .cs-chat { height: 100%; box-sizing: border-box; }
+.cs-app .cs-thread { min-height: 0; overflow-y: auto; }
 /* The study draws the app in its light theme. */
 .cp-window.cs-app { background: var(--white); border-color: var(--host-line-strong); box-shadow: 0 8px 28px rgba(11, 30, 43, 0.12); }
 .cs-app .cp-chat { color: var(--host-ink); }
@@ -534,6 +542,8 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-app .cp-modes { color: var(--host-muted); }
 .cs-app .cp-canvas { border-left-color: var(--host-line); }
 .cs-app .cp-tabs { border-bottom-color: var(--host-line); color: var(--host-muted); background: var(--host-surface); }
+/* The tab strip follows the panel width instead of setting it. */
+.cs-app .cp-tabs { width: 0; min-width: 100%; box-sizing: border-box; overflow: hidden; }
 .cs-app .cp-tab-on { background: var(--white); border-color: var(--host-line); color: var(--host-ink); }
 .cs-app .cs-note { color: var(--teal); }
 .cs-app .cs-sent { border-color: var(--amber-line); background: var(--amber-tint); color: var(--amber-ink); }
@@ -543,6 +553,9 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-app .cs-canvas { align-self: stretch; flex: 1 1 auto; border: 0; border-radius: 0; box-shadow: none; }
 /* When the window is too narrow for both, the canvas goes first and spans the width. */
 @media (max-width: 1000px) {
+  .cs-app-row { height: auto; }
+  .cs-app .cs-dock { height: 640px; }
+  .cs-app .cs-chat { height: auto; }
   .cs-app .cs-dock { order: -1; flex-basis: 100%; border-left: 0; border-bottom: 1px solid var(--host-line); background: var(--host-surface); }
   .cs-app .cs-canvas { align-self: center; }
   .cs-app .cs-chat { min-height: 0; }

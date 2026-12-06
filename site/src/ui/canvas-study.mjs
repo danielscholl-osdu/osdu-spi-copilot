@@ -241,7 +241,7 @@ ${[520, 360].map((px) => `<button type="button" class="pill pill-night" data-act
 
 <div class="cp-chat cs-chat">
 <div class="cp-head" aria-hidden="true"><span class="cp-dots"><i></i><i></i><i></i></span>${icon('panel', 14)}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('fork', 13, 'cp-branch')}SPI triage</span></div>
-<div class="cp-thread">
+<div class="cp-thread cs-thread">
 <div class="cp-msg-user">${e(chat.q(state.fork))}</div>
 <div class="cp-tool">${icon('code', 12)}${chat.tool} → ${first ? 'no reading yet' : `reading of ${at(reading)}`}</div>
 <div class="cp-answer"><p>${e(chat.a[sc](state.fork))}</p></div>
@@ -276,7 +276,7 @@ ${state.sent ? '<div class="cp-msg-user cs-sent"><b>Your question and its packed
 ${PLACES.map(([id, label]) => `<button type="button" class="cs-place" data-act="place" data-arg="${id}"${id === navPlace ? ' aria-current="page"' : ''}>${label}</button>`).join('')}
 </div>
 
-<div class="p-14 d-flex col gap-12">
+<div class="cs-body p-14 d-flex col gap-12" data-scroll="${e(`${sc}|${place}|${state.fork}|${state.tab}|${state.list}|${state.stage}|${state.lens}`)}" tabindex="-1">
 ${VIEWS[place](state, ctx)}
 </div>
 

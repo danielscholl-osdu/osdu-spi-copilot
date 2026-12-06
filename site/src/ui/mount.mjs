@@ -21,7 +21,10 @@ export function mount(root, ui) {
     const nth = target && focused ? [...root.querySelectorAll(target)].indexOf(focused) : -1;
     const prev = state;
     state = next;
+    // A scroll box keeps its place across a repaint while it shows the same view.
+    const scrolled = new Map([...root.querySelectorAll('[data-scroll]')].map((el) => [el.dataset.scroll, el.scrollTop]));
     root.innerHTML = ui.render(state, props, prev);
+    for (const el of root.querySelectorAll('[data-scroll]')) if (scrolled.has(el.dataset.scroll)) el.scrollTop = scrolled.get(el.dataset.scroll);
     // A repaint must not strand keyboard focus: return it to the control that had it.
     if (target) {
       const all = root.querySelectorAll(target);
