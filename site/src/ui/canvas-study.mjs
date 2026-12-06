@@ -114,21 +114,23 @@ ${SIDE[0].map(([ic, label]) => `<span class="cs-sl">${icon(ic, 14)}${label}</spa
 <span class="cs-sh">Sessions</span><span class="cs-sl">${icon('list', 14)}Chats</span><span class="cs-sl">${icon('list', 14)}SPI triage</span>
 </div></div>` : '';
   const [lookTitle, lookPoints] = LOOK[sc];
-  return `<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do. The window buttons work too: sidebar, full screen and close.')}</div>
+  return `<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><b>What the product would do</b>${e(state.notice || 'Press any control in the pane and this line says what the real one would do. The window buttons work too.')}</div>
 <div class="cs-study b-ink r-14 bg-paper-2">
 
-<div class="bg-ink c-mist-3 p-14-20 d-flex col gap-12">
-<div class="mono fs-13 c-amber-bright">Canvas study · simulated Copilot app · illustrative fleet data · not connected to GitHub, GitLab or Copilot</div>
-<div class="d-flex wrap gap-12-28 ai-center">
+<div class="cs-brief">
+<div class="cs-brief-l">
 <div class="d-flex wrap gap-8 ai-center" role="group" aria-label="Reading state">
-<span class="fs-14 c-mist-2">Reading</span>
 ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act="scenario" data-arg="${id}" aria-pressed="${sc === id}">${READING[id].label}</button>`).join('')}
 </div>
+<div class="mono fs-12 c-amber-bright">Simulated · sample data · not connected</div>
 </div>
+<div class="cs-brief-r">
+<div class="cs-brief-t">${e(lookTitle)}</div>
+<ul>${lookPoints.map((point) => `<li>${e(point)}</li>`).join('')}</ul>
 </div>
 </div>
 
-<div class="p-20 d-flex col gap-20">
+<div class="cs-stage">
 
 <div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
@@ -173,26 +175,10 @@ ${canvasBody(state, d)}
 </div>
 </div>
 
-<div class="cs-explain-h"><span>About this view</span><i></i><span class="c-muted">not part of the app</span></div>
-<div class="cs-explain-grid">
-<div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
-<div class="mono fs-12 c-teal upper ls-06">What to look at: ${e(d.label)}</div>
-<div class="fs-19 fw-700 lh-1_3">${e(lookTitle)}</div>
-<ul class="m-0 pl-20 d-flex col gap-6 c-soft fs-15">
-${lookPoints.map((point) => `<li>${e(point)}</li>`).join('\n')}
-</ul>
 </div>
 
-<div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
-<div class="mono fs-12 c-teal upper ls-06">What the canvas commits to</div>
-<div class="d-grid cols-fit-210 gap-12-20 fs-15">
-${COMMITS.map(([head, text]) => `<div><div class="fw-700">${e(head)}</div><div class="c-soft">${e(text)}</div></div>`).join('\n')}
+<div class="cs-commits">
+${COMMITS.map(([head, text]) => `<div><b>${e(head)}</b><span>${e(text)}</span></div>`).join('\n')}
 </div>
-</div>
-</div>
-
-</div>
-
-<div class="p-12-20 bt-ink fs-14 bg-paper c-soft">Every control in the pane is simulated. Nothing is read, sent or opened.</div>
 </div>`;
 }
