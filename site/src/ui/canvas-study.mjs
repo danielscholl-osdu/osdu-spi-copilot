@@ -37,13 +37,6 @@ const LOOK = {
   busy: ['Only decisions are on screen.', ['One card is one decision. The same cause across forks stacks into one card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap Upstream, then Open, to see what is coming from GitLab.']],
 };
 
-const COMMITS = [
-  ['The rail is a status display', 'Tap a tile for a short readout. It never filters the Inbox. Upstream’s counts open their lists.'],
-  ['One card, one decision', 'A card leaves only when the program changes. There is no dismiss and no snooze.'],
-  ['Nothing here can change the program', 'The ways out are a question for Copilot and a link to the pull request.'],
-  ['The last read is always in view', 'Its time sits on the tab line and opens Sources, where Refresh lives.'],
-];
-
 export const initial = {
   scenario: 'calm', pane: 'docked', side: false, tab: 'inbox', station: '', up: '', timeline: false, sources: false,
   open: {}, fold: {}, asked: {}, question: '', progress: null, notice: '',
@@ -178,8 +171,5 @@ ${canvasBody(state, d)}
 
 </div>
 
-<div class="cs-commits">
-${COMMITS.map(([head, text]) => `<div><b>${e(head)}</b><span>${e(text)}</span></div>`).join('\n')}
-</div>
 </div>`;
 }
