@@ -218,10 +218,10 @@ export function render(state) {
   const [lookTitle, lookPoints] = LOOK[place][sc];
   const points = narrow ? [...lookPoints, 'At 360 px rows put their status on a second line, and wide tables keep only the words that decide.'] : lookPoints;
   const navPlace = place === 'service' ? state.from : place;
-  return `<div class="b-ink r-14 of-hidden bg-paper-2">
+  return `<div class="cs-study b-ink r-14 bg-paper-2">
 
 <div class="bg-ink c-mist-3 p-14-20 d-flex col gap-12">
-<div class="mono fs-13 c-amber-bright">Canvas study v0.8 of spec v0.7 · simulated canvas · illustrative fleet data · not connected to GitHub, GitLab or Copilot</div>
+<div class="mono fs-13 c-amber-bright">Canvas study · simulated Copilot app · illustrative fleet data · not connected to GitHub, GitLab or Copilot</div>
 <div class="d-flex wrap gap-12-28 ai-center">
 <div class="d-flex wrap gap-8 ai-center" role="group" aria-label="Reading state">
 <span class="fs-14 c-mist-2">Reading</span>
@@ -234,11 +234,13 @@ ${[520, 360].map((px) => `<button type="button" class="pill pill-night" data-act
 </div>
 </div>
 
-<div class="p-20 d-flex wrap gap-20 ai-stretch">
+<div class="p-20 d-flex col gap-20">
 
-<div class="fx-1-1-240 minw-0 d-flex col gap-16">
+<div class="cs-app" role="group" aria-label="Simulated Copilot app with the SPI Watch canvas open">
+<div class="cs-app-bar" aria-hidden="true"><span class="cs-dots"><i></i><i></i><i></i></span><span class="fw-600">GitHub Copilot</span><span>· SPI Watch canvas open</span></div>
+<div class="cs-app-body">
 
-<div class="fx-1-1-auto minh-280 b-copilot-line bg-white r-10 p-16 d-flex col gap-12">
+<div class="cs-chat">
 <div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('sparkle', 13)}Copilot conversation · owned by host · sample data</div>
 <div class="as-end mw-85pct bg-paper-2 b-line r-10 p-8-12 fs-15">${e(chat.q(state.fork))}</div>
 <div class="mono fs-12 c-copilot-deep bg-copilot-tint b-copilot-line r-6 p-4-12 as-start">${icon('code', 12)} ${chat.tool} → ${first ? 'no reading yet' : `reading of ${at(reading)}`}</div>
@@ -246,25 +248,6 @@ ${[520, 360].map((px) => `<button type="button" class="pill pill-night" data-act
 <div class="fs-14 c-teal fw-600">${first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, swept ${at(reading)}.`}</div>
 ${state.sent ? '<div class="b-dash-amber bg-amber-tint c-amber-ink r-10 p-12 fs-14"><b>Your question and its evidence would arrive here.</b> How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>' : ''}
 <div class="mt-auto b-line-strong bg-paper r-10 p-12 fs-14 c-muted">The app's own message box. SPI Watch never adds a second one.</div>
-</div>
-
-<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the panel. This box says what the real one would do.')}</div>
-
-<div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
-<div class="mono fs-12 c-teal upper ls-06">What to look at: ${place === 'service' ? e(state.fork) : e(PLACES.find(([id]) => id === place)[1])}</div>
-<div class="fs-19 fw-700 lh-1_3">${e(lookTitle)}</div>
-<ul class="m-0 pl-20 d-flex col gap-6 c-soft fs-15">
-${points.map((point) => `<li>${e(point)}</li>`).join('\n')}
-</ul>
-</div>
-
-<div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
-<div class="mono fs-12 c-teal upper ls-06">What ${place === 'service' ? 'Service' : e(PLACES.find(([id]) => id === place)[1])} commits to</div>
-<div class="d-grid cols-fit-210 gap-12-20 fs-15">
-${COMMITS[place].map(([head, text]) => `<div><div class="fw-700">${e(head)}</div><div class="c-soft">${e(text)}</div></div>`).join('\n')}
-</div>
-</div>
-
 </div>
 
 <div class="cs-canvas cs-w${state.width}${narrow ? ' cs-narrow' : ''}">
@@ -288,6 +271,28 @@ ${VIEWS[place](state, ctx)}
 </div>
 
 </div>
+</div>
+</div>
+
+<div class="cs-explain-h"><span>About this view</span><i></i><span class="c-muted">not part of the app</span></div>
+<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the panel. This box says what the real one would do.')}</div>
+<div class="cs-explain-grid">
+<div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
+<div class="mono fs-12 c-teal upper ls-06">What to look at: ${place === 'service' ? e(state.fork) : e(PLACES.find(([id]) => id === place)[1])}</div>
+<div class="fs-19 fw-700 lh-1_3">${e(lookTitle)}</div>
+<ul class="m-0 pl-20 d-flex col gap-6 c-soft fs-15">
+${points.map((point) => `<li>${e(point)}</li>`).join('\n')}
+</ul>
+</div>
+
+<div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
+<div class="mono fs-12 c-teal upper ls-06">What ${place === 'service' ? 'Service' : e(PLACES.find(([id]) => id === place)[1])} commits to</div>
+<div class="d-grid cols-fit-210 gap-12-20 fs-15">
+${COMMITS[place].map(([head, text]) => `<div><div class="fw-700">${e(head)}</div><div class="c-soft">${e(text)}</div></div>`).join('\n')}
+</div>
+</div>
+</div>
+
 </div>
 
 <div class="p-12-20 bt-ink fs-14 bg-paper c-soft">Every control in the panel is simulated. Nothing is read, sent or copied.</div>
