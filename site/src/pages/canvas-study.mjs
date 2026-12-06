@@ -52,7 +52,7 @@ ${render(initial)}
 <div class="d-flex col gap-10">
 ${eyebrow('The design idea', 'c-azure')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">An inbox beside the conversation</h2>
-<p class="m-0 c-soft">Copilot is already where you reason and act. The canvas holds what you are reasoning about, and stays quiet until something needs you.</p>
+<p class="m-0 c-soft">Copilot is already where you reason and act. SPI Watch brings the state of the fleet into that workspace, and stays quiet when nothing needs you.</p>
 </div>
 <div class="ia">
 <div class="ia-still cs-canvas cs-w372" inert aria-hidden="true">
@@ -78,6 +78,7 @@ ${eyebrow('What we chose not to build', 'c-teal-bright')}
 <ul class="nb-list d-grid cols-fit-240 gap-16 m-0 p-0" role="list">
 ${CHOICES.map(([not, chose, why]) => `<li class="nb b-night-line bg-night-2 r-12 p-20"><p class="nb-not"><span class="sr-only">Instead of: </span><s>${e(not)}</s></p><p class="nb-yes">${e(chose)}</p><p class="nb-why">${e(why)}</p></li>`).join('\n')}
 </ul>
+<p class="m-0 fs-18 c-mist-2">The measure is how fast an engineer sees what matters and decides what to do next.</p>
 </div>
 </section>
 
@@ -109,7 +110,7 @@ ${eyebrow('From design to product', 'c-amber')}
 <div class="d-grid cols-fit-260 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does it look right in the real pane?</div><div class="c-soft fs-15">We drew it from screenshots of the app, in light mode. The real pane brings its own fonts, colors and narrowest width.</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> Slice 3, in the app</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does Ask Copilot reach the chat?</div><div class="c-soft fs-15">In a probe the host accepted one plain message. Where it appeared is unknown, and a question with its evidence is untried.</div><div class="mono fs-13 c-muted">Observed, admission only · F17</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> Slice 6</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does it hold on a real day?</div><div class="c-soft fs-15">The busy sample has six cards to act on and nine open upstream merge requests. The fleet has about ninety.</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> live scenarios on SPI data</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does it hold on a real day?</div><div class="c-soft fs-15">The busy sample has six cards to act on and nine open upstream merge requests. The fleet has about ninety open.</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> live scenarios on SPI data</div></div>
 </div>
 <p class="m-0 c-soft">The rules behind the study are in the <a href="${REPO}/blob/main/docs/visual-design.md">visual design spec</a>. What the Copilot app allows is in <a href="findings.html">Findings</a>. When the real canvas exists, this page shows it in place of the study.</p>
 </div>
