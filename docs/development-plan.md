@@ -86,6 +86,72 @@ There is no `SPI_CODE_DIR` and no sibling checkout. Copied code lives here with 
 | `pnpm run install:user` | Builds and copies to `~/.copilot/extensions/spi-watch` |
 | `pnpm run uninstall` | Removes the install and keeps the data folder |
 
+### Toolchain and versions
+
+Versions recorded 6 December 2026. A version change is a bead (`risk:high`: it touches `package.json` and `pnpm-lock.yaml`) that updates this table in the same commit.
+
+**Host contract.** Last checked versions of what the Copilot app provides. Product code targets these, not what is installed on the build machine.
+
+| Host piece | Value | Source |
+|---|---|---|
+| Copilot app | 1.6.1 (Windows, host probes), 1.6.2 (macOS, catalog recheck) | research.md, versions note |
+| Embedded Node | 24 (`v24.22.3` on 1.6.1 Windows) | research.md |
+| Bundled Copilot CLI | `1.0.119-3` | app bundle `copilot-sdk/cliVersion.d.ts` |
+| SDK protocol | 4 | app bundle `copilot-sdk/sdkProtocolVersion.d.ts` |
+| Canvas webview | WebView2 (Edge) on Windows; WebKit (Tauri) on macOS. Engine versions not yet recorded | research.md §1; slice 3 records them |
+
+On every app update: read the two bundle files above, re-run L4 and the L6 sheet, and update this table. A protocol change blocks landing until the SDK pin below matches.
+
+**SDK.**
+
+- Runtime import: `@microsoft/copilot-sdk/extension`. The host resolves it; esbuild marks `@microsoft/copilot-sdk` external. Never bundle it.
+- Development pin (types, fake SDK, schema): `@microsoft/copilot-sdk` `2.0.8`, protocol 4, CLI `1.0.121`.
+- Do not depend on `@github/copilot-sdk` from npm. Its `1.0.34` is protocol 3, behind the host. Inside the app both names resolve to the same files; on npm they differ.
+- The manifest check validates `extension.json` against `extension-manifest.schema.json` from the pinned package, read from `node_modules`, never fetched.
+- The pinned package's protocol must equal the host's. L0 asserts it from `dist/sdkProtocolVersion.js` against the host table value.
+
+**Node and package manager.**
+
+| Item | Rule |
+|---|---|
+| Node | 24. `.nvmrc` holds `24`; `engines.node` is `>=24`; CI runs Node 24 |
+| Node APIs | Node 24 only. `@types/node` pinned to `24.19.4` so `tsc` rejects newer APIs, whatever Node runs locally |
+| pnpm | `12.26.0` through `packageManager` in the root `package.json` (corepack) |
+
+**Build targets.**
+
+| Output | Tool | Target |
+|---|---|---|
+| `extension.mjs` | esbuild | `platform: "node"`, `format: "esm"`, `target: "node24"`, SDK external |
+| Renderer | Vite | `es2022`. Lower it if the slice 3 engine versions require; never raise it without a recorded engine version that supports the feature |
+
+L3 runs two Playwright projects: system Edge (`channel: "msedge"`, V4) and Playwright WebKit, because macOS renders the canvas in WebKit. The WebKit browser is downloaded once and cached in CI.
+
+**Pinned packages.** Exact versions, no `^` or `~`.
+
+| Package | Version | Note |
+|---|---|---|
+| `react`, `react-dom` | `19.3.1` | |
+| `@types/react` / `@types/react-dom` | `19.3.3` / `19.3.0` | |
+| `vite` | `8.4.1` | |
+| `@vitejs/plugin-react` | `6.3.1` | |
+| `esbuild` | `0.28.2` | 0.x: minor versions may break |
+| `vitest` | `5.1.2` | |
+| `happy-dom` | `21.0.4` | |
+| `typescript` | `7.0.2`, or `6.0.3` | Slice 0 checks `tsc -b` with project references on 7.x. If it fails, pin `6.0.3` and record why here |
+| `@biomejs/biome` | `2.6.10` | |
+| `@playwright/test` | `1.65.2` | |
+| `@axe-core/playwright` | `4.14.1` | Needs Node 22.12 or later |
+| `@microsoft/copilot-sdk` | `2.0.8` | Development only; see SDK above |
+
+**Dependency rules.**
+
+- Install with `pnpm install --frozen-lockfile --ignore-scripts`, locally and in CI.
+- The repository `.npmrc` pins the public registry. Never install from another registry.
+- No CDN, no runtime `node_modules`: everything the canvas loads is bundled by Vite and served from loopback.
+- A new dependency needs the bead to say why no existing package or a few lines of code would do.
+- Updates arrive by a periodic toolchain bead, not Dependabot version pull requests: only `scripts/land` moves `main`. Dependabot security alerts may stay on; each alert becomes a bead.
+
 ### Fake-SDK dev host
 
 `testkit` provides a reusable fake-SDK dev host. It:
@@ -141,10 +207,10 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 
 | # | Slice | Delivers | Proven at | Demonstration |
 |---|---|---|---|---|
-| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer` and token-cost spikes | L0, L2, L5, L6 | First, a stop-rule checkpoint on a spike: do sweep-length jobs complete across `/clear` and conversation switches? Then the empty canvas opens in the app; `defer` and token cost recorded in findings |
+| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer` and token-cost spikes; `tsc -b` on TypeScript 7 (§3, Toolchain and versions) | L0, L2, L5, L6 | First, a stop-rule checkpoint on a spike: do sweep-length jobs complete across `/clear` and conversation switches? Then the empty canvas opens in the app; `defer` and token cost recorded in findings |
 | 1 | **Copied domain and store** | `domain` and `store` packages, the ADE replacements (architecture §2), golden fixtures, migrations, snapshot publish and read, read tools answering from a fixture snapshot | L1, L2 | A tool and the canvas header report the same key; golden tests green |
 | 2 | **First live reading** | Exec adapter and allowlist, consent screen, profile setup, GitHub collectors (`fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `template`, `security`, `auth`), lease, per-area checkpoints and resume, sweep job with progress, cadence from measured duration, recorded-exec tests | L0, L1, L2, live | `pnpm sweep:live` publishes a real reading. A sweep killed mid-run resumes. Duration, GraphQL cost and projection time recorded |
-| 3 | **Host walking skeleton** | `run_self_check`, the L5 prompt file, first host run sheet | L4, L5, L6 | Light, dark and narrowest width recorded; a live sweep inside the host, timed |
+| 3 | **Host walking skeleton** | `run_self_check` (reports the canvas webview engine and version on each OS, for the host contract table in §3), the L5 prompt file, first host run sheet | L4, L5, L6 | Light, dark and narrowest width recorded; a live sweep inside the host, timed |
 | 4 | **Today** | Today (Yours and Forks), inline rows, footer with sweep time and **Sweep now**, all reading states | L1, L3, axe | S1 runs live in the app; S5 runs against a missing-source fixture (and GitHub auth gap) until live GitLab lands in slice 8 |
 | 5 | **Evidence, Service, Environment** | Evidence page with its return contract; Service overview; Environment | L1, L3 | Notice → inspect → evidence → back, on a live reading |
 | 6 | **Ask about this** | `spi_pack_context`, review panel, **Send** with a switch between the three variants, **Copy**, stale-context Send, Send receipts and uncertain outcomes | L2, L3, L5 | Checkpoint: the Send variant chosen; S2 and S4 run in the app; stop rule checked |
@@ -159,7 +225,7 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 |---|---|---|
 | Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
 
-Windows specifics: Node 24 or later locally; the embedded runtime and CI are Node 24, so product code uses only Node 24 APIs. `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
+Versions and targets: §3, Toolchain and versions. Windows specifics: `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
 
 ## 7. Risks
 
@@ -174,7 +240,8 @@ Windows specifics: Node 24 or later locally; the embedded runtime and CI are Nod
 | The host runs only the foreground conversation's process | Fine: the store design works with one process or several |
 | Projection blocks the event loop on a live fleet | Move it to a `worker_thread` |
 | Debug logs hold conversation content (V10) | Diagnostics are the only evidence channel. Never attach logs |
-| App updates change the extension API (it is experimental) | Re-run L4 and the L6 sheet on each app update; re-check `external_app_extensions` |
+| App updates change the extension API (it is experimental) | Re-run L4 and the L6 sheet on each app update; re-check `external_app_extensions`; update the host contract table and SDK pin (§3, Toolchain and versions) |
+| The npm SDK falls behind or ahead of the host's protocol | L0 compares the pinned package's protocol with the host table; landing waits until they match |
 
 ---
 
