@@ -520,12 +520,33 @@ h1, h2, h3 { text-wrap: balance; }
 /* The canvas study draws the panel with stand-ins for the host's own type and color. */
 /* clip, not hidden: hidden would make a scroll box and stop the notice sticking. */
 .cs-study { overflow: clip; }
-.cs-app { border: 1px solid var(--host-line-strong); border-radius: 12px; overflow: hidden; background: var(--host-surface); box-shadow: 0 8px 28px rgba(11, 30, 43, 0.14); }
-.cs-app-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 14px; border-bottom: 1px solid var(--host-line); background: var(--white); color: var(--host-muted); font-family: system-ui, 'Segoe UI', sans-serif; font-size: 13px; }
-.cs-dots { display: inline-flex; gap: 6px; margin-right: 6px; }
-.cs-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--host-line-strong); }
-.cs-app-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; padding: 14px; }
-.cs-chat { flex: 1 1 240px; min-width: 0; min-height: 280px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--host-line); border-radius: 10px; background: var(--white); }
+.cs-app-row { display: flex; flex-wrap: wrap; }
+/* The study draws the app in its light theme. */
+.cp-window.cs-app { background: var(--white); border-color: var(--host-line-strong); box-shadow: 0 8px 28px rgba(11, 30, 43, 0.12); }
+.cs-app .cp-chat { color: var(--host-ink); }
+.cs-app .cp-head { color: var(--host-muted); }
+.cs-app .cp-head .c-mist-3 { color: var(--host-ink); }
+.cs-app .cp-dots i { background: var(--host-line-strong); }
+.cs-app .cp-msg-user { background: var(--host-surface); border-color: var(--host-line); color: var(--host-ink); }
+.cs-app .cp-tool { background: var(--copilot-tint); border-color: var(--copilot-line); color: var(--copilot-deep); }
+.cs-app .cp-answer { color: var(--host-ink); }
+.cs-app .cp-input { border-color: var(--host-line-strong); color: var(--host-muted); }
+.cs-app .cp-modes { color: var(--host-muted); }
+.cs-app .cp-canvas { border-left-color: var(--host-line); }
+.cs-app .cp-tabs { border-bottom-color: var(--host-line); color: var(--host-muted); background: var(--host-surface); }
+.cs-app .cp-tab-on { background: var(--white); border-color: var(--host-line); color: var(--host-ink); }
+.cs-app .cs-note { color: var(--teal); }
+.cs-app .cs-sent { border-color: var(--amber-line); background: var(--amber-tint); color: var(--amber-ink); }
+.cs-app .cs-chat { flex: 1 1 260px; min-height: 420px; font-size: 14px; }
+.cs-app .cs-sent { border-style: dashed; }
+.cs-app .cs-dock { flex: 0 1 auto; max-width: 100%; }
+.cs-app .cs-canvas { align-self: stretch; flex: 1 1 auto; border: 0; border-radius: 0; box-shadow: none; }
+/* When the window is too narrow for both, the canvas goes first and spans the width. */
+@media (max-width: 1000px) {
+  .cs-app .cs-dock { order: -1; flex-basis: 100%; border-left: 0; border-bottom: 1px solid var(--host-line); background: var(--host-surface); }
+  .cs-app .cs-canvas { align-self: center; }
+  .cs-app .cs-chat { min-height: 0; }
+}
 .cs-explain-h { display: flex; align-items: center; gap: 12px; font-family: var(--mono, monospace); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--teal); }
 .cs-explain-h i { flex: 1; height: 1px; background: var(--line-strong, #c9d2d9); }
 .cs-explain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }

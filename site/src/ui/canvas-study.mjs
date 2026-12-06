@@ -236,20 +236,35 @@ ${[520, 360].map((px) => `<button type="button" class="pill pill-night" data-act
 
 <div class="p-20 d-flex col gap-20">
 
-<div class="cs-app" role="group" aria-label="Simulated Copilot app with the SPI Watch canvas open">
-<div class="cs-app-bar" aria-hidden="true"><span class="cs-dots"><i></i><i></i><i></i></span><span class="fw-600">GitHub Copilot</span><span>· SPI Watch canvas open</span></div>
-<div class="cs-app-body">
+<div class="cp-window cs-app" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
+<div class="cs-app-row">
 
-<div class="cs-chat">
-<div class="d-iflex ai-center gap-6 mono fs-12 c-copilot-deep fw-600">${icon('sparkle', 13)}Copilot conversation · owned by host · sample data</div>
-<div class="as-end mw-85pct bg-paper-2 b-line r-10 p-8-12 fs-15">${e(chat.q(state.fork))}</div>
-<div class="mono fs-12 c-copilot-deep bg-copilot-tint b-copilot-line r-6 p-4-12 as-start">${icon('code', 12)} ${chat.tool} → ${first ? 'no reading yet' : `reading of ${at(reading)}`}</div>
-<div class="fs-15 mw-90pct">${e(chat.a[sc](state.fork))}</div>
-<div class="fs-14 c-teal fw-600">${first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, swept ${at(reading)}.`}</div>
-${state.sent ? '<div class="b-dash-amber bg-amber-tint c-amber-ink r-10 p-12 fs-14"><b>Your question and its evidence would arrive here.</b> How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>' : ''}
-<div class="mt-auto b-line-strong bg-paper r-10 p-12 fs-14 c-muted">The app's own message box. SPI Watch never adds a second one.</div>
+<div class="cp-chat cs-chat">
+<div class="cp-head" aria-hidden="true"><span class="cp-dots"><i></i><i></i><i></i></span>${icon('panel', 14)}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('fork', 13, 'cp-branch')}SPI triage</span></div>
+<div class="cp-thread">
+<div class="cp-msg-user">${e(chat.q(state.fork))}</div>
+<div class="cp-tool">${icon('code', 12)}${chat.tool} → ${first ? 'no reading yet' : `reading of ${at(reading)}`}</div>
+<div class="cp-answer"><p>${e(chat.a[sc](state.fork))}</p></div>
+<div class="fs-12 cs-note fw-600">${first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, swept ${at(reading)}.`}</div>
+${state.sent ? '<div class="cp-msg-user cs-sent"><b>Your question and its packed evidence would arrive here, as your message.</b> How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>' : ''}
+</div>
+<div class="cp-composer" aria-hidden="true">
+<div class="cp-input">
+<span class="cp-placeholder">Delegate a task. Use / …</span>
+<div class="d-flex ai-center gap-8">${icon('plus', 14)}<span class="fx-1-1-auto"></span>${icon('mic', 14)}<span class="cp-send">${icon('arrowUp', 13)}</span></div>
+</div>
+<div class="cp-modes">${icon('github', 11)}Copilot Fusion<span>Autopilot</span></div>
+</div>
 </div>
 
+<div class="cp-canvas cs-dock">
+<div class="cp-tabs" aria-hidden="true">
+<span class="cp-tab">${icon('list', 13)}<span>Overview</span></span>
+<span class="cp-tab">${icon('book', 13)}<span>Library</span></span>
+<span class="cp-tab">${icon('clock', 13)}<span>Automations</span></span>
+<span class="cp-tab cp-tab-on">${brandMark(14)}<span>SPI Watch</span></span>
+<span class="cp-tab-add">${icon('plus', 13)}</span>
+</div>
 <div class="cs-canvas cs-w${state.width}${narrow ? ' cs-narrow' : ''}">
 
 <div class="d-flex wrap gap-4-12 ai-center jc-between p-10-14 bb-host-line">
@@ -270,6 +285,7 @@ ${VIEWS[place](state, ctx)}
 <button type="button" data-act="sweep" class="cs-sweep${first ? ' busy' : ''}"${first ? ' aria-disabled="true"' : ''}>Sweep now</button>
 </div>
 
+</div>
 </div>
 </div>
 </div>

@@ -38,15 +38,15 @@ export function body() {
 <div class="cp-msg-user cp-a-user">What's blocked today?</div>
 <div class="cp-stack">
 <div class="cp-working cp-a-work" aria-hidden="true">Working<i></i><i></i><i></i></div>
-<div class="cp-tool cp-a-tool">${icon('code', 12)}spi_brief → rev 42</div>
+<div class="cp-tool cp-a-tool">${icon('code', 12)}spi_brief → reading of 09:41</div>
 </div>
 <div class="cp-answer">
-<p class="cp-a-ans1">At least <strong>2 forks</strong> are blocked:</p>
+<p class="cp-a-ans1"><strong>2 forks</strong> are blocked:</p>
 <ul>
 <li class="cp-a-ans2"><strong>entitlements</strong>: upstream sync halted</li>
 <li class="cp-a-ans3"><strong>storage</strong>: integration checks failed</li>
 </ul>
-<p class="cp-a-ans4">GitLab sign-in expired overnight, so upstream is unread and the count is a lower bound (<strong>2+</strong>).</p>
+<p class="cp-a-ans4">GitLab sign-in expired overnight, so upstream is unread. Both halts are GitHub facts; the to-do count is a lower bound (<strong>3+</strong>).</p>
 </div>
 </div>
 <div class="cp-composer" aria-hidden="true">
@@ -68,11 +68,11 @@ export function body() {
 <div class="fx-1-1-auto bg-white c-ink p-18 d-flex col gap-12 fs-13">
 <div class="d-flex jc-between ai-center gap-8">
 <span class="d-iflex ai-center gap-8 fw-700">${brandMark(20)}SPI Watch</span>
-<span class="mono fs-11 c-muted bg-paper b-line r-pill p-2-9 cp-a-rev">rev 42 · swept 2m ago</span>
+<span class="mono fs-11 c-muted bg-paper b-line r-pill p-2-9 cp-a-rev">swept 09:41</span>
 </div>
-<div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Today</span><span class="p-6-0">Service</span><span class="p-6-0">Env</span><span class="p-6-0">Upstream</span><span class="p-6-0">Evidence</span></div>
+<div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Today</span><span class="p-6-0">Environment</span><span class="p-6-0">Upstream</span></div>
 <div class="d-flex jc-between ai-center gap-8">
-<div class="mono fs-12 d-flex ai-center gap-8"><span class="bg-red-tint c-red fw-700 r-6 p-2-9">2+ blocked</span><span class="c-muted">3+ to do</span></div>
+<div class="mono fs-12 d-flex ai-center gap-8"><span class="bg-red-tint c-red fw-700 r-6 p-2-9">2 blocked</span><span class="c-muted">3+ to do</span></div>
 <span class="mono fs-11 bg-amber-tint c-amber-deep b-dash-amber-line r-6 p-2-9 fw-600">1 source unread</span>
 </div>
 <div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>entitlements</strong> · Sync halted<div class="c-muted fs-12">Stopped · GitHub read 2m ago</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
