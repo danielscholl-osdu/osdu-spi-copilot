@@ -14,7 +14,7 @@ export const page = {
 export function body() {
   return `<section class="mw-1120 mx-auto p-28-32-16 d-flex col gap-12">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('panel', 14)}Product &amp; Design · Canvas Study</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02">The SPI Watch canvas beside Copilot chat</h1>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">Try the SPI Watch canvas</h1>
 </section>
 
 <section class="mw-1120 mx-auto p-0-32-40" data-ui="canvas-study">

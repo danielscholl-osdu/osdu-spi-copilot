@@ -114,15 +114,14 @@ ${SIDE[0].map(([ic, label]) => `<span class="cs-sl">${icon(ic, 14)}${label}</spa
 <span class="cs-sh">Sessions</span><span class="cs-sl">${icon('list', 14)}Chats</span><span class="cs-sl">${icon('list', 14)}SPI triage</span>
 </div></div>` : '';
   const [lookTitle, lookPoints] = LOOK[sc];
-  return `<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><b>What the product would do</b>${e(state.notice || 'Press any control in the pane and this line says what the real one would do. The window buttons work too.')}</div>
-<div class="cs-study b-ink r-14 bg-paper-2">
+  return `<div class="cs-study b-ink r-14 bg-paper-2">
 
 <div class="cs-brief">
 <div class="cs-brief-l">
 <div class="d-flex wrap gap-8 ai-center" role="group" aria-label="Reading state">
 ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act="scenario" data-arg="${id}" aria-pressed="${sc === id}">${READING[id].label}</button>`).join('')}
 </div>
-<div class="mono fs-12 c-amber-bright">Simulated · sample data · not connected</div>
+<div class="mono fs-12 c-amber-bright">Interactive mock · sample data</div>
 </div>
 <div class="cs-brief-r">
 <div class="cs-brief-t">${e(lookTitle)}</div>
@@ -131,6 +130,7 @@ ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act=
 </div>
 
 <div class="cs-stage">
+${state.notice ? `<div class="cs-toast" role="status"><b>In the product</b>${e(state.notice)}</div>` : '<div role="status"></div>'}
 
 <div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
