@@ -588,8 +588,19 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-w760 { width: 100%; max-width: 760px; }
 .cs-app .cs-w760 { align-self: center; }
 .cs-full .cs-chat { display: none; }
-.cs-full .cs-dock { flex: 1 1 100%; border-left: 0; background: var(--host-surface); }
-.cs-tabs-lead { display: inline-flex; margin-right: 10px; }
+.cs-full .cs-dock { flex: 1 1 0; min-width: 0; border-left: 0; background: var(--host-surface); }
+.cs-tabs-lead { display: inline-flex; align-items: center; gap: 12px; margin-right: 10px; }
+.cs-wb { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--host-muted); cursor: pointer; }
+.cs-wb:hover { background: var(--host-line); color: var(--host-ink); }
+.cs-side { flex: 0 0 168px; display: flex; flex-direction: column; gap: 14px; padding: 12px 10px; border-right: 1px solid var(--host-line); background: var(--host-surface); color: var(--host-ink); font-size: 13px; }
+.cs-side-h { display: flex; align-items: center; gap: 12px; min-height: 24px; padding-left: 4px; }
+.cs-side > div:last-child { display: flex; flex-direction: column; gap: 2px; }
+.cs-sl { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-sl svg { flex: none; color: var(--host-muted); }
+.cs-sl.on { background: var(--host-line); font-weight: 500; }
+.cs-sh { padding: 14px 8px 4px; font-size: 12px; color: var(--host-muted); }
+.cs-app .cp-head .cs-tabs-end { padding-left: 0; }
+@media (max-width: 1000px) { .cs-side { display: none; } }
 .cs-tabs-end { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; padding-left: 8px; }
 .cs-top { flex: none; padding: 14px 16px 0; }
 .cs-app .cs-body { padding: 0 16px 28px; scrollbar-gutter: stable; }

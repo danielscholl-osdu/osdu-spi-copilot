@@ -8,11 +8,18 @@ import { brandMark, icon } from './icons.mjs';
 // A drawing of the canvas (docs/visual-design.md), not the extension. All data is illustrative.
 
 const SCENARIOS = ['first', 'partial', 'calm', 'busy'];
-const WIDTHS = [[372, 'Docked · 372 px'], [760, 'Full screen']];
 
 const winIcon = (d) => `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const EXPAND = 'M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9';
 const COLLAPSE = 'M13 7H9V3M9 7l4.5-4.5M3 9h4v4M7 9l-4.5 4.5';
+
+const winBtn = (act, arg, label, inner) => `<button type="button" class="cs-wb" data-act="${act}" data-arg="${arg}" title="${label}" aria-label="${label}">${inner}</button>`;
+const SIDE_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg>';
+const PANE_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M10 2.5v11"/></svg>';
+
+const SIDE = [
+  [['plus', 'New'], ['fork', 'Pull requests'], ['stop', 'Issues'], ['layers', 'Dashboards'], ['clock', 'Automations'], ['code', 'Customize']],
+];
 
 const CHAT = {
   q: 'What needs me in SPI today?',
@@ -40,15 +47,16 @@ const COMMITS = [
 ];
 
 export const initial = {
-  scenario: 'calm', width: 372, tab: 'inbox', station: '', up: '', timeline: false, sources: false,
+  scenario: 'calm', pane: 'docked', side: false, tab: 'inbox', station: '', up: '', timeline: false, sources: false,
   open: {}, fold: {}, asked: {}, question: '', progress: null, notice: '',
 };
 
 const flip = (map, key, fallback = false) => ({ ...map, [key]: !(map[key] ?? fallback) });
 
 export const actions = {
-  scenario: (state, id) => ({ ...initial, scenario: id, width: state.width }),
-  width: (state, px) => ({ ...state, width: Number(px) }),
+  scenario: (state, id) => ({ ...initial, scenario: id, pane: state.pane, side: state.side }),
+  pane: (state, pane) => ({ ...state, pane }),
+  side: (state) => ({ ...state, side: !state.side }),
   tab: (state, tab) => ({ ...state, tab, sources: false, up: '', notice: '' }),
   station: (state, key) => ({ ...state, station: state.station === key ? '' : key, up: '', notice: '' }),
   up: (state, stage) => ({ ...state, up: state.up === stage ? '' : stage, sources: false, notice: '' }),
@@ -98,8 +106,15 @@ export function start({ root, dispatch, getState }) {
 export function render(state) {
   const sc = state.scenario;
   const d = READING[sc];
-  const narrow = state.width < 480;
-  const full = !narrow;
+  const full = state.pane === 'full';
+  const closed = state.pane === 'closed';
+  const narrow = !full;
+  const lead = `<span class="cp-dots" aria-hidden="true"><i></i><i></i><i></i></span>${winBtn('side', '', state.side ? 'Hide the sidebar' : 'Show the sidebar', SIDE_ICON)}`;
+  const side = state.side ? `<div class="cs-side"><div class="cs-side-h">${lead}</div><div aria-hidden="true">
+${SIDE[0].map(([ic, label]) => `<span class="cs-sl">${icon(ic, 14)}${label}</span>`).join('')}
+<span class="cs-sh">Projects</span><span class="cs-sl on">${icon('fork', 14, 'cp-branch')}Azure SPI</span>
+<span class="cs-sh">Sessions</span><span class="cs-sl">${icon('list', 14)}Chats</span><span class="cs-sl">${icon('list', 14)}SPI triage</span>
+</div></div>` : '';
   const [lookTitle, lookPoints] = LOOK[sc];
   return `<div class="cs-study b-ink r-14 bg-paper-2">
 
@@ -110,9 +125,6 @@ export function render(state) {
 <span class="fs-14 c-mist-2">Reading</span>
 ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act="scenario" data-arg="${id}" aria-pressed="${sc === id}">${READING[id].label}</button>`).join('')}
 </div>
-<div class="d-flex wrap gap-8 ai-center" role="group" aria-label="Pane width">
-<span class="fs-14 c-mist-2">Pane</span>
-${WIDTHS.map(([px, label]) => `<button type="button" class="pill pill-night" data-act="width" data-arg="${px}" aria-pressed="${state.width === px}">${label}</button>`).join('')}
 </div>
 </div>
 </div>
@@ -121,9 +133,9 @@ ${WIDTHS.map(([px, label]) => `<button type="button" class="pill pill-night" dat
 
 <div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
-
+${side}
 <div class="cp-chat cs-chat">
-<div class="cp-head" aria-hidden="true"><span class="cp-dots"><i></i><i></i><i></i></span>${icon('panel', 14)}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('fork', 14, 'cp-branch')}Azure SPI</span></div>
+<div class="cp-head">${state.side ? '' : lead}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600" aria-hidden="true">${icon('fork', 14, 'cp-branch')}Azure SPI</span>${closed ? `<span class="cs-tabs-end">${winBtn('pane', 'docked', 'Open the canvas pane', PANE_ICON)}</span>` : ''}</div>
 <div class="cp-thread cs-thread">
 <div class="cp-msg-user">${e(CHAT.q)}</div>
 <div class="cs-model">${icon('sparkle', 13)}<span>Copilot Fusion selected <b>GPT-6 Luna</b> since the task has low complexity.</span></div>
@@ -139,17 +151,17 @@ ${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b>
 </div>
 </div>
 
-<div class="cp-canvas cs-dock">
-<div class="cp-tabs" aria-hidden="true">
-${full ? `<span class="cp-dots cs-tabs-lead"><i></i><i></i><i></i></span><span class="cs-tabs-lead">${icon('panel', 14)}</span>` : ''}
-<span class="cp-tab">${icon('list', 13)}<span>Overview</span></span>
-<span class="cp-tab">${icon('book', 13)}<span>Library</span></span>
-${full ? `<span class="cp-tab">${icon('clock', 13)}<span>Automations</span></span>` : ''}
-<span class="cp-tab cp-tab-on">${brandMark(14)}<span>SPI Watch</span></span>
-<span class="cp-tab-add">${icon('plus', 13)}</span>
-<span class="cs-tabs-end">${winIcon(full ? COLLAPSE : EXPAND)}${icon('panel', 14)}</span>
+${closed ? '' : `<div class="cp-canvas cs-dock">
+<div class="cp-tabs">
+${full && !state.side ? `<span class="cs-tabs-lead">${lead}</span>` : ''}
+<span class="cp-tab" aria-hidden="true">${icon('list', 13)}<span>Overview</span></span>
+<span class="cp-tab" aria-hidden="true">${icon('book', 13)}<span>Library</span></span>
+${full ? `<span class="cp-tab" aria-hidden="true">${icon('clock', 13)}<span>Automations</span></span>` : ''}
+<span class="cp-tab cp-tab-on" aria-hidden="true">${brandMark(14)}<span>SPI Watch</span></span>
+<span class="cp-tab-add" aria-hidden="true">${icon('plus', 13)}</span>
+<span class="cs-tabs-end">${winBtn('pane', full ? 'docked' : 'full', full ? 'Dock the canvas beside the chat' : 'Make the canvas full screen', winIcon(full ? COLLAPSE : EXPAND))}${winBtn('pane', 'closed', 'Close the canvas pane', PANE_ICON)}</span>
 </div>
-<div class="cs-canvas cs-w${state.width}">
+<div class="cs-canvas cs-w${full ? 760 : 372}">
 <div class="cs-top">
 ${canvasTop(state, d, narrow)}
 </div>
@@ -157,13 +169,13 @@ ${canvasTop(state, d, narrow)}
 ${canvasBody(state, d)}
 </div>
 </div>
-</div>
+</div>`}
 
 </div>
 </div>
 
 <div class="cs-explain-h"><span>About this view</span><i></i><span class="c-muted">not part of the app</span></div>
-<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do.')}</div>
+<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do. The window buttons work too: sidebar, full screen and close.')}</div>
 <div class="cs-explain-grid">
 <div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
 <div class="mono fs-12 c-teal upper ls-06">What to look at: ${e(d.label)}</div>

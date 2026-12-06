@@ -15,7 +15,7 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-32 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('panel', 14)}Product &amp; Design · Canvas Study</span><span class="mono fs-12 r-pill p-3-10 bg-white b-line c-soft">Interactive v0.9 mockup</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">The SPI Watch canvas beside Copilot chat</h1>
-<p class="m-0 fs-19 c-soft">A status rail on top, an inbox below. Switch the reading, tap a tile, open a card.</p>
+<p class="m-0 fs-19 c-soft">A status rail on top, an inbox below. Switch the reading, tap a tile, open a card. The window buttons work too.</p>
 </section>
 
 <section class="mw-1120 mx-auto p-0-32-40" data-ui="canvas-study">
@@ -40,7 +40,7 @@ ${render(initial)}
 <div class="d-flex wrap gap-12 ai-center"><h2 class="m-0 fs-26 ls-n01">What this mockup still cannot prove</h2><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Unproven</span></div>
 <ul class="m-0 pl-20 d-flex col gap-8 c-soft">
 <li><b>Dark mode.</b> We have only inspected the Copilot app's host tokens in light mode so far. Dark mode gets verified in Slice 3.</li>
-<li><b>Pane widths.</b> We draw the pane docked at 372 px and full screen. The app's true minimum width is measured in Slice 3, and full screen keeps the docked layout in a centered column.</li>
+<li><b>Pane widths.</b> We draw the pane docked at 372 px and full screen; the window's own buttons switch between them. The app's true minimum width is measured in Slice 3, and full screen keeps the docked layout in a centered column.</li>
 <li><b>Live host typography and colors.</b> The real extension inherits CSS tokens from Copilot. This page uses close stand-ins.</li>
 <li><b>Chat handoff appearance.</b> One plain message send succeeded in probing; how Ask Copilot packs evidence into the chat is settled at Slice 6.</li>
 <li><b>Busy at fleet scale.</b> The busy reading has six cards and nine open merge requests. A day with twenty cards, or the fleet's ninety merge requests, is untested.</li>
