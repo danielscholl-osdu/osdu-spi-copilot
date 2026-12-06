@@ -58,7 +58,7 @@ packages/
   collect/      copied collectors, sweep, GraphQL budget, exec port and redaction
   store/        SQLite, migrations, leases, sweep checkpoints, snapshots, drafts
   extension/    joinSession, tools, canvas, commands, Send, loopback server
-  renderer/     v0.9 canvas and copied watch store; React; Vite
+  renderer/     canvas and copied watch store; React; Vite
   testkit/      fake SDK, dev host, recorded exec, theme fixtures
 fixtures/       copied golden snapshots and recorded exec captures
 tests/          integration (L2), ui (L3), runtime (L4), host (L5/L6 sheets)

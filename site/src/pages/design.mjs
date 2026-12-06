@@ -68,7 +68,7 @@ export function body() {
 </div>
 <div aria-hidden="true" class="d-flex ai-center c-muted">${icon('arrowRight', 20)}</div>
 <div class="fx-1_2-1-220 minw-0 d-flex col gap-10">
-<div class="fx-1 bg-white b-line r-12 p-14-20"><div class="d-iflex ai-center gap-6 fw-700">${icon('panel', 15, 'c-azure')}The canvas</div><div class="c-soft fs-15">The panel beside chat renders rev 42.</div><div class="mono fs-12 c-muted mt-6">React, written for the v0.9 design</div></div>
+<div class="fx-1 bg-white b-line r-12 p-14-20"><div class="d-iflex ai-center gap-6 fw-700">${icon('panel', 15, 'c-azure')}The canvas</div><div class="c-soft fs-15">The panel beside chat renders rev 42.</div><div class="mono fs-12 c-muted mt-6">React, written fresh for this design</div></div>
 <div class="fx-1 bg-copilot-tint b-copilot-line r-12 p-14-20"><div class="d-iflex ai-center gap-6 fw-700 c-copilot-deep">${icon('sparkle', 15)}Copilot tools</div><div class="c-soft fs-15">Chat answers cite the same rev 42.</div></div>
 </div>
 </section>

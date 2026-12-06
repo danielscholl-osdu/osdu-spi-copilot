@@ -4,7 +4,7 @@
 
 It is also an experiment: how far can a Copilot canvas extension be pushed, and can a factory of AI agents build it, with one person deciding intent and approving outcomes?
 
-**Status:** planning and design (design v0.9). No product code yet.
+**Status:** planning and design. No product code yet.
 
 ## Where to read
 
