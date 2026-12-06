@@ -114,7 +114,8 @@ ${SIDE[0].map(([ic, label]) => `<span class="cs-sl">${icon(ic, 14)}${label}</spa
 <span class="cs-sh">Sessions</span><span class="cs-sl">${icon('list', 14)}Chats</span><span class="cs-sl">${icon('list', 14)}SPI triage</span>
 </div></div>` : '';
   const [lookTitle, lookPoints] = LOOK[sc];
-  return `<div class="cs-study b-ink r-14 bg-paper-2">
+  return `<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do. The window buttons work too: sidebar, full screen and close.')}</div>
+<div class="cs-study b-ink r-14 bg-paper-2">
 
 <div class="bg-ink c-mist-3 p-14-20 d-flex col gap-12">
 <div class="mono fs-13 c-amber-bright">Canvas study · simulated Copilot app · illustrative fleet data · not connected to GitHub, GitLab or Copilot</div>
@@ -129,7 +130,6 @@ ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act=
 
 <div class="p-20 d-flex col gap-20">
 
-<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do. The window buttons work too: sidebar, full screen and close.')}</div>
 <div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
 ${side}
