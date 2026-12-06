@@ -1,5 +1,6 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
+import { REPO } from '../layout.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
 
@@ -24,11 +25,11 @@ const SESSION = [
   ['The app’s built-in Node 24 runtime with SQLite included. You ship plain JavaScript and serve your page to localhost only.', 'Observed', 'Observed'],
   ['Installing locally from a folder, with user approval.', 'Observed', 'Observed'],
   ['Shipping inside a plugin, listed in a marketplace such as Awesome Copilot.', 'Documented', 'Documented'],
-  ['Installing from your organization’s own private marketplace.', 'Open', 'Open'],
+  ['Installing from your organization’s own private marketplace.', 'Documented, untested', 'Open'],
   ['Organizations can restrict extensions to an approved plugin list.', 'Documented', 'Documented'],
   ['Answering a tool call with no canvas open. Seen in the headless CLI only; not yet verified in the desktop app with the panel closed.', 'Seen in CLI only', 'Open'],
   ['Hooks that run at session start (requires an extension that starts eagerly).', 'Documented', 'Documented'],
-  ['Slash commands and custom workflows.', 'Open', 'Open'],
+  ['Slash commands and custom workflows.', 'Documented', 'Documented'],
   ['Putting your content into chat. One plain send was accepted; structured evidence delivery is still open.', 'Open', 'Open'],
 ];
 
@@ -49,14 +50,14 @@ const GH = 'https://github.com/';
 const TRAIL = [
   { step: '01 Learn', title: 'What a canvas is', text: 'Where one lives, and how /create-canvas scaffolds one in a session.',
     src: [['docs.github.com', 'https://docs.github.com/en/copilot/how-tos/github-copilot-app/working-with-canvas-extensions']] },
-  { step: '02 Code', title: 'The SDK source', text: 'joinSession and createCanvas. The same typings ship inside the app.',
-    src: [['copilot-sdk · canvas.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/canvas.ts']] },
-  { step: '03 Read', title: 'Two real canvases', text: 'Sentry Triage is small and complete. Azure DevOps is production grade, with tests, on the tier open to you.',
+  { step: '02 Code', title: 'The SDK source', text: 'joinSession and createCanvas, plus the schema for extension.json. The same typings ship inside the app.',
+    src: [['copilot-sdk · extension.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/extension.ts'], ['extension.json schema', 'https://unpkg.com/@microsoft/copilot-sdk@2.0.8/dist/extension-manifest.schema.json']] },
+  { step: '03 Read', title: 'Two real canvases', text: 'Sentry Triage is small and complete. Azure DevOps is larger, with tests, and still a preview. Both run on the tier open to you.',
     src: [['sentry-triage', GH + 'github/awesome-copilot/tree/main/extensions/sentry-triage'], ['azure-devops-copilot-plugin', GH + 'microsoft/azure-devops-copilot-plugin']] },
-  { step: '04 Ship', title: 'Get it listed', text: 'A canvas ships inside a plugin. Listing is a pull request to Awesome Copilot that runs canvas checks.',
-    src: [['CONTRIBUTING.md', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions']] },
+  { step: '04 Ship', title: 'Get it listed', text: 'A canvas ships inside a plugin. Source in Awesome Copilot arrives by pull request; a plugin in your own repository, by review issue.',
+    src: [['CONTRIBUTING.md', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions'], ['Plugin marketplaces', 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces']] },
 ];
-const MISSING = ['Manifest schema', 'API reference', 'Publishing guide'];
+const MISSING = ['API reference', 'Canvas authoring guide'];
 
 function view() {
   return { session: SESSION.map(line), app: APP.map(line), terms: TERMS, trail: TRAIL };
@@ -68,10 +69,10 @@ export function body() {
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}Architecture &amp; Platform · Capabilities</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">What an external developer can ship in the GitHub Copilot app today</h1>
 <p class="m-0 fs-19 c-soft">Before writing the architecture, we probed the running desktop app, read the first-party plugins bundled inside it, and checked what GitHub has published. The short answer: a canvas panel beside a conversation is open to outside developers (once approved by the user and permitted by their org), while app-wide sidebar extensions were closed on our test account.</p>
-<div class="mono fs-13 c-muted">Probed on Copilot desktop 1.6.1 (Windows) · bundle inspected on 1.5.0 and rechecked on 1.6.2 (macOS) · public sources checked Dec 2026</div>
+<div class="mono fs-13 c-muted">Probed on Copilot desktop 1.6.1 (Windows) · bundle inspected on 1.5.0, catalog rechecked on 1.6.2 (macOS)</div>
 <div class="d-flex wrap gap-8-18 fs-14 c-soft ai-center">
 <span><span class="mono fs-12 r-pill p-2-9 bg-teal-tint c-teal-deep">Observed</span> verified live in the app</span>
-<span><span class="mono fs-12 r-pill p-2-9 bg-white c-soft b-line-strong">Documented</span> stated in the SDK, the app bundle or public source</span>
+<span><span class="mono fs-12 r-pill p-2-9 bg-white c-soft b-line-strong">Documented</span> stated in the SDK, the app bundle, or public sources</span>
 <span><span class="mono fs-12 r-pill p-2-9 bg-amber-tint c-amber-deep">Open</span> still untested in the app</span>
 </div>
 </section>
@@ -97,13 +98,13 @@ ${v.app.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-li
 
 <section class="bg-ink c-mist-3">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Three assumptions we got wrong</h2><span class="mono fs-12 r-pill p-3-10 bg-night-2 b-night-line c-mist-2">Read from app bundle and public source</span></div>
+<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Three assumptions we got wrong</h2><span class="mono fs-12 r-pill p-3-10 bg-night-2 b-night-line c-mist-2">Read from app bundle and public sources</span></div>
 <div class="d-grid cols-fit-280 gap-16">
-<div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">All first-party panels are app extensions.</div><div class="fw-700 fs-18 m-8-0">Only Azure DevOps is.</div><div class="c-mist-2 fs-15">The internal app-extension catalog has exactly one entry. Its public plugin runs on the session tier.</div></div>
+<div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">All first-party panels are app extensions.</div><div class="fw-700 fs-18 m-8-0">Only Azure DevOps is.</div><div class="c-mist-2 fs-15">The internal app-extension catalog has exactly one entry. A separate public Azure DevOps plugin runs on the session tier.</div></div>
 <div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">Word, Excel, and PowerPoint rely on private APIs.</div><div class="fw-700 fs-18 m-8-0">They are ordinary session extensions.</div><div class="c-mist-2 fs-15">They run on the same tier available to outside developers, using mostly public SDK calls.</div></div>
 <div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">PDF preview is a reusable extension.</div><div class="fw-700 fs-18 m-8-0">It is built directly into the app shell.</div><div class="c-mist-2 fs-15">External extensions cannot embed or reuse it.</div></div>
 </div>
-<p class="m-0 c-azure-light fw-600">Bottom line: building a rich, document-grade operational panel does not require the closed app-extension tier; Azure DevOps shows it in public source. That is the opening SPI Watch builds on.</p>
+<p class="m-0 c-azure-light fw-600">Bottom line: building a rich, document-grade operational panel does not require the closed app-extension tier. That is the opening SPI Watch builds on.</p>
 </div>
 </section>
 
@@ -111,7 +112,7 @@ ${v.app.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-li
 <div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Patterns worth adopting from first-party plugins</h2><span class="mono fs-12 r-pill p-3-10 bg-white c-soft b-line-strong">Read from app bundle</span></div>
 <div class="d-grid cols-fit-240 gap-16">
 <div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Excel</div><div class="fw-700 fs-18 m-6-0">Stage first, let the user send</div><div class="c-soft fs-15">A selected range lands in the chat composer as a chip that the user reviews and submits explicitly.</div></div>
-<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Azure DevOps</div><div class="fw-700 fs-18 m-6-0">Locked-down localhost webview</div><div class="c-soft fs-15">The canvas serves a local web page bound only to this machine, with strict checks on every request.</div><a class="mono fs-12 d-block mt-8" href="https://github.com/microsoft/azure-devops-copilot-plugin">Read the source</a></div>
+<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Azure DevOps</div><div class="fw-700 fs-18 m-6-0">Locked-down localhost webview</div><div class="c-soft fs-15">The canvas serves a local web page bound only to this machine, with strict checks on every request.</div><a class="mono fs-12 d-block mt-8" href="https://github.com/microsoft/azure-devops-copilot-plugin">Same checks in its public plugin</a></div>
 <div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Word</div><div class="fw-700 fs-18 m-6-0">Agent tools drive the panel</div><div class="c-soft fs-15">A tool call can open or refresh the canvas so chat answers and the visible panel stay aligned.</div></div>
 <div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From the host · light mode observed</div><div class="fw-700 fs-18 m-6-0">Inherit host theme variables</div><div class="c-soft fs-15">The host documents 305 color and font tokens. The 12 we tested arrived when inline styles were permitted; dark mode is untested.</div></div>
 </div>
@@ -129,10 +130,10 @@ ${v.terms.map((t) => `<div class="b-line bg-paper r-12 p-18 d-flex col gap-8"><d
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
 <div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">The trail to build one yourself</h2><span class="mono fs-12 r-pill p-3-10 bg-white c-soft b-line-strong">Public sources · checked Dec 2026</span></div>
-<p class="m-0 c-soft">GitHub publishes no authoring reference for canvas extensions. These four public sources, in order, cover most of what one would.</p>
+<p class="m-0 c-soft">GitHub publishes no single reference for building a canvas. Four steps, in reading order, cover most of it.</p>
 <div class="tr-trail">
 ${v.trail.map((s) => `<div class="tr-step"><span class="tr-n">${e(s.step)}</span><div class="fw-700 fs-18">${e(s.title)}</div><div class="c-soft fs-15">${e(s.text)}</div><div class="tr-src">${s.src.map(([label, href]) => `<a href="${e(href)}">${e(label)}</a>`).join('')}</div></div>`).join('')}
 </div>
-<div class="tr-gap"><span class="fw-600">Not published anywhere</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">This page fills those gaps from the SDK source and the app bundle.</span></div>
+<div class="tr-gap"><span class="fw-600">Not published by GitHub</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">Our <a href="${REPO}/blob/main/docs/research.md#6-public-sources">research notes</a> fill them from the SDK source and the app bundle.</span></div>
 </section>`;
 }

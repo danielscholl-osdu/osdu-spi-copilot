@@ -51,7 +51,7 @@ The build fails on a broken internal link or anchor.
 - **Brand color bridge:** GitHub Primer neutrals for chrome, OSDU deep petrol and emerald for
   domain identity and verified states, Azure blue for links and primary actions, and Copilot
   violet sparingly for chat, agent tools, and AI model seats.
-- **Solid means read, saved, or built. Dashed means not read, refused, or not built yet.**
+- **Solid means read, saved, or built. Dashed means not read, refused, not published, or not built yet.**
 - **Amber** means partial or unknown for evidence; elsewhere it marks a human approval gate.
   Red is for a stop. Emerald teal is for what holds.
 - **Monospace** is for evidence and its labels: counts, revisions, timestamps, and tags.

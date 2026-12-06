@@ -4,7 +4,7 @@
 
 This document distills what we learned before writing SPI Watch product code by probing the GitHub Copilot desktop host directly and inspecting the bundled first-party extensions inside the installed app. Treat it as a practical reference for what can be built today, how first-party teams build rich canvases, and where the platform draws hard lines.
 
-> **Versions inspected:** Host probes ran on Copilot desktop `1.6.1` (Windows, extension runtime `1.0.119-3`, embedded Node `v24.22.3`). Bundle inspection ran on `/Applications/GitHub Copilot.app` `1.5.0` (macOS arm64, Tauri 2 shell, bundled SDK CLI `1.0.115-7`, protocol v4). Because builds and OSes differ, every claim below notes whether it was directly observed in the host or bundle, documented by the SDK, or still unverified.
+> **Versions inspected:** Host probes ran on Copilot desktop `1.6.1` (Windows, extension runtime `1.0.119-3`, embedded Node `v24.22.3`). Bundle inspection ran on `/Applications/GitHub Copilot.app` `1.5.0` (macOS arm64, Tauri 2 shell, bundled SDK CLI `1.0.115-7`, protocol v4); `catalog.json` was rechecked on `1.6.2`. Because builds and OSes differ, every claim below notes whether it was directly observed in the host or bundle, documented by the SDK, or still unverified.
 
 ---
 
@@ -165,6 +165,7 @@ We now know the exact host theming mechanism from both host observation and bina
 | **Repo folder** | `.github/extensions/<name>/` (`project:<name>`) | Off by default in headless `copilot -p` mode |
 | **Session folder** | `<copilot-home>/session-state/<sessionId>/extensions/<name>/` | Documented in bundled `create-canvas` skill |
 | **Agent Plugin 1.0** | `plugin.json` + `com.github.copilot/extensions/<name>/extension.mjs` | First-party pattern (Word/Excel/PowerPoint); can bundle skills and MCP too |
+| **Public marketplace** | A plugin listed in a marketplace such as Awesome Copilot ([section 6](#6-public-sources)) | How a published plugin reaches users; not yet exercised |
 | **Private marketplace** | `.github/plugin/marketplace.json` | Org distribution; not yet exercised |
 | **Enterprise policy** | `strictPluginOnlyCustomization` | When set to `plugin_only`, standalone folder extensions are blocked and only approved plugins run |
 
@@ -182,15 +183,16 @@ We now know the exact host theming mechanism from both host observation and bina
 
 ## 6. Public sources
 
-GitHub publishes no authoring reference for canvas extensions: no manifest schema, no API reference, no publishing guide. Sections 2 to 4 fill that gap from the SDK and the app bundle. These public sources cover the rest, checked December 2026:
+GitHub publishes no single reference for building a canvas: no API reference and no canvas authoring guide. The SDK package does ship a JSON schema for `extension.json`, and GitHub documents plugin marketplaces in general. Sections 2 to 4 fill the gap from the SDK and the app bundle. These public sources cover the rest, checked December 2026:
 
 | Source | What it gives you |
 |---|---|
 | [docs.github.com: Working with canvas extensions](https://docs.github.com/en/copilot/how-tos/github-copilot-app/working-with-canvas-extensions) | Where a canvas lives (`.github/extensions` or `~/.copilot/extensions`) and the `/create-canvas` skill. A how-to, not a reference |
-| [microsoft/copilot-sdk](https://github.com/microsoft/copilot-sdk) | The SDK source. `nodejs/src/canvas.ts` and `nodejs/src/extension.ts` define `joinSession` and `createCanvas`; the same typings ship in the app at `Contents/Resources/copilot-sdk/` |
+| [microsoft/copilot-sdk](https://github.com/microsoft/copilot-sdk) | The SDK source. `nodejs/src/canvas.ts` and `nodejs/src/extension.ts` define `createCanvas` and `joinSession`; the same typings ship in the app at `Contents/Resources/copilot-sdk/`. The npm package `@microsoft/copilot-sdk` ships [`extension-manifest.schema.json`](https://unpkg.com/@microsoft/copilot-sdk@2.0.8/dist/extension-manifest.schema.json), the build-time schema for `extension.json` |
 | [awesome-copilot `extensions/sentry-triage`](https://github.com/github/awesome-copilot/tree/main/extensions/sentry-triage) | A small, complete session canvas: loopback server, external API client, settings, hand-off to Copilot |
-| [microsoft/azure-devops-copilot-plugin](https://github.com/microsoft/azure-devops-copilot-plugin) | Azure DevOps as a public session extension (`joinSession` + `createCanvas`), with its UI modules and Vitest/DOM tests. The production-grade reference |
-| [awesome-copilot CONTRIBUTING: Adding Canvas Extensions](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions) | How to get listed: a canvas ships inside a plugin (`plugins/<id>/plugin.json`, `assets/preview.png`); a pull request runs the canvas validation workflow |
+| [microsoft/azure-devops-copilot-plugin](https://github.com/microsoft/azure-devops-copilot-plugin) | Azure DevOps as a public session extension (`joinSession` + `createCanvas`), with its UI modules and `node:test` tests (jsdom for DOM). The larger reference; its README marks it a preview, not supported for production |
+| [awesome-copilot CONTRIBUTING: Adding Canvas Extensions](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions) | How to get listed: a canvas ships inside a plugin (`plugins/<id>/plugin.json`, `assets/preview.png`); source kept in awesome-copilot arrives by pull request, which runs the canvas validation workflow; a plugin hosted in its own public GitHub repository goes through the external-plugin review issue instead of a pull request |
+| [docs.github.com: Create and share plugin marketplaces](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces) | Running your own marketplace, the route for an organization's private distribution |
 
 No public source was found for the Jira or Azure SRE Agent canvases in the app's Browse list.
 
