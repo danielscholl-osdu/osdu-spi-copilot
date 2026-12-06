@@ -269,7 +269,7 @@ ${state.sent ? '<div class="cp-msg-user cs-sent"><b>Your question and its packed
 
 <div class="d-flex wrap gap-4-12 ai-center jc-between p-10-14 bb-host-line">
 <div class="d-flex wrap gap-8 ai-center">${brandMark(20)}<span class="fw-700">SPI Watch</span><span class="c-host-muted">Azure SPI Services</span></div>
-<span class="host-mono fs-12 c-host-muted nowrap">${first ? 'no reading yet' : `swept ${at(reading)}`}</span>
+<div class="d-flex ai-center gap-4"><span class="host-mono fs-12 c-host-muted nowrap">${first ? 'first sweep · 4 of 11' : `swept ${at(reading)}`}</span><button type="button" data-act="sweep" class="cs-refresh${first ? ' busy' : ''}" aria-label="${first ? 'Sweep running' : 'Sweep now'}" title="${first ? 'Sweep running' : 'Sweep now'}"${first ? ' aria-disabled="true"' : ''}>${icon('refresh', 14)}</button></div>
 </div>
 
 <div class="cs-nav" role="group" aria-label="Canvas places">
@@ -280,10 +280,6 @@ ${PLACES.map(([id, label]) => `<button type="button" class="cs-place" data-act="
 ${VIEWS[place](state, ctx)}
 </div>
 
-<div class="d-flex wrap gap-6-12 ai-center jc-between p-8-14 bt-host-line bg-host-surface">
-<span class="c-host-muted">${first ? 'First sweep running · 4 of 11 areas' : 'Swept just now'}</span>
-<button type="button" data-act="sweep" class="cs-sweep${first ? ' busy' : ''}"${first ? ' aria-disabled="true"' : ''}>Sweep now</button>
-</div>
 
 </div>
 </div>

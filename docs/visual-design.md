@@ -19,12 +19,12 @@ The canvas should feel native to the Copilot app in typography, surfaces, focus 
 ```text
 GitHub Copilot app
 ┌────────────────┬───────────────────────────┬──────────────────────────────────┐
-│ App navigation │ Native conversation       │ SPI Watch canvas                 │
+│ App navigation │ Native conversation       │ SPI Watch · swept 09:41  ⟳       │
 │                │                           │ Place navigation                 │
 │                │ Question + evidence       │ Today / Service / Environment    │
 │                │ Tool activity             │ Rows expand here, in place       │
 │                │ Answer                    │ Evidence & Ask about this        │
-│                │ Native composer           │ Swept 2m ago · Sweep now         │
+│                │ Native composer           │                                  │
 └────────────────┴───────────────────────────┴──────────────────────────────────┘
 ```
 
@@ -71,12 +71,11 @@ In host probes, observed panel widths ranged from 791 to 924 CSS px at 1.5× dis
 
 Every page follows the same vertical rhythm:
 
-1. Compact identity bar: **SPI Watch**, active **profile** (wrapped or abbreviated below 600 px, never hidden), and current reading status.
+1. Compact identity bar: **SPI Watch**, active **profile** (wrapped or abbreviated below 600 px, never hidden), and current reading status: the last sweep time, or sweep progress while one runs, beside a small refresh button (**Sweep now**) at the right.
 2. Place navigation (`Today`, `Environment`, `Upstream`, `Evidence`). A Service page adds crumbs back to the place it was opened from and to **All forks**.
 3. Page title, optional source-gap link (e.g., *"2 not read"*), and context-specific actions.
 4. One calm summary line or concise operational reading.
-5. Flow rail, tabs, and one ordered body.
-6. Persistent sweep footer showing last sweep time, active sweep progress (when running), and **Sweep now**.
+5. Flow rail, tabs, and one ordered body. No footer: the body scrolls inside the canvas.
 
 There is no full-height internal sidebar, no permanent second inspector pane, and no permanent composer inside the canvas.
 
