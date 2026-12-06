@@ -9,10 +9,10 @@ import { brandMark, icon } from './icons.mjs';
 // One saved reading drives every place, so switching the reading shows each place busy and calm.
 
 const SCENARIOS = [
-  ['busy', 'Busy'],
+  ['first', 'First sweep'],
   ['partial', 'Partly read'],
   ['calm', 'Calm'],
-  ['first', 'First sweep'],
+  ['busy', 'Busy'],
 ];
 
 const PLACES = [['today', 'Today'], ['environment', 'Environment'], ['upstream', 'Upstream']];
@@ -112,8 +112,8 @@ const COMMITS = {
 };
 
 export const initial = {
-  scenario: 'busy', width: 520, place: 'today', from: 'today', list: 'yours', fork: '', tab: 'overview',
-  stage: '', lens: 'fork', open: 'entitlements', ask: false, sent: false, confirm: '', notice: '', fold: {},
+  scenario: 'calm', width: 520, place: 'today', from: 'today', list: 'yours', fork: '', tab: 'overview',
+  stage: '', lens: 'fork', open: '', ask: false, sent: false, confirm: '', notice: '', fold: {},
 };
 
 const say = (notice) => (state) => ({ ...state, notice });

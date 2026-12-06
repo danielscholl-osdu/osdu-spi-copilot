@@ -170,11 +170,11 @@ function quiet(sc) {
       { id: 'q-int', title: 'Integration', what: `${list(synced24)}, storage re-run`, status: [`${synced24.length + 1} passed`, 'ok'], when: '12h' },
       { id: 'q-fix', title: 'search', what: 'CodeQL #4 closed by PR #112', status: ['fixed', 'ok'], when: '16h', fork: 'search' },
       { id: 'q-relm', title: 'indexer', what: 'Release PR #33 merged · v1.4.1', status: ['released', 'ok'], when: '23h', fork: 'indexer' },
-      { id: 'q-tplm', title: 'Template PRs', what: 'every fork', status: ['13 merged', 'ok'], when: '7h' },
+      { id: 'q-tplm', title: 'Template PRs', what: 'every fork', status: ['13 merged', 'ok'], when: '8h' },
     ] : [
       { id: 'q-int', title: 'Integration', what: 'storage, first attempt', status: ['1 failed', 'bad'], when: ago('07:40') },
       { id: 'q-green', title: 'Environment runs', what: 'search PR #110, indexer on main', status: ['2 green', 'ok'], when: '12h', go: 'environment' },
-      { id: 'q-tplm', title: 'Template PRs', what: 'every fork', status: ['13 merged', 'ok'], when: '8h' },
+      { id: 'q-tplm', title: 'Template PRs', what: 'every fork', status: ['13 merged', 'ok'], when: '7h' },
       { id: 'q-syncm', title: 'Sync PRs', what: list(synced24), status: [`${synced24.length} merged`, 'ok'], when: '20h' },
     ] },
   ];
