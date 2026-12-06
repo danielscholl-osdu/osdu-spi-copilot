@@ -747,6 +747,7 @@ h1, h2, h3 { text-wrap: balance; }
 .sw-rest .sw-ic { color: var(--host-muted); }
 /* Sources: what the last read covered, and Refresh. */
 .sw-swhd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--host-muted); }
+.sw-cs.quiet { font-weight: 400; color: var(--host-muted); }
 .sw-back { font: inherit; font-size: 13px; color: var(--host-muted); border: 1px solid var(--sw-edge); border-radius: 7px; padding: 3px 10px; cursor: pointer; background: var(--white); }
 .sw-swhd b { font-size: 14px; color: var(--host-ink); }
 .cs-canvas .sw-sub { margin-bottom: 10px; font-size: 14px; color: var(--host-muted); }

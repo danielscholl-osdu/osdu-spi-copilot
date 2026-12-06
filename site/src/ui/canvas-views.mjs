@@ -14,6 +14,7 @@ const GLYPHS = {
   tag: '<path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.5" cy="7.5" r="1"/>',
   bot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
   pr: '<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v8M18 16v-6"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
@@ -119,7 +120,7 @@ function tabLine(state, d, narrow) {
   if (d.first) return `<div class="sw-tabs"><span class="sw-tablist" aria-hidden="true">${['Inbox', 'Forks', 'Activity'].map((label) => `<span class="sw-tab off">${label}</span>`).join('')}</span>${readChip(state, d, narrow)}</div>`;
   const need = d.blocked.length + d.todo.length;
   const fresh = d.log.some(([, events]) => events.some((event) => event[5]));
-  const tab = (id, label, extra = '') => `<button type="button" role="tab" id="sw-t-${id}" class="sw-tab" data-act="tab" data-arg="${id}" aria-selected="${!listing(state) && state.tab === id}" tabindex="${!listing(state) && state.tab === id ? 0 : -1}">${label}${extra}</button>`;
+  const tab = (id, label, extra = '') => `<button type="button" role="tab" id="sw-t-${id}" class="sw-tab" data-act="tab" data-arg="${id}" aria-selected="${!listing(state) && state.tab === id}" tabindex="${state.tab === id ? 0 : -1}">${label}${extra}</button>`;
   return `<div class="sw-tabs"><span role="tablist" aria-label="Canvas views" class="sw-tablist">`
     + tab('inbox', 'Inbox', need ? `<span class="sw-chip ${d.blocked.length ? 'bad' : 'warn'}">${need}</span>` : '')
     + tab('forks', 'Forks', `<span class="sw-chip">${FORKS.length}</span>`)
@@ -138,7 +139,7 @@ function card(state, d, item) {
     + `<button type="button" class="sw-ask${asked(item.id) ? ' done' : ''}" data-act="ask" data-arg="${item.id}">${asked(item.id) ? `${glyph('check', 15)} In the chat` : `${copilotMark(15)} ${item.members ? `Ask Copilot about all ${item.members.length}` : 'Ask Copilot'}`}</button></div>` : '';
   return `<div class="sw-card${item.members ? ' stack' : ''}"><button type="button" class="sw-ch" data-act="toggle" data-arg="${item.id}" aria-expanded="${open}">`
     + `${item.fresh ? `<i class="sw-new" title="New since you last looked, ${e(d.seen)}"></i>` : ''}${glyph(item.glyph, 16)}`
-    + `<span class="sw-ct">${e(item.where)}<span> · ${e(item.what)}</span></span><span class="sw-cs${item.unread ? ' warn' : ''}">${e(item.status)}</span>`
+    + `<span class="sw-ct">${e(item.where)}<span> · ${e(item.what)}</span></span><span class="sw-cs${item.unread ? ' warn' : ''}${item.quiet ? ' quiet' : ''}">${e(item.status)}</span>`
     + `<span class="sw-cd">${e(item.detail)}</span><span class="sw-cw">${item.unread ? `<span class="sw-unread" title="${e(item.unread)}">${glyph('alert', 13)}</span>` : e(item.age)}</span>`
     + `<span class="sw-cc">${glyph('chev', 13)}</span></button>${body}</div>`;
 }
@@ -146,7 +147,7 @@ function card(state, d, item) {
 function group(state, d, id, name, tone, items) {
   if (!items.length) return '';
   const open = state.fold[id] ?? !id.endsWith('backlog');
-  return `<div class="sw-g ${tone}"><button type="button" class="sw-gb" data-act="fold" data-arg="${id}" aria-expanded="${open}"><span class="sw-dot"></span>${name}<span class="n">${items.length}</span>${glyph('chev', 13)}</button>`
+  return `<div class="sw-g ${tone}"><button type="button" class="sw-gb" data-act="fold" data-arg="${id}" aria-expanded="${open}"><span class="sw-dot"></span>${name}<span class="n">${items.reduce((n, item) => n + (item.count ?? 1), 0)}</span>${glyph('chev', 13)}</button>`
     + `${open ? `<div class="sw-cards">${items.map((item) => card(state, d, item)).join('')}</div>` : ''}</div>`;
 }
 

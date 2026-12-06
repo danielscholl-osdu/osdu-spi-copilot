@@ -151,13 +151,15 @@ Upstream is the one station whose items are not decisions, so they do not belong
 | **Queued** | Commits merged upstream and not synced yet | In a sync PR, Waiting for the next sync | The sync PR on GitHub and the merge requests the commits came from |
 | **Synced** | Sync PRs merged in the last 14 days | Last night, Earlier | The sync PR and the merge requests it carried |
 
-- Every upstream card is grey. Nothing in Open can be acted on until it merges, and a queued item that needs the maintainer is also an Inbox card. Its Queued row says *in Inbox*.
-- An Open card's word is what the change would do on arrival: **Upgrade**, **Halts** (it needs a filter rule), or **Clean** (it arrives unchanged). A Synced card's word is the integration check that followed: **Passed** or **Failed**.
+- Every upstream card is grey. Nothing in Open can be acted on until it merges, and an item that needs the maintainer is also an Inbox card. Its row here says *in Inbox*.
+- An Open card's word is what the change would do on arrival: **Upgrade**, **Halts** (it needs a filter rule), or **Clean** (it arrives unchanged). A Synced card's word is the integration check that followed: **Passed** or **Failed**. **Clean** and **Passed** are drawn muted so the words that matter stand out.
 - Readiness is GitLab's own merge status. No merge date is predicted.
 - The same change open in several forks is one stacked card, placed in the group of its readiest member.
 - Backlog holds drafts and merge requests with no update in 30 days, one row per fork with a count. It starts folded.
 - Opened cards label their links **GitHub PR** and **GitLab MRs**.
-- The count on a readout cell is the count of its list.
+- The count on a readout cell is the count of its list, and group headers count merge requests, not cards, so the groups add up to the cell.
+- Within a group, **Halts** comes first, then **Upgrade**, then **Clean**.
+- A pull request opened by a person has its own icon, so the pull request icon on an upstream card always means a GitLab merge request.
 - When GitLab was not read, a list says what is unknown in one amber line and still shows what GitHub proves.
 
 ### Inbox

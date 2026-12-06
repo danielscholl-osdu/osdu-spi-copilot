@@ -70,7 +70,7 @@ const TODO = [
     ask: 'How serious is search CodeQL alert #4, and what is the fix?',
   },
   {
-    id: 'opr', glyph: 'pr', where: 'indexer', what: 'PR #88', detail: 'ci: run the acceptance test', status: 'Review', age: '6d',
+    id: 'opr', glyph: 'person', where: 'indexer', what: 'PR #88', detail: 'ci: run the acceptance test', status: 'Review', age: '6d',
     say: 'A pull request opened by a person, not by automation. It is waiting for a review.',
     evidence: [['Pull request', '#88, opened by a contributor'], ['Checks', 'green']],
     ask: 'What does indexer PR #88 change?',
@@ -112,14 +112,14 @@ const unreadDependabot = {
 };
 
 const mr = (id, where, n, title, status, age, ready, effect) => ({
-  id, glyph: 'pr', where, what: `MR !${n}`, detail: title, status, age,
+  id, glyph: 'pr', where, what: `MR !${n}`, detail: title, status, quiet: status === 'Clean', age,
   say: `${ready} ${effect}`,
   evidence: [['GitLab', `!${n}, ${title}`], ['Reaches us', 'with the first sync after it merges']],
   ask: `What would upstream MR !${n} change in ${where}?`,
 });
 
 const backlogRow = (id, where, n, kind, age, list) => ({
-  id, glyph: 'pr', where, what: `${n} ${n === 1 ? 'MR' : 'MRs'}`, detail: kind, status: '', age,
+  id, count: n, glyph: 'pr', where, what: `${n} ${n === 1 ? 'MR' : 'MRs'}`, detail: kind, status: '', age,
   say: 'Drafts and merge requests with no update in 30 days. No effect is read for these.',
   evidence: [['GitLab', list], ['Oldest', age]],
   ask: `What is in the ${where} upstream backlog?`,
@@ -128,7 +128,7 @@ const backlogRow = (id, where, n, kind, age, list) => ({
 const OPEN_MRS = [
   ['Near merge', [
     {
-      id: 'mcc', glyph: 'pr', where: '2 forks', what: 'os-core-common 10.0.1', detail: 'storage, file', status: 'Upgrade', age: '2d',
+      id: 'mcc', count: 2, glyph: 'pr', where: '2 forks', what: 'os-core-common 10.0.1', detail: 'storage, file', status: 'Upgrade', age: '2d',
       say: 'The same library upgrade is open in two forks. Each must take it when its merge request arrives.',
       members: [{ where: 'storage', detail: 'MR !412 · mergeable', age: '2d' }, { where: 'file', detail: 'MR !97 · in review', age: '4d' }],
       evidence: [['Reaches us', 'with the first sync after each merges']],
@@ -153,16 +153,16 @@ const queuedRow = (id, where, n, status, age, detail, say, pr, split, from) => (
 });
 
 const syncedRow = (id, where, pr, n, age, when, from, check = 'Passed') => ({
-  id, glyph: 'sync', where, what: `Sync PR #${pr}`, detail: `${n} commits`, status: check, age,
+  id, glyph: 'sync', where, what: `Sync PR #${pr}`, detail: `${n} commits${check === 'Passed' ? '' : ' · in Inbox'}`, status: check, quiet: check === 'Passed', age,
   say: `The sync PR merged ${when}. Its integration check ${check === 'Passed' ? 'passed' : 'failed, so it is not on main yet'}.`,
   evidence: [['GitHub PR', `#${pr}, merged ${when}`], ['GitLab MRs', from]],
   ask: `What did sync PR #${pr} bring into ${where}?`,
 });
 
 const UP_NOTE = {
-  open: ['Open upstream', 'GitLab merge requests', 'Coming, not here yet. Nothing to act on until it merges.'],
+  open: ['Open upstream', 'GitLab merge requests', 'Not merged yet, so nothing to act on.'],
   queued: ['Queued', 'merged upstream, not synced yet', 'The next sync is at 18:00.'],
-  synced: ['Synced', 'GitHub sync PRs, 14 days', 'The word is the integration check that followed.'],
+  synced: ['Synced', 'GitHub sync PRs, 14 days', 'Status is the integration check.'],
 };
 
 const mainLine = '13 of 13 passing · direct to main:';
@@ -171,7 +171,7 @@ const busy = {
   label: 'Busy', at: 'Sat 09:41', now: '09:41', seen: 'Sat 08:00',
   flow: { up: ['15', 'queued', ''], sync: ['1', 'conflict', 'bad'], int: ['3', 'failing', 'bad'], main: ['13', 'passing', 'ok'], env: ['!', 'held', 'warn'] },
   readout: {
-    up: { cells: [['Open', '9', '2 near merge', ''], ['Queued', '15', 'in 4 forks', ''], ['Synced', '4', '14 days', '']] },
+    up: { cells: [['Open', '9', '1 halts', ''], ['Queued', '15', 'in 4 forks', ''], ['Synced', '4', '14 days', '']] },
     sync: { cells: [['Open', '3', 'oldest 1d', ''], ['Conflicts', '1', 'entitlements', 'bad'], ['Merged', '2', 'today', '']] },
     int: { cells: [['Running', '0', 'held by env', 'warn'], ['Failing', '3', 'since 07:38', 'bad'], ['Passed', '4', 'today', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '4', 'open', ''], ['Dependabot', '7', 'open', ''], ['Other PRs', '1', 'open', '']] },
@@ -249,7 +249,7 @@ const calm = {
   label: 'Calm', at: 'Sun 09:58', now: '09:58', seen: 'Sat 19:45',
   flow: { up: ['0', 'queued', 'ok'], sync: ['0', 'open', 'ok'], int: ['0', 'open', 'ok'], main: ['13', 'passing', 'ok'], env: ['', 'ready', 'ok'] },
   readout: {
-    up: { cells: [['Open', '9', '2 near merge', ''], ['Queued', '0', 'commits', ''], ['Synced', '5', '14 days', '']] },
+    up: { cells: [['Open', '9', '1 halts', ''], ['Queued', '0', 'commits', ''], ['Synced', '5', '14 days', '']] },
     sync: { cells: [['Open', '0', 'next 18:00', ''], ['Conflicts', '0', '', ''], ['Merged', '5', 'today', '']] },
     int: { cells: [['Running', '0', '', ''], ['Failing', '0', '', ''], ['Passed', '6', 'today', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '3', 'open', ''], ['Dependabot', '4', 'open', ''], ['Other PRs', '0', 'open', '']] },
