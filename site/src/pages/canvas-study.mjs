@@ -7,13 +7,13 @@ import { icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'canvas-study',
   title: 'Canvas study',
-  description: 'Interactive v0.9 study of the SPI Watch canvas beside a GitHub Copilot conversation: a status rail, an Inbox, Forks and Activity, on a calm day, a partial read and a busy day, docked and full screen.',
+  description: 'Interactive study of the SPI Watch canvas beside a GitHub Copilot conversation: a status rail, an Inbox, Forks and Activity, on a calm day, a partial read and a busy day, docked and full screen.',
   demos: ['canvas-study'],
 };
 
 export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-32 d-flex col gap-16">
-<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('panel', 14)}Product &amp; Design · Canvas Study</span><span class="mono fs-12 r-pill p-3-10 bg-white b-line c-soft">Interactive v0.9 mockup</span></div>
+<div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-azure">${icon('panel', 14)}Product &amp; Design · Canvas Study</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">The SPI Watch canvas beside Copilot chat</h1>
 <p class="m-0 fs-19 c-soft">A status rail on top, an inbox below. Switch the reading, tap a tile, open a card. The window buttons work too.</p>
 </section>
