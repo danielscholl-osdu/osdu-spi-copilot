@@ -319,7 +319,7 @@ h1, h2, h3 { text-wrap: balance; }
 .p-56-32{padding:56px var(--gutter)}
 .p-56-32-16{padding:56px var(--gutter) 16px}
 .p-56-32-32{padding:56px var(--gutter) 32px}
-.p-28-32-16{padding:28px var(--gutter) 16px}
+.p-20-32-12{padding:20px var(--gutter) 12px}
 .p-56-32-36{padding:56px var(--gutter) 36px}
 .p-56-32-40{padding:56px var(--gutter) 40px}
 .p-6-0{padding:6px 0}
@@ -524,6 +524,7 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-app-row { display: flex; flex-wrap: wrap; height: 760px; }
 .cs-brief { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 28px; align-items: center; padding: 12px 20px; background: var(--ink); color: var(--mist-3); }
 .cs-brief-l { display: flex; flex-direction: column; gap: 8px; }
+.cs-brief-h { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; color: var(--white); }
 .cs-brief .pill { min-height: 36px; }
 .cs-brief-r { min-height: 92px; padding-left: 28px; border-left: 1px solid var(--night-line); display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .cs-brief-t { font-size: 16px; font-weight: 700; color: var(--white); }

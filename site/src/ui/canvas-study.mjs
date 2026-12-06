@@ -118,6 +118,7 @@ ${SIDE[0].map(([ic, label]) => `<span class="cs-sl">${icon(ic, 14)}${label}</spa
 
 <div class="cs-brief">
 <div class="cs-brief-l">
+<h1 class="cs-brief-h">Try the SPI Watch canvas</h1>
 <div class="d-flex wrap gap-8 ai-center" role="group" aria-label="Reading state">
 ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act="scenario" data-arg="${id}" aria-pressed="${sc === id}">${READING[id].label}</button>`).join('')}
 </div>
