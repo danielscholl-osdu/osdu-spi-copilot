@@ -14,7 +14,7 @@ Based on our Windows `1.6.1` host probes and macOS `1.5.0` bundle inspection, **
 
 Inspecting the installed desktop app also corrected three assumptions we started with:
 
-1. **Only Azure DevOps is an app-tier extension.** The app's `catalog.json` has exactly one entry (`azure-devops`).
+1. **Only Azure DevOps is an app-tier extension.** The app's `catalog.json` has exactly one entry (`azure-devops`), still true on macOS `1.6.2`. Azure DevOps also ships a public session-tier plugin ([section 6](#6-public-sources)).
 2. **Word, Excel, and PowerPoint are session canvas extensions.** They ship as bundled **Agent Plugins 1.0** plugins under `plugins/<name>/com.github.copilot/extensions/<canvas>/extension.mjs` and call `joinSession()` + `createCanvas()`, the exact same tier third parties use. Rich first-party document canvases do not require app-tier privileges.
 3. **PDF preview is not an extension at all.** It is a native host feature implemented inside the desktop binary (`pdf_preview.rs`, custom `app-pdf:` URI scheme, and the system webview's built-in PDF viewer).
 
@@ -177,6 +177,22 @@ We now know the exact host theming mechanism from both host observation and bina
 | **Confirmed by observation (host probes + app bundle)** | User-folder session extension loads and opens from agent; canvas and joined session share `sessionId`; theme `<style>` injection + `style-src 'unsafe-inline'` requirement (12/12 tokens in light mode); `node:sqlite`, `extension-data/` writes, fragment bootstrap, `fetch` streaming, clipboard write, `gh`/`glab` CLI auth, reload spawns new process (`stdin` ends on old), session event names visible; ADO is the sole app-tier package; Word/Excel/PowerPoint are session extensions inside plugins; PDF is native; external app-tier packages are not scanned on our account. |
 | **Documented by SDK / app READMEs (not yet host-verified)** | macOS/Linux `SIGTERM` 5 s grace vs. Windows immediate kill; `/clear` reload behavior inside the desktop app; `extension.json` validation & `defer` acceptance; `requestedEnvironmentVariables` prompt UX; `onSessionStart` hooks, slash commands, Dynamic Workflows; `canvas_failure_isolation` limits; managed `strictPluginOnlyCustomization` enforcement. |
 | **Still open (scheduled in SPI Watch slices)** | Exact appearance and model pickup of all three native Send variants (Inline, Attached, Staged, with Copy as fallback; slice 6); whether `/clear` changes `sessionId` and how multiple conversations share or stop processes (slice 0 checkpoint); dark mode and narrowest allowed panel width (slice 3); tool-definition token overhead and `defer` manifest acceptance (slice 0); macOS host parity for Windows-observed behaviors; live sweep duration and GraphQL cost inside the host (slices 2–3); private marketplace install. |
+
+---
+
+## 6. Public sources
+
+GitHub publishes no authoring reference for canvas extensions: no manifest schema, no API reference, no publishing guide. Sections 2 to 4 fill that gap from the SDK and the app bundle. These public sources cover the rest, checked December 2026:
+
+| Source | What it gives you |
+|---|---|
+| [docs.github.com: Working with canvas extensions](https://docs.github.com/en/copilot/how-tos/github-copilot-app/working-with-canvas-extensions) | Where a canvas lives (`.github/extensions` or `~/.copilot/extensions`) and the `/create-canvas` skill. A how-to, not a reference |
+| [microsoft/copilot-sdk](https://github.com/microsoft/copilot-sdk) | The SDK source. `nodejs/src/canvas.ts` and `nodejs/src/extension.ts` define `joinSession` and `createCanvas`; the same typings ship in the app at `Contents/Resources/copilot-sdk/` |
+| [awesome-copilot `extensions/sentry-triage`](https://github.com/github/awesome-copilot/tree/main/extensions/sentry-triage) | A small, complete session canvas: loopback server, external API client, settings, hand-off to Copilot |
+| [microsoft/azure-devops-copilot-plugin](https://github.com/microsoft/azure-devops-copilot-plugin) | Azure DevOps as a public session extension (`joinSession` + `createCanvas`), with its UI modules and Vitest/DOM tests. The production-grade reference |
+| [awesome-copilot CONTRIBUTING: Adding Canvas Extensions](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions) | How to get listed: a canvas ships inside a plugin (`plugins/<id>/plugin.json`, `assets/preview.png`); a pull request runs the canvas validation workflow |
+
+No public source was found for the Jira or Azure SRE Agent canvases in the app's Browse list.
 
 ---
 
