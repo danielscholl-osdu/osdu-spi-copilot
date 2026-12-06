@@ -585,7 +585,12 @@ h1, h2, h3 { text-wrap: balance; }
 .cs-canvas { --sw-ok: #1A7F37; --sw-ok-bg: #DAFBE1; --sw-ok-line: #ACEEBB; --sw-blue: #0969DA; --sw-new: #0A7F74; --sw-edge: #E3E6EA; --sw-rule: #EEF0F2; --sw-fill: #E4E7EB; --sw-amber-bg: #FFF8C5; --sw-shadow: 0 1px 2px rgba(31, 35, 40, 0.07); box-sizing: border-box; min-width: 0; max-width: 100%; background: #F4F5F7; color: var(--host-ink); font-family: system-ui, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.45; }
 :where(.cs-canvas) *, :where(.cs-canvas) *::before, :where(.cs-canvas) *::after { box-sizing: border-box; min-width: 0; }
 .cs-w372 { flex: 0 1 372px; width: 372px; }
-.cs-w560 { flex: 0 1 560px; width: 560px; }
+.cs-w760 { width: 100%; max-width: 760px; }
+.cs-app .cs-w760 { align-self: center; }
+.cs-full .cs-chat { display: none; }
+.cs-full .cs-dock { flex: 1 1 100%; border-left: 0; background: var(--host-surface); }
+.cs-tabs-lead { display: inline-flex; margin-right: 10px; }
+.cs-tabs-end { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; padding-left: 8px; }
 .cs-top { flex: none; padding: 14px 16px 0; }
 .cs-app .cs-body { padding: 0 16px 28px; scrollbar-gutter: stable; }
 :where(.cs-canvas) button { color: inherit; background: none; border: 0; padding: 0; text-align: left; }

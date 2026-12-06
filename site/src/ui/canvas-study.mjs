@@ -8,7 +8,11 @@ import { brandMark, icon } from './icons.mjs';
 // A drawing of the canvas (docs/visual-design.md), not the extension. All data is illustrative.
 
 const SCENARIOS = ['first', 'partial', 'calm', 'busy'];
-const WIDTHS = [[372, 'Docked'], [560, 'Dragged wider']];
+const WIDTHS = [[372, 'Docked · 372 px'], [760, 'Full screen']];
+
+const winIcon = (d) => `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const EXPAND = 'M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9';
+const COLLAPSE = 'M13 7H9V3M9 7l4.5-4.5M3 9h4v4M7 9l-4.5 4.5';
 
 const CHAT = {
   q: 'What needs me in SPI today?',
@@ -94,6 +98,7 @@ export function render(state) {
   const sc = state.scenario;
   const d = READING[sc];
   const narrow = state.width < 480;
+  const full = !narrow;
   const [lookTitle, lookPoints] = LOOK[sc];
   return `<div class="cs-study b-ink r-14 bg-paper-2">
 
@@ -106,14 +111,14 @@ ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act=
 </div>
 <div class="d-flex wrap gap-8 ai-center" role="group" aria-label="Pane width">
 <span class="fs-14 c-mist-2">Pane</span>
-${WIDTHS.map(([px, label]) => `<button type="button" class="pill pill-night" data-act="width" data-arg="${px}" aria-pressed="${state.width === px}">${label} · ${px} px</button>`).join('')}
+${WIDTHS.map(([px, label]) => `<button type="button" class="pill pill-night" data-act="width" data-arg="${px}" aria-pressed="${state.width === px}">${label}</button>`).join('')}
 </div>
 </div>
 </div>
 
 <div class="p-20 d-flex col gap-20">
 
-<div class="cp-window cs-app" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
+<div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
 
 <div class="cp-chat cs-chat">
@@ -135,10 +140,13 @@ ${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b>
 
 <div class="cp-canvas cs-dock">
 <div class="cp-tabs" aria-hidden="true">
+${full ? `<span class="cp-dots cs-tabs-lead"><i></i><i></i><i></i></span><span class="cs-tabs-lead">${icon('panel', 14)}</span>` : ''}
 <span class="cp-tab">${icon('list', 13)}<span>Overview</span></span>
 <span class="cp-tab">${icon('book', 13)}<span>Library</span></span>
+${full ? `<span class="cp-tab">${icon('clock', 13)}<span>Automations</span></span>` : ''}
 <span class="cp-tab cp-tab-on">${brandMark(14)}<span>SPI Watch</span></span>
 <span class="cp-tab-add">${icon('plus', 13)}</span>
+<span class="cs-tabs-end">${winIcon(full ? COLLAPSE : EXPAND)}${icon('panel', 14)}</span>
 </div>
 <div class="cs-canvas cs-w${state.width}">
 <div class="cs-top">

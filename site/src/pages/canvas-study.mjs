@@ -7,7 +7,7 @@ import { icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'canvas-study',
   title: 'Canvas study',
-  description: 'Interactive v0.9 study of the SPI Watch canvas beside a GitHub Copilot conversation: a status rail, an Inbox, Forks and Activity, on a first read, a partial read, a calm day and a busy day, at two pane widths.',
+  description: 'Interactive v0.9 study of the SPI Watch canvas beside a GitHub Copilot conversation: a status rail, an Inbox, Forks and Activity, on a first read, a partial read, a calm day and a busy day, docked and full screen.',
   demos: ['canvas-study'],
 };
 
@@ -39,7 +39,7 @@ ${render(initial)}
 <div class="d-flex wrap gap-12 ai-center"><h2 class="m-0 fs-26 ls-n01">What this mockup still cannot prove</h2><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Unproven</span></div>
 <ul class="m-0 pl-20 d-flex col gap-8 c-soft">
 <li><b>Dark mode.</b> We have only inspected the Copilot app's host tokens in light mode so far. Dark mode gets verified in Slice 3.</li>
-<li><b>Pane widths.</b> We draw the pane docked at 372 px and dragged wider at 560 px. The app's true minimum width is measured in Slice 3, and the expanded pane is not drawn.</li>
+<li><b>Pane widths.</b> We draw the pane docked at 372 px and full screen. The app's true minimum width is measured in Slice 3, and full screen keeps the docked layout in a centered column.</li>
 <li><b>Live host typography and colors.</b> The real extension inherits CSS tokens from Copilot. This page uses close stand-ins.</li>
 <li><b>Chat handoff appearance.</b> One plain message send succeeded in probing; how Ask Copilot packs evidence into the chat is settled at Slice 6.</li>
 <li><b>Busy at fleet scale.</b> The busy reading has six cards. A day with twenty is untested.</li>

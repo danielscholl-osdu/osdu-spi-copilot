@@ -65,9 +65,8 @@ The canvas is a narrow pane. Layout rules use **container width**, not viewport 
 | Canvas width | Layout |
 |---|---|
 | **372 px, docked** | The design target. Five tiles fit on one line; cards are two lines. |
-| **560 px, dragged wider** | The same layout with more room. Tile labels may lengthen (**Env** becomes **Environment**) and the time chip may add the day. |
+| **Full screen** | The canvas takes the whole window and the chat is hidden. The docked layout sits in a centered column of about 760 px. Tile labels may lengthen (**Env** becomes **Environment**) and the time chip may add the day. A layout that uses the extra width is not designed yet. |
 | **360 px** | The hard floor. No page-level horizontal scroll. |
-| **960 px, expanded** | Not designed yet. Until it is, the 560 px layout is centered. |
 
 In host probes, observed panel widths ranged from 791 to 924 CSS px at 1.5× display scale. The narrowest width the host permits is measured in slice 3.
 
@@ -231,7 +230,7 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 - Announce the end of a read and Ask Copilot outcomes in a polite live region; never spam announcements on every progress tick.
 - Respect `prefers-reduced-motion`; no required animation.
 - Preserve opened cards, scroll position and keyboard focus across a new reading when the subject still exists.
-- Verify light and dark contrast (≥ 4.5:1 text, ≥ 3:1 control/focus outlines), 200% zoom, and 360 / 372 / 560 px container widths.
+- Verify light and dark contrast (≥ 4.5:1 text, ≥ 3:1 control/focus outlines), 200% zoom, and 360 px, 372 px and full screen.
 - Long repository names and missing-source labels wrap cleanly without clipping status.
 
 ## 10. Clickable v0.4 design study
