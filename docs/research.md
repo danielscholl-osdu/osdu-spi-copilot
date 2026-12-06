@@ -77,6 +77,8 @@ Summary of what ships inside `/Applications/GitHub Copilot.app` (`1.5.0`):
 
 ### Azure DevOps (app tier)
 
+This section describes the app-tier build bundled in the app. The public session-tier plugin (`microsoft/azure-devops-copilot-plugin`, §6) lacks most of this hardening: no CSP, no `Origin` check, no body cap, no server timeouts, the `Host` check skipped for static files, and `GET /api/config` returns its nonce on a `Host` check alone. Take patterns from the public plugin, never its request gate; `docs/architecture.md` §8 is the security baseline.
+
 ADO is the reference implementation of a tightly hardened loopback canvas, and most of its HTTP/UI patterns translate directly to third-party session extensions:
 
 - **Host wiring (bundled-only):** `app.mjs` calls `getHost()`, registers the `"azure-devops"` forge provider, and calls `host.registerCanvas` four times. `open()` can return both `url` and `embeddedUrl` (when the host draws the PR header, the page gets `<body data-header-owner="host">`). Tokens come fresh per operation from `host.authentication` and are attached only to three allowlisted ADO origins (`redirect: "error"`, 2 MiB JSON cap); tokens never reach the webview, URLs, logs, or disk.
