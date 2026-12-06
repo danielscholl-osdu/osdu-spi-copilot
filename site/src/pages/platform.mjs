@@ -25,11 +25,11 @@ const SESSION = [
   ['The app’s built-in Node 24 runtime with SQLite included. You ship plain JavaScript and serve your page to localhost only.', 'Observed', 'Observed'],
   ['Installing locally from a folder, with user approval.', 'Observed', 'Observed'],
   ['Shipping inside a plugin, listed in a marketplace such as Awesome Copilot.', 'Documented', 'Documented'],
-  ['Installing from your organization’s own private marketplace.', 'Documented, untested', 'Open'],
+  ['Installing from your organization’s own private marketplace.', 'Documented', 'Documented'],
   ['Organizations can restrict extensions to an approved plugin list.', 'Documented', 'Documented'],
   ['Answering a tool call with no canvas open. Seen in the headless CLI only; not yet verified in the desktop app with the panel closed.', 'Seen in CLI only', 'Open'],
   ['Hooks that run at session start (requires an extension that starts eagerly).', 'Documented', 'Documented'],
-  ['Slash commands and custom workflows.', 'Documented', 'Documented'],
+  ['Slash commands, and Dynamic Workflows (experimental).', 'Documented', 'Documented'],
   ['Putting your content into chat. One plain send was accepted; structured evidence delivery is still open.', 'Open', 'Open'],
 ];
 
@@ -50,14 +50,14 @@ const GH = 'https://github.com/';
 const TRAIL = [
   { step: '01 Learn', title: 'What a canvas is', text: 'Where one lives, and how /create-canvas scaffolds one in a session.',
     src: [['docs.github.com', 'https://docs.github.com/en/copilot/how-tos/github-copilot-app/working-with-canvas-extensions']] },
-  { step: '02 Code', title: 'The SDK source', text: 'joinSession and createCanvas, plus the schema for extension.json. The same typings ship inside the app.',
-    src: [['copilot-sdk · extension.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/extension.ts'], ['extension.json schema', 'https://unpkg.com/@microsoft/copilot-sdk@2.0.8/dist/extension-manifest.schema.json']] },
+  { step: '02 Code', title: 'The SDK', text: 'Its authoring guide, then createCanvas and joinSession in source. The same typings ship inside the app.',
+    src: [['Authoring guide', GH + 'microsoft/copilot-sdk/blob/main/nodejs/docs/agent-author.md'], ['canvas.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/canvas.ts'], ['extension.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/extension.ts']] },
   { step: '03 Read', title: 'Two real canvases', text: 'Sentry Triage is small and complete. Azure DevOps is larger, with tests, and still a preview. Both run on the tier open to you.',
     src: [['sentry-triage', GH + 'github/awesome-copilot/tree/main/extensions/sentry-triage'], ['azure-devops-copilot-plugin', GH + 'microsoft/azure-devops-copilot-plugin']] },
-  { step: '04 Ship', title: 'Get it listed', text: 'A canvas ships inside a plugin. Source in Awesome Copilot arrives by pull request; a plugin in your own repository, by review issue.',
-    src: [['CONTRIBUTING.md', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions'], ['Plugin marketplaces', 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces']] },
+  { step: '04 Ship', title: 'Get it listed', text: 'A canvas ships inside a plugin. List it in Awesome Copilot by pull request, or by review issue from your own public GitHub repository. Or run your own marketplace.',
+    src: [['CONTRIBUTING.md', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions'], ['Your own marketplace', 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces']] },
 ];
-const MISSING = ['API reference', 'Canvas authoring guide'];
+const MISSING = ['API reference', 'Desktop host contract'];
 
 function view() {
   return { session: SESSION.map(line), app: APP.map(line), terms: TERMS, trail: TRAIL };
@@ -112,7 +112,7 @@ ${v.app.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-li
 <div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Patterns worth adopting from first-party plugins</h2><span class="mono fs-12 r-pill p-3-10 bg-white c-soft b-line-strong">Read from app bundle</span></div>
 <div class="d-grid cols-fit-240 gap-16">
 <div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Excel</div><div class="fw-700 fs-18 m-6-0">Stage first, let the user send</div><div class="c-soft fs-15">A selected range lands in the chat composer as a chip that the user reviews and submits explicitly.</div></div>
-<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Azure DevOps</div><div class="fw-700 fs-18 m-6-0">Locked-down localhost webview</div><div class="c-soft fs-15">The canvas serves a local web page bound only to this machine, with strict checks on every request.</div><a class="mono fs-12 d-block mt-8" href="https://github.com/microsoft/azure-devops-copilot-plugin">Same checks in its public plugin</a></div>
+<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Azure DevOps</div><div class="fw-700 fs-18 m-6-0">Locked-down localhost webview</div><div class="c-soft fs-15">The canvas serves a local web page bound only to this machine, with strict checks on every request.</div><a class="mono fs-12 d-block mt-8" href="https://github.com/microsoft/azure-devops-copilot-plugin">See its public loopback server</a></div>
 <div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Word</div><div class="fw-700 fs-18 m-6-0">Agent tools drive the panel</div><div class="c-soft fs-15">A tool call can open or refresh the canvas so chat answers and the visible panel stay aligned.</div></div>
 <div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From the host · light mode observed</div><div class="fw-700 fs-18 m-6-0">Inherit host theme variables</div><div class="c-soft fs-15">The host documents 305 color and font tokens. The 12 we tested arrived when inline styles were permitted; dark mode is untested.</div></div>
 </div>
@@ -134,6 +134,6 @@ ${v.terms.map((t) => `<div class="b-line bg-paper r-12 p-18 d-flex col gap-8"><d
 <div class="tr-trail">
 ${v.trail.map((s) => `<div class="tr-step"><span class="tr-n">${e(s.step)}</span><div class="fw-700 fs-18">${e(s.title)}</div><div class="c-soft fs-15">${e(s.text)}</div><div class="tr-src">${s.src.map(([label, href]) => `<a href="${e(href)}">${e(label)}</a>`).join('')}</div></div>`).join('')}
 </div>
-<div class="tr-gap"><span class="fw-600">Not published by GitHub</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">Our <a href="${REPO}/blob/main/docs/research.md#6-public-sources">research notes</a> fill them from the SDK source and the app bundle.</span></div>
+<div class="tr-gap"><span class="fw-600">Not published by GitHub</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">Theme tokens, loopback rules and time limits: our <a href="${REPO}/blob/main/docs/research.md#4-blueprint-for-building-a-third-party-canvas-extension-today">research notes</a> cover them from the SDK and the app bundle.</span></div>
 </section>`;
 }

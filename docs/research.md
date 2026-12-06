@@ -183,7 +183,7 @@ We now know the exact host theming mechanism from both host observation and bina
 
 ## 6. Public sources
 
-GitHub publishes no single reference for building a canvas: no API reference and no canvas authoring guide. The SDK package does ship a JSON schema for `extension.json`, and GitHub documents plugin marketplaces in general. Sections 2 to 4 fill the gap from the SDK and the app bundle. These public sources cover the rest, checked December 2026:
+GitHub publishes no single reference for building a canvas: no API reference and no contract for the desktop host (theme tokens, loopback rules, time limits). The SDK has its own authoring guide (`nodejs/docs/agent-author.md`, also bundled in the app as `docs/agent-author.md`) and ships a JSON schema for `extension.json`, and GitHub documents plugin marketplaces in general. Sections 2 to 4 cover the host side from the SDK and the app bundle. These public sources cover the rest, checked December 2026:
 
 | Source | What it gives you |
 |---|---|
