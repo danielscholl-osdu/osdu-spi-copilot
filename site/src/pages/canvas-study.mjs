@@ -7,7 +7,7 @@ import { icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'canvas-study',
   title: 'Canvas study',
-  description: 'Interactive v0.9 study of the SPI Watch canvas beside a GitHub Copilot conversation: a status rail, an Inbox, Forks and Activity, on a partial read, a calm day and a busy day, docked and full screen.',
+  description: 'Interactive v0.9 study of the SPI Watch canvas beside a GitHub Copilot conversation: a status rail, an Inbox, Forks and Activity, on a calm day, a partial read and a busy day, docked and full screen.',
   demos: ['canvas-study'],
 };
 

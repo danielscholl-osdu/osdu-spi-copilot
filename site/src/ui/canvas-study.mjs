@@ -7,7 +7,7 @@ import { brandMark, icon } from './icons.mjs';
 
 // A drawing of the canvas (docs/visual-design.md), not the extension. All data is illustrative.
 
-const SCENARIOS = ['partial', 'calm', 'busy'];
+const SCENARIOS = ['calm', 'partial', 'busy'];
 
 const winIcon = (d) => `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const EXPAND = 'M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9';
