@@ -129,6 +129,7 @@ ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act=
 
 <div class="p-20 d-flex col gap-20">
 
+<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do. The window buttons work too: sidebar, full screen and close.')}</div>
 <div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
 ${side}
@@ -173,7 +174,6 @@ ${canvasBody(state, d)}
 </div>
 
 <div class="cs-explain-h"><span>About this view</span><i></i><span class="c-muted">not part of the app</span></div>
-<div class="cs-notice${state.notice ? ' said' : ''}" role="status"><div class="mono fs-12 upper ls-06 mb-4">What the product would do</div>${e(state.notice || 'Press any control in the pane. This box says what the real one would do. The window buttons work too: sidebar, full screen and close.')}</div>
 <div class="cs-explain-grid">
 <div class="bg-white b-line-strong r-10 p-18 d-flex col gap-10">
 <div class="mono fs-12 c-teal upper ls-06">What to look at: ${e(d.label)}</div>
