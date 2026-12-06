@@ -7,7 +7,7 @@ import { brandMark, icon } from './icons.mjs';
 
 // A drawing of the canvas (docs/visual-design.md), not the extension. All data is illustrative.
 
-const SCENARIOS = ['first', 'partial', 'calm', 'busy'];
+const SCENARIOS = ['partial', 'calm', 'busy'];
 
 const winIcon = (d) => `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const EXPAND = 'M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9';
@@ -27,13 +27,11 @@ const CHAT = {
     busy: 'Two things are blocked: the entitlements sync has a merge conflict, and three integration checks are waiting on the held environment. Four more are waiting for you.',
     partial: 'Nothing is blocked. GitLab and Dependabot PRs were not read, so upstream work and the Dependabot count are unknown, not zero.',
     calm: 'Nothing is blocked and nothing is waiting for you. Three things can wait: release PRs, Dependabot PRs and two high alerts.',
-    first: 'SPI Watch has no reading yet. Its first read is still running.',
   },
 };
 
 // What to look at, per reading. Short on purpose.
 const LOOK = {
-  first: ['No reading yet, so no numbers.', ['The tiles are grey and the tabs wait.', 'Sources shows each area as it is read.', 'The Inbox opens when the read is saved.']],
   partial: ['Nothing unread is shown as zero.', ['One amber line names what was missed and opens Sources.', 'Every value that was not read shows a question mark. Its tile keeps the last known color.', 'The Dependabot card stays, marked Unknown, with the count last seen.']],
   calm: ['Calm is quiet, not empty.', ['Five green tiles, and no badge, because there is nothing to count.', 'Blocked and To do are absent. Later holds what can wait.', 'The dot on Activity says something happened since you last looked.']],
   busy: ['Only decisions are on screen.', ['One card is one decision. The same cause across forks stacks into one card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap Upstream, then Open, to see what is coming from GitLab.']],
@@ -61,7 +59,7 @@ export const actions = {
   station: (state, key) => ({ ...state, station: state.station === key ? '' : key, up: '', notice: '' }),
   up: (state, stage) => ({ ...state, up: state.up === stage ? '' : stage, sources: false, notice: '' }),
   timeline: (state) => ({ ...state, timeline: !state.timeline }),
-  sources: (state) => (READING[state.scenario].first ? undefined : { ...state, sources: !state.sources, up: '', notice: '' }),
+  sources: (state) => ({ ...state, sources: !state.sources, up: '', notice: '' }),
   toggle: (state, id) => ({ ...state, open: flip(state.open, id), notice: '' }),
   fold: (state, id) => ({ ...state, fold: flip(state.fold, id, id !== 'rest' && !id.endsWith('backlog')) }),
   ext: (state, what) => ({ ...state, notice: `The product would open ${what} on ${what.includes('!') ? 'GitLab' : 'GitHub'} in the browser. Links leave the canvas; nothing is written.` }),
@@ -139,9 +137,9 @@ ${side}
 <div class="cp-thread cs-thread">
 <div class="cp-msg-user">${e(CHAT.q)}</div>
 <div class="cs-model">${icon('sparkle', 13)}<span>Copilot Fusion selected <b>GPT-6 Luna</b> since the task has low complexity.</span></div>
-<div class="cp-tool">${icon('code', 12)}spi_brief → ${d.first ? 'no reading yet' : `reading of ${d.at}`}</div>
+<div class="cp-tool">${icon('code', 12)}spi_brief → reading of ${d.at}</div>
 <div class="cp-answer"><p>${e(CHAT.a[sc])}</p></div>
-<div class="fs-12 cs-note fw-600">${d.first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, read ${d.at}.`}</div>
+<div class="fs-12 cs-note fw-600">Both sides answer from the same saved reading, read ${d.at}.</div>
 ${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b> Your question and its packed evidence would arrive here, as your message. How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>` : ''}
 </div>
 <div class="cp-composer" aria-hidden="true">

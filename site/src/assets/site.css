@@ -615,7 +615,6 @@ h1, h2, h3 { text-wrap: balance; }
 .sw-tiles::before { content: ""; position: absolute; left: 10%; right: 10%; top: 26px; border-top: 1px solid var(--sw-edge); }
 .sw-st { display: flex; flex-direction: column; align-items: center; position: relative; padding: 5px 0; border-radius: 8px; }
 .sw-st:hover { background: var(--host-surface); }
-.sw-st:disabled { cursor: default; background: none; }
 .sw-st[aria-pressed="true"] { background: #F0F2F4; box-shadow: inset 0 0 0 1.5px var(--host-ink); }
 .sw-tile { position: relative; z-index: 1; display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 5px; border-radius: 12px; background: var(--host-surface); color: var(--host-muted); border: 1px solid var(--host-line); }
 .sw-st.bad .sw-tile { background: var(--red-tint); color: var(--red); border-color: #FFCECB; }
@@ -667,7 +666,6 @@ h1, h2, h3 { text-wrap: balance; }
 .sw-tablist { display: flex; gap: 10px; flex: 0 1 auto; }
 .cs-canvas .sw-tab { display: inline-flex; align-items: center; gap: 5px; margin-bottom: -1px; padding: 6px 2px 8px; border-bottom: 2px solid transparent; color: var(--host-muted); white-space: nowrap; }
 .cs-canvas .sw-tab[aria-selected="true"] { color: var(--host-ink); font-weight: 600; border-bottom-color: var(--host-ink); }
-.cs-canvas .sw-tab.off { color: var(--host-faint); }
 .sw-chip { padding: 0 7px; border-radius: 999px; background: var(--sw-fill); color: var(--host-muted); font-size: 12px; font-weight: 600; line-height: 19px; }
 .sw-chip.bad { background: var(--red-tint); color: var(--red); }
 .sw-chip.warn { background: var(--sw-amber-bg); color: var(--amber); }

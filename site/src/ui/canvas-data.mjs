@@ -328,6 +328,5 @@ const partial = {
   later: calm.later.map((card) => (card.id === 'dep' ? unreadDependabot : card)),
 };
 
-const first = { label: 'First read', first: true, progress: 4 };
 
-export const READING = { first, partial, calm, busy };
+export const READING = { partial, calm, busy };

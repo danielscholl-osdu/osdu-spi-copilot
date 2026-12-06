@@ -40,7 +40,6 @@ const stationName = (key) => STATIONS.find(([k]) => k === key)[1];
 function rail(state, d, narrow) {
   const tiles = STATIONS.map(([key, name, g]) => {
     const label = key === 'env' && narrow ? 'Env' : name;
-    if (d.first) return `<button type="button" class="sw-st" disabled title="${name}: not read yet"><span class="sw-tile">${glyph(g, 19)}</span><span class="sw-st-l">${label}</span></button>`;
     const [value, word, tone] = d.flow[key];
     const unread = value === '?';
     const counted = unread || tone === 'bad' || tone === 'warn' || (tone === '' && value !== '0');
@@ -48,7 +47,7 @@ function rail(state, d, narrow) {
     const tip = unread ? `${name}: ${word}` : `${name}: ${[/^\d/.test(value) ? value : '', word].filter(Boolean).join(' ')}`;
     return `<button type="button" class="sw-st ${tone}" data-act="station" data-arg="${key}" aria-pressed="${state.station === key}" title="${e(tip)}" aria-label="${e(tip)}"><span class="sw-tile">${glyph(g, 19)}${badge}</span><span class="sw-st-l">${label}</span></button>`;
   }).join('');
-  return `<div class="sw-rail"><div class="sw-tiles">${tiles}</div>${d.first ? '' : readout(state, d)}</div>`;
+  return `<div class="sw-rail"><div class="sw-tiles">${tiles}</div>${readout(state, d)}</div>`;
 }
 
 const cell = ([label, value, sub, tone]) => `<div class="sw-met ${tone}"><span class="l">${e(label)}</span><b>${e(value)}</b><span class="w">${sub ? e(sub) : '&nbsp;'}</span></div>`;
@@ -102,22 +101,20 @@ const bump = (time, minutes) => {
 };
 
 /** How far a read has got: a number while one runs, otherwise null. */
-const progressOf = (state, d) => (d.first ? d.progress : state.progress);
+const progressOf = (state) => state.progress;
 
 // One control for the last read: its time, and the way into Sources.
 function readChip(state, d, narrow) {
-  const n = progressOf(state, d);
+  const n = progressOf(state);
   const running = n != null;
-  const day = d.first ? '' : `${d.at.split(' ')[0]} `;
+  const day = `${d.at.split(' ')[0]} `;
   const tip = running ? `Reading sources, ${n} of ${AREA_COUNT}. Show sources` : `${d.gap ? `${d.gap}. ` : ''}Read ${day}${d.now}. Show sources`;
   const text = running ? `${n} of ${AREA_COUNT}` : narrow ? d.now : `${d.gap ? `${d.gapCount} not read · ` : 'read '}${day}${d.now}`;
   const cls = `sw-read${state.sources ? ' on' : ''}${d.gap ? ' gap' : ''}${running ? ' run' : ''}`;
-  return `<button type="button" class="${cls}" data-act="sources" title="${e(tip)}" aria-label="${e(tip)}" aria-pressed="${Boolean(state.sources || d.first)}">${d.gap && !running ? glyph('alert', 14) : glyph('refresh', 14)}${text}</button>`;
+  return `<button type="button" class="${cls}" data-act="sources" title="${e(tip)}" aria-label="${e(tip)}" aria-pressed="${Boolean(state.sources)}">${d.gap && !running ? glyph('alert', 14) : glyph('refresh', 14)}${text}</button>`;
 }
 
 function tabLine(state, d, narrow) {
-  // Before the first reading is saved the tabs are drawn but not yet usable.
-  if (d.first) return `<div class="sw-tabs"><span class="sw-tablist" aria-hidden="true">${['Inbox', 'Forks', 'Activity'].map((label) => `<span class="sw-tab off">${label}</span>`).join('')}</span>${readChip(state, d, narrow)}</div>`;
   const need = d.blocked.length + d.todo.length;
   const fresh = d.log.some(([, events]) => events.some((event) => event[5]));
   const tab = (id, label, extra = '') => `<button type="button" role="tab" id="sw-t-${id}" class="sw-tab" data-act="tab" data-arg="${id}" aria-selected="${!listing(state) && state.tab === id}" tabindex="${state.tab === id ? 0 : -1}">${label}${extra}</button>`;
@@ -194,13 +191,11 @@ function activity(d) {
 }
 
 function sources(state, d) {
-  const n = progressOf(state, d);
+  const n = progressOf(state);
   const running = n != null;
   const missed = running ? [] : d.missed || [];
   const missedIn = (areas) => areas.filter((area) => missed.includes(area)).length;
-  const head = d.first
-    ? '<div class="sw-swhd"><span><b>Sources</b> · first read</span></div><p class="sw-sub">The Inbox opens when this read finishes.</p>'
-    : `<div class="sw-swhd"><span><b>Sources</b>${running ? '' : ` · next ${bump(d.now, 15)}`}</span><button type="button" class="sw-ask" data-act="refresh"${running ? ' aria-disabled="true"' : ''}>${glyph('refresh', 15)} ${running ? 'Reading' : 'Refresh'}</button></div>`;
+  const head = `<div class="sw-swhd"><span><b>Sources</b>${running ? '' : ` · next ${bump(d.now, 15)}`}</span><button type="button" class="sw-ask" data-act="refresh"${running ? ' aria-disabled="true"' : ''}>${glyph('refresh', 15)} ${running ? 'Reading' : 'Refresh'}</button></div>`;
   const order = [...AREAS].sort((a, b) => missedIn(b[1]) / b[1].length - missedIn(a[1]) / a[1].length);
   let seen = 0;
   const index = new Map(AREAS.flatMap(([, areas]) => areas).map((area) => [area, seen++]));
@@ -228,7 +223,7 @@ export function canvasTop(state, d, narrow) {
 
 /** The scrolling part of the canvas. */
 export function canvasBody(state, d) {
-  if (d.first || state.sources) return sources(state, d);
+  if (state.sources) return sources(state, d);
   if (upstreamOpen(state)) return upstream(state, d);
   if (state.tab === 'forks') return forks(state, d);
   if (state.tab === 'activity') return activity(d);
