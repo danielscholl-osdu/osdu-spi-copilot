@@ -295,6 +295,7 @@ The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever w
 - Change notifications use SSE framing over authenticated `fetch`. Subscribe, fetch the full snapshot, fetch again when a newer key is announced.
 - Budgets (self-imposed ceilings kept well below the host's documented `canvas_failure_isolation` limits of 30 s open, 5 s action/close, 8 calls in flight, and 1 GiB memory; see [research.md §4.4](research.md#44-agent-surface-and-getting-context-into-chat)): `canvas.open` under 1 s and never waiting on the store; actions and tools under 2 s; at most 4 host calls in flight per process, the fifth refused with `extension_busy`.
 - Layout is container-based: works at 520 px, usable at 360 px. Theme comes from host variables with system fallbacks.
+- Implementation rules (route table, gate before routing, server timeouts, response headers, error codes): `docs/engineering.md` §2.
 
 ## 9. Security and privacy
 

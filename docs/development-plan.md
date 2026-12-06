@@ -225,7 +225,7 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 |---|---|---|
 | Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
 
-Versions and targets: §3, Toolchain and versions. Windows specifics: `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
+Jobs, steps and workflow rules: `docs/engineering.md` §5. Versions and targets: §3, Toolchain and versions. Windows specifics: `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
 
 ## 7. Risks
 
