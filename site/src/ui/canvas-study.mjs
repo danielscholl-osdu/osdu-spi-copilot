@@ -117,20 +117,19 @@ ${WIDTHS.map(([px, label]) => `<button type="button" class="pill pill-night" dat
 <div class="cs-app-row">
 
 <div class="cp-chat cs-chat">
-<div class="cp-head" aria-hidden="true"><span class="cp-dots"><i></i><i></i><i></i></span>${icon('panel', 14)}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('fork', 13, 'cp-branch')}SPI triage</span></div>
+<div class="cp-head" aria-hidden="true"><span class="cp-dots"><i></i><i></i><i></i></span>${icon('panel', 14)}<span class="d-iflex ai-center gap-6 c-mist-3 fw-600">${icon('fork', 14, 'cp-branch')}Azure SPI</span></div>
 <div class="cp-thread cs-thread">
 <div class="cp-msg-user">${e(CHAT.q)}</div>
+<div class="cs-model">${icon('sparkle', 13)}<span>Copilot Fusion selected <b>GPT-6 Luna</b> since the task has low complexity.</span></div>
 <div class="cp-tool">${icon('code', 12)}spi_brief → ${d.first ? 'no reading yet' : `reading of ${d.at}`}</div>
 <div class="cp-answer"><p>${e(CHAT.a[sc])}</p></div>
 <div class="fs-12 cs-note fw-600">${d.first ? 'Neither side shows a number before the first reading is saved.' : `Both sides answer from the same saved reading, read ${d.at}.`}</div>
 ${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b> Your question and its packed evidence would arrive here, as your message. How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>` : ''}
 </div>
 <div class="cp-composer" aria-hidden="true">
-<div class="cp-input">
-<span class="cp-placeholder">Delegate a task. Use / …</span>
-<div class="d-flex ai-center gap-8">${icon('plus', 14)}<span class="fx-1-1-auto"></span>${icon('mic', 14)}<span class="cp-send">${icon('arrowUp', 13)}</span></div>
-</div>
-<div class="cp-modes">${icon('github', 11)}Copilot Fusion<span>Autopilot</span></div>
+<span class="cs-sessions">Sessions</span>
+<div class="cp-input cs-input">${icon('plus', 15)}<span class="cp-placeholder fx-1-1-auto">Delegate a task. Use / for commands or &amp; for sessions…</span>${icon('mic', 15)}<span class="cp-send">${icon('arrowUp', 13)}</span></div>
+<div class="cp-modes cs-modes">${icon('github', 13)}<b>Copilot Fusion</b>Standard<b>Autopilot</b><i></i></div>
 </div>
 </div>
 
