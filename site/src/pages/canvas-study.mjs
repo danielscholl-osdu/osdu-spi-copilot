@@ -28,6 +28,7 @@ ${render(initial)}
 <span class="c-soft"><b>The rail shows status. It does not navigate.</b> A tile opens a short readout and the tabs below stay put.</span>
 <span class="c-soft"><b>Three tabs replace the places.</b> Inbox, Forks and Activity. The identity bar, the Today, Environment and Upstream places and the Service view are gone.</span>
 <span class="c-soft"><b>Evidence opens inside the card.</b> A card opens to its evidence lines, its pull request links and Ask Copilot. There is no Evidence page and no draft panel.</span>
+<span class="c-soft"><b>Upstream opens three lists.</b> Open, Queued and Synced show what is coming from GitLab, with links to the merge requests and to the sync pull requests.</span>
 <span class="c-soft"><b>The pane never says sweep.</b> It says Refresh, read and Sources.</span>
 <span class="c-soft"><b>The docked width is 372 px.</b> It replaces 520 px as the design target. The floor stays at 360 px.</span>
 </div>
@@ -42,7 +43,7 @@ ${render(initial)}
 <li><b>Pane widths.</b> We draw the pane docked at 372 px and full screen. The app's true minimum width is measured in Slice 3, and full screen keeps the docked layout in a centered column.</li>
 <li><b>Live host typography and colors.</b> The real extension inherits CSS tokens from Copilot. This page uses close stand-ins.</li>
 <li><b>Chat handoff appearance.</b> One plain message send succeeded in probing; how Ask Copilot packs evidence into the chat is settled at Slice 6.</li>
-<li><b>Busy at fleet scale.</b> The busy reading has six cards. A day with twenty is untested.</li>
+<li><b>Busy at fleet scale.</b> The busy reading has six cards and nine open merge requests. A day with twenty cards, or the fleet's ninety merge requests, is untested.</li>
 <li><b>The Forks tab.</b> It carries over from the earlier study and has not been redesigned.</li>
 </ul>
 </div>

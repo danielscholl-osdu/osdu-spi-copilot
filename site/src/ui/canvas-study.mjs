@@ -29,18 +29,18 @@ const LOOK = {
   first: ['No reading yet, so no numbers.', ['The tiles are grey and the tabs wait.', 'Sources shows each area as it is read.', 'The Inbox opens when the read is saved.']],
   partial: ['Nothing unread is shown as zero.', ['One amber line names what was missed and opens Sources.', 'Every value that was not read shows a question mark. Its tile keeps the last known color.', 'The Dependabot card stays, marked Unknown, with the count last seen.']],
   calm: ['Calm is quiet, not empty.', ['Five green tiles, and no badge, because there is nothing to count.', 'Blocked and To do are absent. Later holds what can wait.', 'The dot on Activity says something happened since you last looked.']],
-  busy: ['Only decisions are on screen.', ['One card is one decision. The same cause across forks stacks into one card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap a tile for its numbers. The Inbox below does not change.']],
+  busy: ['Only decisions are on screen.', ['One card is one decision. The same cause across forks stacks into one card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap Upstream, then Open, to see what is coming from GitLab.']],
 };
 
 const COMMITS = [
-  ['The rail is a status display', 'Tap a tile for a short readout. It never navigates and never filters.'],
+  ['The rail is a status display', 'Tap a tile for a short readout. It never filters the Inbox. Upstream’s counts open their lists.'],
   ['One card, one decision', 'A card leaves only when the program changes. There is no dismiss and no snooze.'],
   ['Nothing here can change the program', 'The ways out are a question for Copilot and a link to the pull request.'],
   ['The last read is always in view', 'Its time sits on the tab line and opens Sources, where Refresh lives.'],
 ];
 
 export const initial = {
-  scenario: 'calm', width: 372, tab: 'inbox', station: '', timeline: false, sources: false,
+  scenario: 'calm', width: 372, tab: 'inbox', station: '', up: '', timeline: false, sources: false,
   open: {}, fold: {}, asked: {}, question: '', progress: null, notice: '',
 };
 
@@ -49,13 +49,14 @@ const flip = (map, key, fallback = false) => ({ ...map, [key]: !(map[key] ?? fal
 export const actions = {
   scenario: (state, id) => ({ ...initial, scenario: id, width: state.width }),
   width: (state, px) => ({ ...state, width: Number(px) }),
-  tab: (state, tab) => ({ ...state, tab, sources: false, notice: '' }),
-  station: (state, key) => ({ ...state, station: state.station === key ? '' : key, notice: '' }),
+  tab: (state, tab) => ({ ...state, tab, sources: false, up: '', notice: '' }),
+  station: (state, key) => ({ ...state, station: state.station === key ? '' : key, up: '', notice: '' }),
+  up: (state, stage) => ({ ...state, up: state.up === stage ? '' : stage, sources: false, notice: '' }),
   timeline: (state) => ({ ...state, timeline: !state.timeline }),
-  sources: (state) => (READING[state.scenario].first ? undefined : { ...state, sources: !state.sources, notice: '' }),
+  sources: (state) => (READING[state.scenario].first ? undefined : { ...state, sources: !state.sources, up: '', notice: '' }),
   toggle: (state, id) => ({ ...state, open: flip(state.open, id), notice: '' }),
-  fold: (state, id) => ({ ...state, fold: flip(state.fold, id, id !== 'rest') }),
-  ext: (state, what) => ({ ...state, notice: `The product would open ${what} in the browser. Links leave the canvas; nothing is written.` }),
+  fold: (state, id) => ({ ...state, fold: flip(state.fold, id, id !== 'rest' && !id.endsWith('backlog')) }),
+  ext: (state, what) => ({ ...state, notice: `The product would open ${what} on ${what.includes('!') ? 'GitLab' : 'GitHub'} in the browser. Links leave the canvas; nothing is written.` }),
   ask: (state, key) => {
     const subject = askSubject(READING[state.scenario], key);
     if (!subject) return undefined;
@@ -152,7 +153,7 @@ ${full ? `<span class="cp-tab">${icon('clock', 13)}<span>Automations</span></spa
 <div class="cs-top">
 ${canvasTop(state, d, narrow)}
 </div>
-<div class="cs-body" data-scroll="${e(`${sc}|${state.sources ? 'sources' : state.tab}`)}" tabindex="-1">
+<div class="cs-body" data-scroll="${e(`${sc}|${state.sources ? 'sources' : state.station === 'up' && state.up ? state.up : state.tab}`)}" tabindex="-1">
 ${canvasBody(state, d)}
 </div>
 </div>

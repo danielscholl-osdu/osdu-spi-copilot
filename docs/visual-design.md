@@ -54,7 +54,7 @@ The canvas has two fixed parts and one body.
 | **Activity** | What happened since I last looked? |
 | **Sources** | What was read, what was missed, and when? |
 
-**The rail is a status display.** It does not navigate and it does not filter. The tabs below never change when a tile is pressed.
+**The rail is a status display.** A tile does not navigate and does not filter. The tabs below never change when a tile is pressed. The one way further in is Upstream, whose three counts open their lists in the body.
 
 **Navigation never mutates Copilot.** Nothing in the canvas switches your active Copilot conversation or changes its working repository.
 
@@ -131,7 +131,7 @@ The canvas never says *sweep*. It says **Refresh**, **read** and **Sources**. St
 
 | Tile | Readout |
 |---|---|
-| **Upstream** | Open, Queued, Synced |
+| **Upstream** | Open, Queued, Synced. Each count is a button that opens its list |
 | **Sync** | Open, Conflicts, Merged |
 | **Integration** | Running, Failing, Passed |
 | **Main** | One line (*13 of 13 passing*), then the four kinds of pull request that go direct to main: Template, Release, Dependabot, Other PRs |
@@ -140,6 +140,25 @@ The canvas never says *sweep*. It says **Refresh**, **read** and **Sources**. St
 - The environment version appears only in the Env readout.
 - The timeline has one lane each for holds, refreshes, smoke runs and integration runs. Bar positions come from real timestamps.
 - **Open** upstream is possible future work, not a guaranteed arrival. **Synced** does not mean merged to `main`.
+
+### Upstream lists
+
+Upstream is the one station whose items are not decisions, so they do not belong in the Inbox. A count in the Upstream readout opens its list in the body, in place of the current tab. **Close**, the same count, or any tab returns.
+
+| List | Holds | Groups | Links out to |
+|---|---|---|---|
+| **Open** | GitLab merge requests that have not merged | Near merge, In review, Backlog | The merge request on GitLab |
+| **Queued** | Commits merged upstream and not synced yet | In a sync PR, Waiting for the next sync | The sync PR on GitHub and the merge requests the commits came from |
+| **Synced** | Sync PRs merged in the last 14 days | Last night, Earlier | The sync PR and the merge requests it carried |
+
+- Every upstream card is grey. Nothing in Open can be acted on until it merges, and a queued item that needs the maintainer is also an Inbox card. Its Queued row says *in Inbox*.
+- An Open card's word is what the change would do on arrival: **Upgrade**, **Halts** (it needs a filter rule), or **Clean** (it arrives unchanged). A Synced card's word is the integration check that followed: **Passed** or **Failed**.
+- Readiness is GitLab's own merge status. No merge date is predicted.
+- The same change open in several forks is one stacked card, placed in the group of its readiest member.
+- Backlog holds drafts and merge requests with no update in 30 days, one row per fork with a count. It starts folded.
+- Opened cards label their links **GitHub PR** and **GitLab MRs**.
+- The count on a readout cell is the count of its list.
+- When GitLab was not read, a list says what is unknown in one amber line and still shows what GitHub proves.
 
 ### Inbox
 
@@ -246,6 +265,7 @@ This spec moved ahead of its companions. Until they are revised, this document i
 - **[Architecture](architecture.md)** and the **[development plan](development-plan.md)** still name Today, Service, Environment and Evidence views, durable drafts, and 360 / 520 / 960 px test widths.
 - **Profile and snapshot key.** v0.7 showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
 - **Internal names.** The canvas does not say *sweep*. Whether code and tool names change is not decided here.
+- **Upstream at fleet scale.** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
 - **Read cadence.** Sources shows a next read time. Whether reads run on a timer is not decided.
 
 ---

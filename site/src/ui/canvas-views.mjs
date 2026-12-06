@@ -1,9 +1,9 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
-import { AREAS, AREA_COUNT, FORKS, FORK_COLS, STATIONS } from './canvas-data.mjs';
+import { AREAS, AREA_COUNT, FORKS, FORK_COLS, STATIONS, UPSTREAM_STAGES } from './canvas-data.mjs';
 import { e } from './html.mjs';
 
-// The canvas body: the rail, the tab line, and one of Inbox, Forks, Activity or Sources.
+// The canvas body: the rail, the tab line, and one of Inbox, Forks, Activity, Sources or an Upstream list.
 
 const GLYPHS = {
   down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
@@ -52,6 +52,12 @@ function rail(state, d, narrow) {
 
 const cell = ([label, value, sub, tone]) => `<div class="sw-met ${tone}"><span class="l">${e(label)}</span><b>${e(value)}</b><span class="w">${sub ? e(sub) : '&nbsp;'}</span></div>`;
 
+// An Upstream count is also the way into its list.
+const stageCell = (state, [label, value, sub, tone], stage) => `<button type="button" class="sw-met go ${tone}" data-act="up" data-arg="${stage}" aria-pressed="${state.up === stage}" title="List ${label.toLowerCase()}"><span class="l">${e(label)}${glyph('chev', 11)}</span><b>${e(value)}</b><span class="w">${sub ? e(sub) : '&nbsp;'}</span></button>`;
+
+const listing = (state) => state.sources || upstreamOpen(state);
+const upstreamOpen = (state) => state.station === 'up' && Boolean(state.up);
+
 function readout(state, d) {
   const key = state.station;
   if (!key) return '';
@@ -63,7 +69,8 @@ function readout(state, d) {
       + `<button type="button" class="sw-tlb" data-act="timeline" aria-expanded="${state.timeline}">Last 24 hours${glyph('chev', 13)}</button>${state.timeline ? timeline(env) : ''}`;
   } else {
     const { line, cells } = d.readout[key];
-    body = `${line ? `<p class="sw-rdl">${e(line)}</p>` : ''}<div class="sw-mets${cells.length > 3 ? ' four' : ''}">${cells.map(cell).join('')}</div>`;
+    const draw = key === 'up' ? (c, i) => stageCell(state, c, UPSTREAM_STAGES[i]) : cell;
+    body = `${line ? `<p class="sw-rdl">${e(line)}</p>` : ''}<div class="sw-mets${cells.length > 3 ? ' four' : ''}">${cells.map(draw).join('')}</div>`;
   }
   return `<div class="sw-rdo" style="--at:${at}%" role="group" aria-label="${stationName(key)} readout">${body}</div>`;
 }
@@ -112,7 +119,7 @@ function tabLine(state, d, narrow) {
   if (d.first) return `<div class="sw-tabs"><span class="sw-tablist" aria-hidden="true">${['Inbox', 'Forks', 'Activity'].map((label) => `<span class="sw-tab off">${label}</span>`).join('')}</span>${readChip(state, d, narrow)}</div>`;
   const need = d.blocked.length + d.todo.length;
   const fresh = d.log.some(([, events]) => events.some((event) => event[5]));
-  const tab = (id, label, extra = '') => `<button type="button" role="tab" id="sw-t-${id}" class="sw-tab" data-act="tab" data-arg="${id}" aria-selected="${!state.sources && state.tab === id}" tabindex="${!state.sources && state.tab === id ? 0 : -1}">${label}${extra}</button>`;
+  const tab = (id, label, extra = '') => `<button type="button" role="tab" id="sw-t-${id}" class="sw-tab" data-act="tab" data-arg="${id}" aria-selected="${!listing(state) && state.tab === id}" tabindex="${!listing(state) && state.tab === id ? 0 : -1}">${label}${extra}</button>`;
   return `<div class="sw-tabs"><span role="tablist" aria-label="Canvas views" class="sw-tablist">`
     + tab('inbox', 'Inbox', need ? `<span class="sw-chip ${d.blocked.length ? 'bad' : 'warn'}">${need}</span>` : '')
     + tab('forks', 'Forks', `<span class="sw-chip">${FORKS.length}</span>`)
@@ -138,7 +145,7 @@ function card(state, d, item) {
 
 function group(state, d, id, name, tone, items) {
   if (!items.length) return '';
-  const open = state.fold[id] ?? true;
+  const open = state.fold[id] ?? !id.endsWith('backlog');
   return `<div class="sw-g ${tone}"><button type="button" class="sw-gb" data-act="fold" data-arg="${id}" aria-expanded="${open}"><span class="sw-dot"></span>${name}<span class="n">${items.length}</span>${glyph('chev', 13)}</button>`
     + `${open ? `<div class="sw-cards">${items.map((item) => card(state, d, item)).join('')}</div>` : ''}</div>`;
 }
@@ -146,6 +153,19 @@ function group(state, d, id, name, tone, items) {
 function inbox(state, d) {
   const gap = d.gap ? `<button type="button" class="sw-gapn" data-act="sources">${glyph('alert', 14)}<span>${e(d.gap)}</span>${glyph('chev', 13)}</button>` : '';
   return gap + group(state, d, 'blocked', 'Blocked', 'bad', d.blocked) + group(state, d, 'todo', 'To do', 'warn', d.todo) + group(state, d, 'later', 'Later', 'later', d.later);
+}
+
+function upstream(state, d) {
+  const stage = state.up;
+  const [title, kind, line] = d.upstream.note[stage];
+  const head = `<div class="sw-swhd"><span><b>${title}</b> · ${kind}</span><button type="button" class="sw-back" data-act="up" data-arg="${stage}">Close</button></div>`;
+  const groups = d.upstream[stage];
+  if (!groups) {
+    const [gap, known] = d.upstream.unread[stage];
+    return `${head}<button type="button" class="sw-gapn" data-act="sources">${glyph('alert', 14)}<span>${e(gap)}</span>${glyph('chev', 13)}</button>${known ? `<p class="sw-sub">${e(known)}</p>` : ''}`;
+  }
+  if (!groups.length) return `${head}<p class="sw-sub">Nothing queued. ${e(line)}</p>`;
+  return `${head}<p class="sw-sub">${e(line)}</p>${groups.map(([name, items], i) => group(state, d, `up-${stage}-${name === 'Backlog' ? 'backlog' : i}`, name, 'later', items)).join('')}`;
 }
 
 function forks(state, d) {
@@ -208,6 +228,7 @@ export function canvasTop(state, d, narrow) {
 /** The scrolling part of the canvas. */
 export function canvasBody(state, d) {
   if (d.first || state.sources) return sources(state, d);
+  if (upstreamOpen(state)) return upstream(state, d);
   if (state.tab === 'forks') return forks(state, d);
   if (state.tab === 'activity') return activity(d);
   return inbox(state, d);
@@ -216,7 +237,8 @@ export function canvasBody(state, d) {
 /** The card, or the fork inside a stacked card, that an Ask Copilot button names. */
 export function askSubject(d, key) {
   const [id, fork] = key.split(':');
-  const item = [...(d.blocked || []), ...(d.todo || []), ...(d.later || [])].find((x) => x.id === id);
+  const up = UPSTREAM_STAGES.flatMap((stage) => (d.upstream?.[stage] || []).flatMap(([, items]) => items));
+  const item = [...(d.blocked || []), ...(d.todo || []), ...(d.later || []), ...up].find((x) => x.id === id);
   if (!item) return null;
   return { item, fork, question: fork ? `About ${fork} only: ${item.ask}` : item.ask };
 }

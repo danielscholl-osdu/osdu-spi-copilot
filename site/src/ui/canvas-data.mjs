@@ -31,6 +31,7 @@ export const AREAS = [
   ['GitLab', ['Upstream MRs', 'Upstream commits']],
 ];
 
+export const UPSTREAM_STAGES = ['open', 'queued', 'synced'];
 export const AREA_COUNT = AREAS.reduce((n, [, areas]) => n + areas.length, 0);
 
 const conflict = {
@@ -110,13 +111,67 @@ const unreadDependabot = {
   ask: 'Why could Dependabot PRs not be read?',
 };
 
+const mr = (id, where, n, title, status, age, ready, effect) => ({
+  id, glyph: 'pr', where, what: `MR !${n}`, detail: title, status, age,
+  say: `${ready} ${effect}`,
+  evidence: [['GitLab', `!${n}, ${title}`], ['Reaches us', 'with the first sync after it merges']],
+  ask: `What would upstream MR !${n} change in ${where}?`,
+});
+
+const backlogRow = (id, where, n, kind, age, list) => ({
+  id, glyph: 'pr', where, what: `${n} ${n === 1 ? 'MR' : 'MRs'}`, detail: kind, status: '', age,
+  say: 'Drafts and merge requests with no update in 30 days. No effect is read for these.',
+  evidence: [['GitLab', list], ['Oldest', age]],
+  ask: `What is in the ${where} upstream backlog?`,
+});
+
+const OPEN_MRS = [
+  ['Near merge', [
+    {
+      id: 'mcc', glyph: 'pr', where: '2 forks', what: 'os-core-common 10.0.1', detail: 'storage, file', status: 'Upgrade', age: '2d',
+      say: 'The same library upgrade is open in two forks. Each must take it when its merge request arrives.',
+      members: [{ where: 'storage', detail: 'MR !412 · mergeable', age: '2d' }, { where: 'file', detail: 'MR !97 · in review', age: '4d' }],
+      evidence: [['Reaches us', 'with the first sync after each merges']],
+      ask: 'What does the os-core-common 10.0.1 upgrade change for storage and file?',
+    },
+    mr('m388', 'indexer', 388, 'retry on 429 from search', 'Clean', '1d', 'GitLab reports it mergeable.', 'It touches no file the fork owns, so it arrives unchanged.'),
+  ]],
+  ['In review', [
+    mr('m73', 'legal', 73, 'adds schemathesis-tests', 'Halts', '3d', 'Still in review upstream.', 'It adds an entry with no filter rule, so the sync would halt until one is written.'),
+    mr('m201', 'search', 201, 'cursor paging fix', 'Clean', '6d', 'Still in review upstream.', 'It touches no file the fork owns, so it arrives unchanged.'),
+  ]],
+  ['Backlog', [
+    backlogRow('b-par', 'partition', 3, 'drafts', '41d', '!54, !51, !49'),
+    backlogRow('b-uni', 'unit', 1, 'quiet for 30 days', '63d', '!20'),
+  ]],
+];
+
+const queuedRow = (id, where, n, status, age, detail, say, pr, split, from) => ({
+  id, glyph: 'down', where, what: `${n} commits`, detail, status, age, say,
+  evidence: [...(pr ? [['GitHub PR', pr]] : []), ['Commits', split], ['GitLab MRs', from]],
+  ask: `What do the ${n} queued upstream commits change in ${where}?`,
+});
+
+const syncedRow = (id, where, pr, n, age, when, from, check = 'Passed') => ({
+  id, glyph: 'sync', where, what: `Sync PR #${pr}`, detail: `${n} commits`, status: check, age,
+  say: `The sync PR merged ${when}. Its integration check ${check === 'Passed' ? 'passed' : 'failed, so it is not on main yet'}.`,
+  evidence: [['GitHub PR', `#${pr}, merged ${when}`], ['GitLab MRs', from]],
+  ask: `What did sync PR #${pr} bring into ${where}?`,
+});
+
+const UP_NOTE = {
+  open: ['Open upstream', 'GitLab merge requests', 'Coming, not here yet. Nothing to act on until it merges.'],
+  queued: ['Queued', 'merged upstream, not synced yet', 'The next sync is at 18:00.'],
+  synced: ['Synced', 'GitHub sync PRs, 14 days', 'The word is the integration check that followed.'],
+};
+
 const mainLine = '13 of 13 passing · direct to main:';
 
 const busy = {
   label: 'Busy', at: 'Sat 09:41', now: '09:41', seen: 'Sat 08:00',
   flow: { up: ['15', 'queued', ''], sync: ['1', 'conflict', 'bad'], int: ['3', 'failing', 'bad'], main: ['13', 'passing', 'ok'], env: ['!', 'held', 'warn'] },
   readout: {
-    up: { cells: [['Open', '6', 'MRs', ''], ['Queued', '15', 'commits · 4 forks', ''], ['Synced', '2', 'PRs today', '']] },
+    up: { cells: [['Open', '9', '2 near merge', ''], ['Queued', '15', 'in 4 forks', ''], ['Synced', '4', '14 days', '']] },
     sync: { cells: [['Open', '3', 'oldest 1d', ''], ['Conflicts', '1', 'entitlements', 'bad'], ['Merged', '2', 'today', '']] },
     int: { cells: [['Running', '0', 'held by env', 'warn'], ['Failing', '3', 'since 07:38', 'bad'], ['Passed', '4', 'today', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '4', 'open', ''], ['Dependabot', '7', 'open', ''], ['Other PRs', '1', 'open', '']] },
@@ -128,6 +183,30 @@ const busy = {
       ['Refresh', [['08:32', '08:49', 'bad', 'Refresh v0.35.10, failed']]],
       ['Smoke', [['08:00', '08:09', '', 'Smoke, green on v0.35.5']]],
       ['Integration', [['y11:10', 'y11:40', '', 'partition'], ['y14:05', 'y14:50', '', 'indexer'], ['y19:20', 'y19:55', '', 'legal'], ['07:10', '07:38', 'bad', 'storage, failed']]],
+    ],
+  },
+  upstream: {
+    note: UP_NOTE,
+    open: OPEN_MRS,
+    queued: [
+      ['In a sync PR', [
+        queuedRow('q-ent', 'entitlements', 5, 'Halted', '50m', 'Sync PR #58 · in Inbox', 'These commits sit in a sync PR that stopped on a conflict.', '#58, conflict in pom.xml', '1 needs action · 4 arrive', '!398, !401'),
+        queuedRow('q-leg', 'legal', 4, 'Review', '1d', 'Sync PR #61 · in Inbox', 'These commits sit in a sync PR with green checks, waiting for review.', '#61, checks green', '4 arrive', '!70, !71'),
+        queuedRow('q-sch', 'schema', 3, 'Review', '15h', 'Sync PR #45 · in Inbox', 'These commits sit in a sync PR with green checks, waiting for review.', '#45, checks green', '3 arrive', '!118'),
+      ]],
+      ['Waiting for the next sync', [
+        queuedRow('q-fil', 'file', 3, 'Waiting', '3h', 'merged upstream since the last sync', 'Merged upstream after last night’s sync. The 18:00 sync opens a PR for them.', '', '3 arrive', '!95, !96'),
+      ]],
+    ],
+    synced: [
+      ['Last night', [
+        syncedRow('s-uni', 'unit', 19, 6, '15h', 'Fri 18:40', '!44, !45'),
+        syncedRow('s-idx', 'indexer', 31, 2, '15h', 'Fri 18:22', '!385'),
+      ]],
+      ['Earlier', [
+        syncedRow('s-sto', 'storage', 70, 14, '4d', 'Tue 18:31', '!405, !407, !409', 'Failed'),
+        syncedRow('s-sea', 'search', 39, 3, '6d', 'Sun 18:12', '!198'),
+      ]],
     ],
   },
   blocked: [conflict, heldChecks],
@@ -170,7 +249,7 @@ const calm = {
   label: 'Calm', at: 'Sun 09:58', now: '09:58', seen: 'Sat 19:45',
   flow: { up: ['0', 'queued', 'ok'], sync: ['0', 'open', 'ok'], int: ['0', 'open', 'ok'], main: ['13', 'passing', 'ok'], env: ['', 'ready', 'ok'] },
   readout: {
-    up: { cells: [['Open', '6', 'MRs', ''], ['Queued', '0', 'commits', ''], ['Synced', '5', 'PRs today', '']] },
+    up: { cells: [['Open', '9', '2 near merge', ''], ['Queued', '0', 'commits', ''], ['Synced', '5', '14 days', '']] },
     sync: { cells: [['Open', '0', 'next 18:00', ''], ['Conflicts', '0', '', ''], ['Merged', '5', 'today', '']] },
     int: { cells: [['Running', '0', '', ''], ['Failing', '0', '', ''], ['Passed', '6', 'today', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '3', 'open', ''], ['Dependabot', '4', 'open', ''], ['Other PRs', '0', 'open', '']] },
@@ -182,6 +261,20 @@ const calm = {
       ['Refresh', [['y10:02', 'y10:20', '', 'Refresh v0.35.10, green']]],
       ['Smoke', [['08:00', '08:09', '', 'Smoke, green']]],
       ['Integration', [['y10:40', 'y11:15', '', 'storage re-run'], ['y11:30', 'y12:00', '', 'entitlements'], ['y12:15', 'y12:45', '', 'legal'], ['y13:00', 'y13:30', '', 'indexer'], ['y13:45', 'y14:10', '', 'file'], ['y14:30', 'y15:00', '', 'schema'], ['07:30', '07:55', '', 'partition']]],
+    ],
+  },
+  upstream: {
+    note: UP_NOTE,
+    open: OPEN_MRS,
+    queued: [],
+    synced: [
+      ['Last night', [
+        syncedRow('s-sch', 'schema', 46, 3, '14h', 'Sat 19:55', '!118'),
+        syncedRow('s-fil', 'file', 22, 3, '14h', 'Sat 19:31', '!95, !96'),
+        syncedRow('s-idx', 'indexer', 32, 1, '15h', 'Sat 19:04', '!388'),
+        syncedRow('s-leg', 'legal', 62, 4, '15h', 'Sat 18:47', '!70, !71'),
+        syncedRow('s-ent', 'entitlements', 59, 5, '16h', 'Sat 18:20', '!398, !401'),
+      ]],
     ],
   },
   blocked: [],
@@ -225,8 +318,12 @@ const partial = {
   flow: { ...calm.flow, up: ['?', 'not read', 'ok'], main: ['?', 'passing, one count not read', 'ok'] },
   readout: {
     ...calm.readout,
-    up: { cells: [['Open', '?', 'not read', 'warn'], ['Queued', '?', 'not read', 'warn'], ['Synced', '5', 'PRs today', '']] },
+    up: { cells: [['Open', '?', 'not read', 'warn'], ['Queued', '?', 'not read', 'warn'], ['Synced', '5', '14 days', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '3', 'open', ''], ['Dependabot', '?', '', 'warn'], ['Other PRs', '0', 'open', '']] },
+  },
+  upstream: {
+    ...calm.upstream, open: null, queued: null,
+    unread: { open: ['Open merge requests are unknown', ''], queued: ['Commits waiting upstream are unknown', 'No sync PR is open.'] },
   },
   later: calm.later.map((card) => (card.id === 'dep' ? unreadDependabot : card)),
 };

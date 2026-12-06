@@ -630,6 +630,10 @@ h1, h2, h3 { text-wrap: balance; }
 .sw-met b { display: block; font-size: 19px; line-height: 1.25; }
 .sw-met.warn b { color: var(--amber); }
 .sw-met.bad b { color: var(--red); }
+.sw-met.go { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.sw-met.go .l { display: flex; align-items: center; gap: 3px; }
+.sw-met.go:hover { border-color: var(--host-line-strong); }
+.sw-met.go[aria-pressed="true"] { background: var(--white); border-color: var(--host-ink); box-shadow: inset 0 0 0 1px var(--host-ink); }
 .sw-mets.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .sw-mets.four .sw-met { display: flex; align-items: baseline; gap: 6px; padding: 5px 9px; }
 .sw-mets.four .l { flex: 1; font-size: 13px; }
@@ -743,6 +747,7 @@ h1, h2, h3 { text-wrap: balance; }
 .sw-rest .sw-ic { color: var(--host-muted); }
 /* Sources: what the last read covered, and Refresh. */
 .sw-swhd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--host-muted); }
+.sw-back { font: inherit; font-size: 13px; color: var(--host-muted); border: 1px solid var(--sw-edge); border-radius: 7px; padding: 3px 10px; cursor: pointer; background: var(--white); }
 .sw-swhd b { font-size: 14px; color: var(--host-ink); }
 .cs-canvas .sw-sub { margin-bottom: 10px; font-size: 14px; color: var(--host-muted); }
 .sw-src { margin-bottom: 10px; padding: 4px 0 6px; background: var(--white); border: 1px solid var(--sw-edge); border-radius: 10px; box-shadow: var(--sw-shadow); }
