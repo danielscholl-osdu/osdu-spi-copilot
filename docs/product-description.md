@@ -12,7 +12,7 @@ The idea is simple: **SPI Watch owns the program's facts; Copilot owns the conve
 
 Instead of running a separate desktop app with its own chat threads, SPI Watch puts a quiet operational panel right next to your normal Copilot chat, and exposes the same fleet data to Copilot through native tools. You inspect what's blocked, verify the evidence, and hand a scoped question directly to Copilot without leaving the app.
 
-SPI Watch stands completely on its own. It reuses domain logic and views from `spi-code` by copying and owning them here, never by linking to or requiring a local `spi-code` install.
+SPI Watch stands completely on its own. It reuses domain logic from `spi-code` by copying and owning it here, never by linking to or requiring a local `spi-code` install.
 
 ## Why build this
 

@@ -264,7 +264,7 @@ It predates this design in almost every respect: it has places, a Service view, 
 
 This spec moved ahead of its companions. Until they are revised, this document is right about the canvas.
 
-- **[Architecture](architecture.md)** and the **[development plan](development-plan.md)** still name Today, Service, Environment and Evidence views, durable drafts, and 360 / 520 / 960 px test widths.
+- **[Architecture](architecture.md)** and the **[development plan](development-plan.md)** still name Today, Service, Environment and Evidence views, durable drafts, and 360 / 520 / 960 px test widths. The renderer itself is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)).
 - **Profile and snapshot key.** v0.7 showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
 - **Internal names.** The canvas does not say *sweep*. Whether code and tool names change is not decided here.
 - **Upstream at fleet scale.** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.

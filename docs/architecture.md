@@ -33,6 +33,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | Extension tier | **Session extension** (`joinSession`), user-scoped | External app-tier packages are behind the `external_app_extensions` feature flag, which is off for this account ([research](research.md), [findings](findings.md)) |
 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
+| Renderer | **React, built by Vite, written fresh for the v0.9 canvas** ([visual design](visual-design.md)). From spi-code's views only `store/watch.ts` is copied | Snapshots arrive while the operator reads, and React redraws from state without losing focus or scroll. Text reaches the DOM as text by default. It is the UI code the factory's builders and reviewers know best. Hand-built DOM (the public Azure DevOps plugin) grows into one large file with module state; an HTML string redrawn on each update (the site's canvas study) resets focus and needs hand escaping. The v0.9 rail and tabs replaced the views a copy would bring |
 | Hand-off | **Native Send**, with the variant chosen at the slice 6 checkpoint, plus Copy as fallback. Never `source: "system"` | A question the operator reviewed is a user message |
 | Drafts | **One draft per (profile, subject)**, not per conversation | Extensions reload on `/clear` and when the foreground session changes. The ADO extension and the official samples key state by object, not conversation |
 | Writes to programs | **None.** Read-only commands from an exact allowlist (§3) | Writes are out of scope for the experiment |
@@ -95,7 +96,7 @@ flowchart TB
 | `collect` | Copied collectors, sweep, GraphQL budget, exec redaction. No `act` | No |
 | `store` | SQLite access, migrations, leases, sweep checkpoints, snapshots, drafts | No |
 | `extension` | `joinSession`, tools, canvas, commands, Send, loopback server | Yes |
-| `renderer` | Copied views and the watch store, React, built by Vite | Browser only |
+| `renderer` | The v0.9 canvas and the copied watch store, React, built by Vite | Browser only |
 | `testkit` | Fake SDK, dev host, recorded exec replay, theme fixtures (tests only, never bundled in `extension.mjs`) | Fake only |
 
 ## 2. What is copied, and what is not
@@ -112,7 +113,7 @@ Copy from spi-code with its MIT header kept. Slice 1 creates `docs/provenance.md
 | Store primitives | `packages/host/src/store/open.ts` `connect`, `shm.ts` (Windows SHM retry), `leases.ts` | Not `openStore`: it runs the ADE's migrations. spi-code sets `busy_timeout` to 5,000 ms (`open.ts:27`, `leases.ts:26`); SPI Watch sets 250 ms (§4) |
 | Projection | `packages/host/src/watch/project.ts` and helpers | `projectReleases` reads notes from a file; move that to the store |
 | Tools and packing | `packages/host/src/tools/spi-reads.ts`, `spi-guide.ts`, `packages/host/src/threads/context/` (sweep, chip, draft, knowledge) | Keep the 6,000-byte chip and 12,000-byte result limits |
-| Views | `apps/window`: Today, Service, Environment, Evidence, `store/watch.ts` | Cut `threads/AskAboutThis.tsx` → `app/routes.tsx` in the copy (Today drops from 178 to ~62 files). Map `data-theme` tokens to host variables |
+| Watch store | `apps/window/src/store/watch.ts` | The snapshot cursor (§5). The views are not copied: the v0.9 canvas is written fresh (Decisions) |
 
 **Replace, don't copy.** The copied code expects ADE pieces SPI Watch doesn't have:
 
@@ -388,7 +389,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 - `packages/host/src/tools/spi-reads.ts:437`: `spiReadTools`.
 - `packages/host/src/store/open.ts`, `shm.ts`, `leases.ts`, `snapshots.ts`.
 - `packages/host/src/sweep/service.ts:548-671`: lease acquire, renew, guard, release.
-- `apps/window/src/views/`, `components/evidence/`, `store/watch.ts`.
+- `apps/window/src/store/watch.ts`.
 - `%APPDATA%/@spi-code/desktop/sweep-budget.jsonl`: the ADE's sweep log (source of the measured durations and costs).
 
 ---

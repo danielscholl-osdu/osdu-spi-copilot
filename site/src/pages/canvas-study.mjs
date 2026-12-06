@@ -112,7 +112,7 @@ ${eyebrow('From design to product', 'c-amber')}
 <div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does Ask Copilot reach the chat?</div><div class="c-soft fs-15">In a probe the host accepted one plain message. Where it appeared is unknown, and a question with its evidence is untried.</div><div class="mono fs-13 c-muted">Observed, admission only · F17</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> Slice 6</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does it hold on a real day?</div><div class="c-soft fs-15">The busy sample has six cards to act on and nine open upstream merge requests. The fleet has about ninety open.</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> live scenarios on SPI data</div></div>
 </div>
-<p class="m-0 c-soft">The rules behind the study are in the <a href="${REPO}/blob/main/docs/visual-design.md">visual design spec</a>. What the Copilot app allows is in <a href="findings.html">Findings</a>. When the real canvas exists, this page shows it in place of the study.</p>
+<p class="m-0 c-soft">The rules behind the study are in the <a href="${REPO}/blob/main/docs/visual-design.md">visual design spec</a>. What the Copilot app allows is in <a href="findings.html">Findings</a>. The study is drawn with plain modules for this site; the real canvas is built in React from the same design. When it exists, this page shows it in place of the study.</p>
 </div>
 </section>`;
 }
