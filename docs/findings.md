@@ -1,6 +1,12 @@
 # SPI Watch: findings log
 
-*Living evidence log for the [SPI Watch documentation](README.md).*
+| Field | Value |
+|---|---|
+| Status | Current. Living log; IDs F1 onward are stable |
+| Last verified | 7 December 2026 |
+| Process-governing | No |
+| Read when | You need evidence for a host behavior, or you have a new one to record |
+| Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
 
 A living, evidence-backed record of what the GitHub Copilot desktop app actually lets a canvas extension do, and where it stops you. Building this log is one of SPI Watch's two goals ([product-description.md](product-description.md), [architecture.md](architecture.md)).
 

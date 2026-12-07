@@ -1,20 +1,43 @@
-# SPI Watch documentation
+# SPI Watch docs: index
 
-This folder is the engineering guide for the SPI Watch team. Read it in order: each document builds on the one before it, moving from what the GitHub Copilot desktop platform allows, to what we are building, to how we will build and verify it.
+The specification agents build from. People start at the [site](https://danielscholl-osdu.github.io/osdu-spi-copilot/). Roles and rules: [AGENTS.md](../AGENTS.md). Terms and ID prefixes: [glossary](glossary.md).
 
-## Reading order
+## Which file wins
 
-| # | Document | Question it answers |
+1. Process-governing files (`AGENTS.md`, `.agents/**`, [sdlc.md](sdlc.md)) win on process.
+2. [visual-design.md](visual-design.md) wins on the canvas. Sections elsewhere marked **Stale** describe an earlier canvas; do not build from them.
+3. [engineering.md](engineering.md) wins on how code, tests and CI are written; [architecture.md](architecture.md) on what is built.
+4. Host facts: [findings.md](findings.md) for what was observed, [research.md](research.md) for how the host works.
+
+## Files
+
+| File | Status | Holds |
 |---|---|---|
-| 1 | **[Copilot app research](research.md)** | What kind of extensions does the GitHub Copilot desktop app support, how do first-party features (ADO, Word, Excel, PowerPoint, PDF) work, and what can external builders actually ship today? |
-| 2 | **[Product description](product-description.md)** | Given those platform boundaries, what is SPI Watch, how does an SPI engineer use it day to day, and what are its core promises? |
-| 3 | **[Architecture](architecture.md)** | How is SPI Watch built under the hood: process model, copied `spi-code` modules, checkpointed sweeps, SQLite store, snapshot identity, read-only CLI allowlist, tools, security, and stop rules? |
-| 4 | **[Visual and interaction design](visual-design.md)** | What do the screens, responsive breakpoints, host theme tokens, **Ask about this** panel, failure states, and accessibility rules look like? |
-| 5 | **[Development plan](development-plan.md)** | How do we test outside and inside the Copilot desktop app, and what is the high-level progression across slices 0 through 10? |
-| 6 | **[Engineering rules](engineering.md)** | How is code laid out, how do errors travel, how are routes, tests and CI workflows written? |
-| 7 | **[How we build it (SDLC)](sdlc.md)** | How does day-to-day execution work: human and agent roles, bead-based work tracking, cross-vendor review tiers, and landing rules? |
+| [architecture.md](architecture.md) | Partly stale | Decisions (D), process model, packages, copy map, sweeps, allowlist (A), store, `SnapshotKey`, tools, Send variants, loopback baseline, recovery, checks (C), scenarios (S), open questions (Q) |
+| [visual-design.md](visual-design.md) | Current | The canvas: rail, tabs, layout widths, tokens, words, Ask Copilot, reading and failure states (ST), accessibility |
+| [engineering.md](engineering.md) | Current | Code structure, loopback server, error codes, renderer, tests, CI (E) |
+| [development-plan.md](development-plan.md) | Partly stale | Test layers L0 to L6, dev loop, commands, toolchain and pinned versions, diagnostics, slices, CI, risks |
+| [sdlc.md](sdlc.md) | Current, process-governing | Roles, lifecycle, beads, risk and review tiers, landing, stop the line |
+| [research.md](research.md) | Current | Extension tiers, how first-party canvases work, the blueprint for a third-party canvas, packaging, public sources |
+| [findings.md](findings.md) | Current, living | Host findings (F), each with how it was established |
+| [glossary.md](glossary.md) | Current | Terms, words with several meanings, ID prefixes |
+| [product-description.md](product-description.md) | Stale for the canvas | Why SPI Watch exists, promises, out of scope. Not for screens |
+| [prototype.html](prototype.html) | Superseded | An early clickable study. Not the design |
 
-## Living log and visual study
+## By task
 
-- **[Findings log](findings.md):** Running, evidence-backed ledger of what the Copilot desktop host allows and restricts as we build through the slices.
-- **[Interactive mock-up](prototype.html):** Preserved v0.4 clickable visual design study (illustrative data; predates live sweeps and native Send).
+| Task | Read |
+|---|---|
+| Any code bead | [engineering](engineering.md), then the package's `AGENTS.md` once it exists, then the sections below |
+| Canvas or renderer | [visual design](visual-design.md); [engineering §3](engineering.md#3-renderer); architecture D7 |
+| Loopback server or routes | [architecture §8](architecture.md#8-canvas-and-transport); [engineering §2](engineering.md#2-loopback-server); [research §4.2](research.md#42-loopback-server-bootstrap-and-streaming) |
+| A tool | [architecture §6](architecture.md#6-agent-surface); [engineering §6](engineering.md#6-package-agentsmd), Adding a tool |
+| Collector or exec | [architecture §3](architecture.md#3-readings) (allowlist A1 to A8); [engineering §1](engineering.md#1-code-structure) |
+| Store, leases, snapshots | [architecture §4, §5, §11](architecture.md#4-store) |
+| Ask Copilot and Send | [visual design §6](visual-design.md#6-ask-copilot); [architecture §6](architecture.md#boundary-features-to-push), Send variants |
+| Copying from spi-code | [architecture §2](architecture.md#2-what-is-copied-and-what-is-not); `AGENTS.md` rule 5 |
+| Tests or a test layer | [development plan §2](development-plan.md#2-test-layers); [engineering §4](engineering.md#4-tests); checks C1 to C14 |
+| CI or a workflow | [engineering §5](engineering.md#5-ci); [development plan §6](development-plan.md#6-ci) |
+| A dependency or version | [development plan §3](development-plan.md#toolchain-and-versions) |
+| A host behavior | [findings](findings.md), then [research](research.md) |
+| Review | `.agents/skills/bead-review/SKILL.md`; the files for the task above |

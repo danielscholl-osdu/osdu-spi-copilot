@@ -1,6 +1,12 @@
 # Research: building extensions for the GitHub Copilot desktop app
 
-*Part 1 of the [SPI Watch documentation](README.md).*
+| Field | Value |
+|---|---|
+| Status | Current. Host facts as inspected; each claim says how it was established |
+| Last verified | 7 December 2026 (catalog on app 1.6.2) |
+| Process-governing | No |
+| Read when | You need what the Copilot app host allows: tiers, loopback, theming, Send, packaging |
+| Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
 
 This document distills what we learned before writing SPI Watch product code by probing the GitHub Copilot desktop host directly and inspecting the bundled first-party extensions inside the installed app. Treat it as a practical reference for what can be built today, how first-party teams build rich canvases, and where the platform draws hard lines.
 

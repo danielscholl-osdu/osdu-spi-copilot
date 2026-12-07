@@ -1,8 +1,12 @@
 # SPI Watch: product description
 
-*Part 2 of the [SPI Watch documentation](README.md). Builds on [Copilot app research](research.md).*
-
-**Status:** Design v0.7 (implementation has not started)
+| Field | Value |
+|---|---|
+| Status | Stale for the canvas. It describes the earlier five-view design (Today, Evidence, Service, Environment, Upstream) with drafts and a review panel. The current canvas spec is [visual design](visual-design.md). The goals, promises and out-of-scope list still hold. No product code yet |
+| Last verified | 7 December 2026 |
+| Process-governing | No |
+| Read when | You need why SPI Watch exists or its promises. Never for screens |
+| Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
 
 ## What it is
 

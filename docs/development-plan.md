@@ -1,8 +1,12 @@
 # SPI Watch: development plan
 
-*Part 5 of the [SPI Watch documentation](README.md). Builds on [Visual and interaction design](visual-design.md).*
-
-**Status:** Design v0.7, 3 December 2026, aligned with [architecture.md](architecture.md). Work is tracked in a private bead database ([§4](#4-work-tracking)). No product code exists yet.
+| Field | Value |
+|---|---|
+| Status | Partly stale. The big picture item 3 and slices 4 to 8 in §5 still plan the earlier five-view canvas with drafts. The current canvas spec is [visual design](visual-design.md) and wins on any conflict. Everything else is current. Work is tracked in a private bead database ([§4](#4-work-tracking)). No product code yet |
+| Last verified | 7 December 2026 |
+| Process-governing | No |
+| Read when | Choosing a test layer, setting up the dev loop, pinning a version, or planning a slice |
+| Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
 
 ## The big picture
 
@@ -11,7 +15,7 @@
 **Build order at a glance ([§5](#5-slices)):**
 1. **Prove the host won't break the design first (Slice 0):** build the repo skeleton, fake-SDK dev host, CI, and a standalone process-model probe to verify whether multi-minute checkpointed sweeps survive `/clear` and session switches.
 2. **Port the core & take a live reading (Slices 1–3):** copy and prune the `spi-code` domain/collectors, wire up SQLite + per-area sweep checkpoints, run the first live sweep, and verify light/dark/narrow layout in the real Copilot app.
-3. **Build the operator experience (Slices 4–8):** Today, Evidence, Service, Environment, **Ask about this** (settling the native **Send** variant at Slice 6), durable drafts, and Upstream/GitLab.
+3. **Build the operator experience (Slices 4–8, stale: see §5):** Today, Evidence, Service, Environment, **Ask about this** (settling the native **Send** variant at Slice 6), durable drafts, and Upstream/GitLab.
 4. **Push the host boundaries & write up the verdict (Slices 9–10):** probe session-start hooks, `/spi` commands, and Dynamic Workflows, then complete [findings.md](findings.md).
 
 **Weight.** This is an experiment, not a production release: one CI platform (`windows-latest`), no soak runs, no pixel-diff baselines, and no release gates. Architecture [§12](architecture.md#12-checks) guides the tests; [§13](architecture.md#13-goal-1-scenarios-and-stop-rule) (scenarios and stop rule) decides whether to keep going.
@@ -38,8 +42,8 @@ Verified on one Windows machine (Copilot CLI 1.0.120, app runtime 1.0.119-3). Ch
 |---|---|---|---|
 | **L0 static** | Biome, `tsc -b`, source scans, manifest check | Every change | Any `session.on` in product code; `child_process` outside the exec adapter; a command outside the allowlist patterns; `extension.json` drifting from registered tools; SDK bundled by mistake; an import of anything outside this repository |
 | **L1 unit** | vitest (`node`; `happy-dom` for components) | Every change | Golden fixtures, count rules, packing, key comparison, `subjectId` derivation, allowlist matching, GraphQL query-only check, typed errors, renderer reducers |
-| **L2 integration** | vitest driving the **built** `extension.mjs` under the fake SDK; real `node:sqlite` files; child processes; **recorded exec** replaying captured `gh`/`glab` output | Every change | Collectors against recorded output, per-area checkpoints, kill mid-sweep and resume, lease fencing, two-process store contention, conditional draft writes, stale-context Send, loopback authorization, budgets, event privacy |
-| **L3 browser** | Playwright on system Edge, `@axe-core/playwright` | Every change | Layout at 360/520/960 px, both themes, keyboard paths, live regions, save states, disconnect banner, clipboard payload, CSP violations. Screenshots are saved for a person to look at, not compared to baselines |
+| **L2 integration** | vitest driving the **built** `extension.mjs` under the fake SDK; real `node:sqlite` files; child processes; **recorded exec** replaying captured `gh`/`glab` output | Every change | Collectors against recorded output, per-area checkpoints, kill mid-sweep and resume, lease fencing, two-process store contention, conditional draft writes and stale-context Send (both stale: no drafts, no Re-pack), loopback authorization, budgets, event privacy |
+| **L3 browser** | Playwright on system Edge and WebKit, `@axe-core/playwright` | Every change | Layout at 360 px, 372 px and full screen ([visual design §3](visual-design.md#3-layout-and-responsive-behavior)), both themes, 200% zoom, keyboard paths, live regions, disconnect banner, clipboard payload, CSP violations. Screenshots are saved for a person to look at, not compared to baselines |
 | **L4 headless runtime** | `copilot -p` with JSONL output | On runtime upgrades; at most 3 prompts | Bundle loads, tools answer with the published key, `node:sqlite` opens the store, `spi_sweep` returns a receipt |
 | **L5 in-host agent** | The Copilot app's agent: `extensions_reload`, `open_canvas`, `invoke_canvas_action`, `spi_watch_diagnostics` | While changing host-facing code | Real theme and width, real `sessionId`, canvas actions, Send, commands, budgets in the host |
 | **L6 by hand** | You, or computer use | At checkpoints, per slice where noted, and on app upgrades | `/clear`, conversation switch, app restart, theme switch, narrow panel, how Send appears in chat, the §13 scenarios |
@@ -202,6 +206,8 @@ Work moves through a small, bead-driven workflow scaled to a one-machine experim
 | Session-start hook, slash commands, workflows | Slice 9 |
 
 ## 5. Slices
+
+> **Stale:** slices 4 to 8 still plan Today, Evidence, Service, Environment, a review panel and durable drafts. The canvas is now a rail over Inbox, Forks and Activity, with one-press Ask Copilot and no drafts ([visual design](visual-design.md)). Slices 0 to 3, 9 and 10 are current.
 
 Each slice is an epic. It ends with a demonstration, green tests at the named layers, and new rows in the findings log.
 

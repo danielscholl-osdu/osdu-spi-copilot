@@ -1,10 +1,12 @@
 # SPI Watch: visual and interaction design
 
-*Part 4 of the [SPI Watch documentation](README.md). Builds on [Architecture](architecture.md).*
-
-**Status:** Design v0.9. Rewritten 6 December 2026 from the [canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html), which a three-model council reviewed twice. The canvas is now a status rail over three tabs. The places, the Service view, the separate Evidence page and the draft panel of v0.7 are gone. [Section 11](#11-open-against-the-other-documents) lists what other documents still describe from v0.7.
-
-**Companions:** [Product description](product-description.md), [Copilot app research](research.md), [Architecture](architecture.md), and [clickable v0.4 study](prototype.html).
+| Field | Value |
+|---|---|
+| Status | Current. The canvas spec, and it wins over any other document on the canvas. Drawn from the [canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html). The canvas is a status rail over three tabs; the earlier places, Service view, Evidence page and draft panel are gone. §11 lists what other documents still describe from the earlier design |
+| Last verified | 7 December 2026 |
+| Process-governing | No |
+| Read when | Building or reviewing anything in `packages/renderer`, or a tool or route whose result the canvas shows |
+| Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
 
 ## 1. The visual idea
 
@@ -175,7 +177,7 @@ Upstream is the one station whose items are not decisions, so they do not belong
 
 ### Forks
 
-A compact fork matrix with stopped and actionable forks first, and the clear forks folded into one row. This tab carries over from v0.7 and has not been redesigned.
+A compact fork matrix with stopped and actionable forks first, and the clear forks folded into one row. This tab carries over from the earlier design and has not been redesigned.
 
 ### Activity
 
@@ -206,26 +208,26 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 
 ### Reading states
 
-| State | Rule |
-|---|---|
-| **First run (no profile / consent)** | Ask for the fleet profile and show which GitHub/GitLab hosts and accounts will be read (read-only) before the first read. No placeholder zeros. |
-| **First read** | Sources is shown by default with per-area progress. The tiles are grey with no numbers, the tabs are greyed, and one line says the Inbox opens when the read finishes. |
-| **Reading (with a prior reading)** | The last reading stays visible and usable. The chip shows progress (*5 of 11*). Nothing updates until the whole read commits. |
-| **Partly read** | One amber line at the top of the Inbox names what was missed and opens Sources. The chip is amber with ⚠. Every unread value shows `?`. A card that rests on an unread source stays, marked **Unknown**, with the count last seen. Blocked stays exact when its facts come from a source that was read. |
-| **Calm** | Five green tiles, no badges, and only **Later** in the Inbox. Green requires every needed source read and current. |
-| **Stale** | The chip shows the real age of the reading; age never resets on rerender. |
-| **Offline** | Keep the saved reading visible and disable **Refresh**. Disconnection never clears a `?` or turns an unknown into a number. |
-| **Source auth gap** | Sources names the failing CLI or host (for example an expired `glab` sign-in). Healthy sources are unaffected. |
-| **Source failed after a good read** | Treated as partly read. A failed retry never makes old data look fresh. |
+| ID | State | Rule |
+|---|---|---|
+| ST1 | **First run (no profile / consent)** | Ask for the fleet profile and show which GitHub/GitLab hosts and accounts will be read (read-only) before the first read. No placeholder zeros. |
+| ST2 | **First read** | Sources is shown by default with per-area progress. The tiles are grey with no numbers, the tabs are greyed, and one line says the Inbox opens when the read finishes. |
+| ST3 | **Reading (with a prior reading)** | The last reading stays visible and usable. The chip shows progress (*5 of 11*). Nothing updates until the whole read commits. |
+| ST4 | **Partly read** | One amber line at the top of the Inbox names what was missed and opens Sources. The chip is amber with ⚠. Every unread value shows `?`. A card that rests on an unread source stays, marked **Unknown**, with the count last seen. Blocked stays exact when its facts come from a source that was read. |
+| ST5 | **Calm** | Five green tiles, no badges, and only **Later** in the Inbox. Green requires every needed source read and current. |
+| ST6 | **Stale** | The chip shows the real age of the reading; age never resets on rerender. |
+| ST7 | **Offline** | Keep the saved reading visible and disable **Refresh**. Disconnection never clears a `?` or turns an unknown into a number. |
+| ST8 | **Source auth gap** | Sources names the failing CLI or host (for example an expired `glab` sign-in). Healthy sources are unaffected. |
+| ST9 | **Source failed after a good read** | Treated as partly read. A failed retry never makes old data look fresh. |
 
 ### Extension and store states
 
-| Condition | UI behavior |
-|---|---|
-| **Connection lost** (extension stopped or restarted) | After two failed reconnect retries (~3 s), keep the last rendered reading on screen with a neutral banner: *"Connection to SPI Watch lost: reopen SPI Watch."* |
-| **Store busy (`store_busy`)** | Retry within 1.5 s, then say so next to the control. Never blank the screen. |
-| **Extension busy (`extension_busy`)** | Transient *"SPI Watch is busy: try again"* next to the control that failed. No silent retries. |
-| **Newer or damaged store** | Refuse cleanly and name the exact SQLite file path. Never auto-reset or silently delete saved data. |
+| ID | Condition | UI behavior |
+|---|---|---|
+| ST10 | **Connection lost** (extension stopped or restarted) | After two failed reconnect retries (~3 s), keep the last rendered reading on screen with a neutral banner: *"Connection to SPI Watch lost: reopen SPI Watch."* |
+| ST11 | **Store busy (`store_busy`)** | Retry within 1.5 s, then say so next to the control. Never blank the screen. |
+| ST12 | **Extension busy (`extension_busy`)** | Transient *"SPI Watch is busy: try again"* next to the control that failed. No silent retries. |
+| ST13 | **Newer or damaged store** | Refuse cleanly and name the exact SQLite file path. Never auto-reset or silently delete saved data. |
 
 ## 8. Intentional departures from the SPI Code ADE
 
@@ -254,9 +256,9 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 - Verify light and dark contrast (≥ 4.5:1 text, ≥ 3:1 control/focus outlines), 200% zoom, and 360 px, 372 px and full screen.
 - Long repository names and missing-source labels wrap cleanly without clipping status.
 
-## 10. Clickable v0.4 design study
+## 10. Clickable early design study
 
-[prototype.html](prototype.html) is a standalone, clickable visual study preserved from the v0.4 design study (LF checkout SHA-256 `6b5cd756` prefix; original CRLF digest `56941ae4c61fd447983a3c61556aee5a881718053eacfeacaac990e2995b28cb`). Open it directly in any browser (no build or server required) to see the layout, typography, row expansion, Evidence return flow, and responsive 520 px frame as they were then.
+[prototype.html](prototype.html) is a standalone, clickable visual study preserved from an early design study (LF checkout SHA-256 `6b5cd756` prefix; original CRLF digest `56941ae4c61fd447983a3c61556aee5a881718053eacfeacaac990e2995b28cb`). Open it directly in any browser (no build or server required) to see the layout, typography, row expansion, Evidence return flow, and responsive 520 px frame as they were then.
 
 It predates this design in almost every respect: it has places, a Service view, an Evidence page and a draft panel, and none of them remain.
 
@@ -264,11 +266,11 @@ It predates this design in almost every respect: it has places, a Service view, 
 
 This spec moved ahead of its companions. Until they are revised, this document is right about the canvas.
 
-- **[Architecture](architecture.md)** and the **[development plan](development-plan.md)** still name Today, Service, Environment and Evidence views, durable drafts, and 360 / 520 / 960 px test widths. The renderer itself is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)).
-- **Profile and snapshot key.** v0.7 showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
-- **Internal names.** The canvas does not say *sweep*. Whether code and tool names change is not decided here.
-- **Upstream at fleet scale.** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
-- **Read cadence.** Sources shows a next read time. Whether reads run on a timer is not decided.
+- **[Architecture](architecture.md)** and the **[development plan](development-plan.md)** still name Today, Service, Environment and Evidence views and durable drafts, in sections marked **Stale**. The renderer itself is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)).
+- **Profile and snapshot key (architecture Q9).** The earlier design showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
+- **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code and tool names change is not decided here.
+- **Upstream at fleet scale (architecture Q11).** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
+- **Read cadence (architecture Q8).** Sources shows a next read time. Whether reads run on a timer is not decided.
 
 ---
 
