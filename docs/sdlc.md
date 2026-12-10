@@ -18,7 +18,7 @@ define ─▶ design ─▶ VALIDATE ─▶ plan ─▶ APPROVE ─▶ build · 
 | **Maintainer** | The human | Defines intent, validates designs, approves each epic's plan once, accepts at checkpoints, and rules on open questions | What gets built and whether it is done |
 | **Orchestrator** | Claude Code or a GitHub Copilot app Project (Copilot Fusion) running the factory session in the main checkout | Breaks down epics, dispatches seats, rules on disputes, records stages and syntheses, and lands reviewed commits. Never writes product code or records a verdict or model | Who does what, and when |
 | **Builder** | A pinned Copilot model from `.agents/seats.json` (never Fusion or `auto`) | Implements one bead in its own git worktree with evidence for every acceptance criterion | How to implement the bead |
-| **Reviewer** | A pinned Copilot model from a different vendor than every builder on the bead | Checks the evidence, runs its own probes, and records its own verdict | Pass, or blocking findings |
+| **Reviewer** | A pinned Copilot model from a different vendor than every builder on the bead | Checks the evidence, runs its own probes, and records its own verdict | `pass`, `revise` or `ruling` |
 | **Council** | Two pinned Copilot models from two different vendors | Attacks a breakdown, a design, or a process change before approval | Nothing; advises the maintainer |
 | **CI and `scripts/land`** | GitHub Actions on Windows and the landing script | Run checks on the exact commit SHA and serialize landings onto `main` | Whether a commit may reach `main` |
 | **Bead database** | `bd` (maintained privately outside this public repository) | Holds claims, stages, evidence, rulings, verdicts, and landed commits | Nothing; shared memory for the factory |
@@ -55,14 +55,14 @@ A **bead** is one self-contained behavior that a single reviewer can hold in the
 | **Description** | Scope, explicit non-goals, owned files/packages, and landing order with neighboring beads |
 | **Acceptance** | Concrete lines the builder proves and the reviewer verifies, including the case where the code cannot prove something |
 | **Labels** | Risk tier (`risk:std` or `risk:high`), seat gate (`gate:logic` or `gate:rendered`; default logic), one active `stage:*` label while in flight, and `review:exempt` for maintainer-approved Markdown (which waives review only when the diff stays outside process-governing files and `highPaths`) |
-| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), reviewer verdicts and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), and landed commit (`land.sha`) |
+| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), the commit the worktree was cut from (`build.base`, a full SHA, never rewritten), reviewer verdicts (`pass`, `revise` or `ruling`) and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), and landed commit (`land.sha`) |
 | **Notes** | Builder handoff: worktree path, head SHA, CI run ID, and line-by-line acceptance evidence |
-| **Comments** | Verdicts, orchestrator rulings and syntheses, and maintainer decisions |
+| **Comments** | Verdicts, orchestrator rulings and syntheses, maintainer decisions, and one audit line per worker |
 
 ### Special bead types
 
 - **Epic:** one slice from [development-plan.md §5](development-plan.md#5-slices) (or a design track).
-- **Decision:** pauses dependent work until the maintainer answers an open question.
+- **Decision:** pauses dependent work until the maintainer answers an open question. It states its answer set and a recommendation; told to proceed with it unanswered, the recommendation stands, for decisions shown at that stop only. A checkpoint, `breakdown:approved`, `exempt.head`, `preci.head` and a seat override are never taken by default.
 - **Checkpoint:** a decision bead that requires the maintainer's eyes or machine (e.g., checking live behavior in the Copilot desktop app).
 - **Spike:** produces an answer only; pushes a branch, records findings on the bead, and never lands.
 - **Sweep:** one per epic, collecting non-blocking polish and nits discovered during reviews.
@@ -88,6 +88,16 @@ To connect a second authorized machine to the private bead database (using the s
 | **Process-governing Markdown** | `AGENTS.md`, `docs/sdlc.md`, `.agents/**` (review, landing, authority, and recording rules) | A cross-vendor council attacks the change before landing, and two reviewers from two different vendors (both other than every builder's) each record a pass on the exact head SHA. `review:exempt` never bypasses this, and no tier above is reduced. Renamed files are checked at both paths. |
 
 Only wrong behavior against acceptance, a broken gate, or red CI blocks a pass. Everything else goes to the epic's `sweep` bead. After round 1, only a genuine blocker buys another cycle.
+
+A reviewer records one of three verdicts at the exact head it read, and only `pass` counts towards landing:
+
+| Verdict | Means | Next |
+|---|---|---|
+| `pass` | No blocking finding remains | `stage:ready` once every required seat has passed |
+| `revise` | Every blocking finding can be fixed as the reviewer wrote it | Once every required seat has reported: `stage:fix` if a finding stands, and it goes to the builder in the reviewer's own words; the seat reads again if the orchestrator ruled its findings out |
+| `ruling` | A blocking finding needs a decision the reviewer cannot make, including one that stops it establishing that acceptance is met | The orchestrator rules, or takes it to the maintainer; the bead waits in `stage:review`. A ruling never waives acceptance, independence, a required check or a pass |
+
+The stage graph, with what must be recorded to leave each stage, is one table in `.agents/orchestration/README.md` ("State lives on the beads").
 
 The required review tier follows the actual diff, not just the bead label: `scripts/land` enforces `risk:high` whenever a change touches any path in `highPaths` in `.agents/seats.json` (read from `origin/main`).
 
@@ -115,12 +125,13 @@ If `main` goes red or a landed change causes a regression, open a P0 `main-broke
 The factory itself is an engineering system, measured from the bead record and changed through beads when the numbers justify it:
 
 - **Stage time** per bead (from `stage:*` label history)
-- **Review and fix rounds** per bead (from verdict comments)
+- **Review and fix rounds** per bead, and how many reviews ended in `ruling` (from verdict comments)
+- **Audit labels** per worker session: task, procedure and efficiency, from the audit line in `.agents/orchestration/README.md` ("After each worker"). Observations, not verdicts
 - **Model cost** per seat (tokens and credits summarized from `--usage-output-file`, never prompt content; missing usage files record `unknown`, never zero)
 - **Diff size** in product lines (`git diff --stat` at landing)
 - **CI runs and failures** (from GitHub Actions)
 
-At the close of each epic, the orchestrator posts one metrics summary: bead count, median claim-to-land time, fix rounds by builder seat, and blockers caught by each reviewer seat that CI or the other reviewer missed. Seat assignments or rules change only when those numbers support it.
+At the close of each epic, the orchestrator posts one metrics summary: bead count, median claim-to-land time, fix rounds by builder seat, audit label counts by seat, and blockers caught by each reviewer seat that CI or the other reviewer missed. Seat assignments or rules change only when those numbers support it.
 
 ## 8. What we are deliberately not doing
 

@@ -52,9 +52,14 @@ Bugs; acceptance not actually met; a test that cannot fail; the case the code ca
 
 In round 1, write out every state the code can start in against every outcome, probe each cell, and give the builder the whole table at once.
 
-**The bead's text:** if acceptance misses something it should state, tell the orchestrator in your verdict. Not a finding against the code.
+**The bead's text:** if the code is right and acceptance only misses something it should state, tell the orchestrator in your verdict. Not a finding against the code. If acceptance is silent or reads two ways and that leaves you unable to say whether the code is right, it is a `needs ruling` finding.
 
-Each finding: severity (`blocker`, `should`, `nit`), file and line, the smallest fix.
+Each finding: severity (`blocker`, `should`, `nit`), file and line, the smallest fix, and one of:
+
+- `as written`: the fix can be applied as you wrote it, with no decision left to make.
+- `needs ruling`: the fix depends on a decision that is not yours: the finding disagrees with the design or a recorded ruling, acceptance is silent or reads two ways, or more than one behaviour is defensible. Say what must be decided and what you would choose.
+
+A `needs ruling` finding is blocking whenever the open decision stops you establishing that acceptance is met or a gate holds: record `ruling`, never `pass`, until it is settled. Don't mark a finding `needs ruling` to avoid deciding what the bead, the architecture or `rules.md` already settles.
 
 ## Follow-ups
 
@@ -82,11 +87,20 @@ The brief gives the reviewed head, the new head and the findings to confirm.
 - Read `git diff <reviewed head> <new head>` only.
 - Rerun the probe behind each finding. Confirm the new test fails without the fix only for stores, state machines, parsing and gates.
 - After round 1, only a `blocker` holds up a pass. A `should` or follow-up goes to the epic's sweep bead.
+- Record `pass`, `revise` or `ruling` at the new head, as in "Record the verdict".
 - If this round's finding is the same kind as the last, say so plainly. The cut the synthesis named lands; with none named, the orchestrator takes it to the maintainer.
 
 ## Record the verdict
 
-Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record a pass when no blocking finding remains, at the head you reviewed. Run `git rev-parse HEAD`, then put that sha in one single-line `bd update`. Write a multi-line or quoted note through a single-quoted here-string, so `$` and backticks arrive as written:
+Only wrong behaviour against acceptance, a broken gate or red CI blocks a pass. Record one of three verdicts at the head you reviewed:
+
+| Verdict | When |
+|---|---|
+| `pass` | No blocking finding remains |
+| `revise` | At least one blocking finding, and every blocking finding is `as written` |
+| `ruling` | At least one blocking finding is `needs ruling` |
+
+A `should` or a `nit` never changes the verdict. Only `pass` counts towards landing. Run `git rev-parse HEAD`, then put that sha in one single-line `bd update`. Write a multi-line or quoted note through a single-quoted here-string, so `$` and backticks arrive as written:
 
 ```powershell
 git rev-parse HEAD
@@ -98,8 +112,10 @@ bd comment <id> --actor <worker> $note
 bd sync
 ```
 
-On `risk:high`, use your slot: seat 2 writes `review2.verdict` and `review2.head`. `scripts/seat` records `review.model` or `review2.model` from the model the runtime reported; never write a model field yourself. A fallback seat says so in the comment.
+On a two-seat review (`risk:high`, a `highPaths` diff or process-governing Markdown), use your slot: seat 2 writes `review2.verdict` and `review2.head`. `scripts/seat` records `review.model` or `review2.model` from the model the runtime reported; never write a model field yourself. A fallback seat says so in the comment.
 
-Without a pass, record the findings as one comment and leave the metadata alone. Then `bd sync`.
+Without a pass, write the same two fields with `revise` or `ruling` in place of `pass`, at the head you read, and record the findings as one comment that starts `Review revise, <model>, round <n>:` or `Review ruling, <model>, round <n>:`. List the `needs ruling` findings first. Then `bd sync`.
+
+Sent again after rulings that need no change, you read them, confirm no other blocking finding remains at that head, and record your verdict. A ruling settles what the bead means; it does not ask you to agree, and it cannot waive acceptance, a required check or your pass.
 
 `scripts/land` lands only the reviewed head rebased onto `main`, and refuses when the rebase changed any file the bead touched. Until it exists, the orchestrator lands by hand with the procedure in `.agents/skills/bead-land/SKILL.md` (Bootstrap hand landing), which lands the exact reviewed head and never rebases it. Anything written after the pass voids it and goes back to the reviewer seat.

@@ -25,11 +25,11 @@ bd update <id> --claim --actor <worker>
 bd sync
 ```
 
-Stop if the claim fails. Don't write `build.model`: the runner or `scripts/seat` records the model the runtime reported (the usage file's `modelMetrics` keys), never one inferred from a brief, and appends a second model when an alternate commits in a fix round. It is provenance for every commit kept on the branch: nobody clears it as stale reviewer state, and a builder session whose model cannot be verified from runtime evidence blocks advancement to review. `scripts/land` derives every vendor from `.agents/seats.json`.
+Stop if the claim fails. Don't write `build.base`: the runner or `scripts/seat` records the full SHA your worktree was cut from when it makes the worktree, and nobody rewrites it after a rebase. Don't write `build.model`: the runner or `scripts/seat` records the model the runtime reported (the usage file's `modelMetrics` keys), never one inferred from a brief, and appends a second model when an alternate commits in a fix round. It is provenance for every commit kept on the branch: nobody clears it as stale reviewer state, and a builder session whose model cannot be verified from runtime evidence blocks advancement to review. `scripts/land` derives every vendor from `.agents/seats.json`.
 
 ## 2. Worktree
 
-`scripts/seat` or the orchestrator usually made it already. If not, from the main checkout:
+`scripts/seat` or the orchestrator usually made it already, and recorded `build.base`. If not, resolve the base to a full SHA once (`git rev-parse <base>`), cut the worktree from that SHA, and give the orchestrator the same SHA in your handoff, so `build.base` is recorded before a reviewer is sent. From the main checkout:
 
 ```powershell
 git worktree add --no-track -b bead/<id> .worktrees\<id> <base the brief names, else main>
@@ -57,6 +57,7 @@ Never edit files in the main checkout.
 - Do what acceptance asks and nothing more. Something else you notice: `bd create "<title>" -t task --parent <epic> --deps discovered-from:<id> --actor <worker>`.
 - About 800 changed product lines is the cap; tests, fixtures and smoke don't count.
 - Write the test acceptance names first when you can. "What to test" in `rules.md` says which lines get a test and which a capture proves.
+- Before step 4, go over every test and table row you added: what change to the code would make it fail, and does a case you are keeping already catch that? Delete a test no code change would fail, and one whose failure a kept case already catches unless acceptance names it. Delete with it any seam added only to hold it.
 - Copying from spi-code: keep its header, add the line to `docs/provenance.md` (source path, commit). Copy, never import or reference a path outside this repository.
 - What a later builder couldn't get from code and tests goes in `docs/notes/<area>.md`, a line or two.
 - A `spike` bead's only output is an answer. Push its branch, write its findings on the bead (no raw output, no conversation text), and stop. It never lands.
@@ -102,7 +103,7 @@ Write the evidence a reviewer will check. Put it in a single-quoted here-string 
 
 ```powershell
 $note = @'
-Built <sha> on <base sha>. CI: <check.yml run id, or "not yet enabled" only under the pre-CI allowance>.
+Built <sha> on <base sha: the base you last rebased onto, not build.base>. CI: <check.yml run id, or "not yet enabled" only under the pre-CI allowance>.
 1. <acceptance line>: <test file:line, result>; for stores, state machines, parsing and gates: fails when <the break you made>.
 2. ...
 Not proven: <what no test shows, and why>.
@@ -126,7 +127,7 @@ A fix round is a new session in the bead's existing worktree, under your own `--
 
 - Change only what the findings name; add no behaviour outside acceptance.
 - Add a line per finding to the evidence note: the test and result (break and restore only for stores, state machines, parsing and gates).
-- `risk:high`: the brief names each seat's probe file. Add every row to the bead's tests; push only when all pass. If a ruling makes a row fail, stop and say so.
+- `risk:high`: the brief names each seat's probe file. Add every row the brief does not mark superseded by a ruling to the bead's tests; push only when all pass. If a ruling makes a row fail, stop and say so.
 - Check, push and hand off as in steps 4 and 5. A reviewer seat reads every fix; you never record a pass. Never clear or rewrite `build.model`; the runner appends the model of the session that committed the fix.
 
 If you stop early, leave `bd note <id> "<where you got to>"` and keep the claim.

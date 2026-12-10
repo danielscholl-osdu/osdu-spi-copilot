@@ -27,7 +27,7 @@ No raw logs or captured output on the bead: summarize. Find the commit with `git
 
 ## 2. Revert or fix forward
 
-- **Revert** if the cause isn't clear within about 30 minutes, or the fix is bigger than the break. Revert on `bead/<main-broken id>`. Only after the revert has landed, reopen the original bead and retire its old landing: record the old `land.target` and `land.sha` and the revert's landed SHA in a comment, then clear `land.target`, `land.sha` and every review seat's state. Keep `build.model`: it is provenance, not landing state. Run it as one script so a failed write stops the rest:
+- **Revert** if the cause isn't clear within about 30 minutes, or the fix is bigger than the break. Revert on `bead/<main-broken id>`. Only after the revert has landed, reopen the original bead and retire its old landing: record the old `land.target` and `land.sha` and the revert's landed SHA in a comment, then clear `land.target`, `land.sha` and every review seat's state, and swap its stage label to `stage:fix`. Keep `build.model`: it is provenance, not landing state. Run it as one script so a failed write stops the rest:
 
   ```powershell
   $ErrorActionPreference = 'Stop'
@@ -40,7 +40,7 @@ No raw logs or captured output on the bead: summarize. Find the commit with `git
   if ($LASTEXITCODE -ne 0) { throw 'bd reopen failed' }
   bd comment <original> --actor $worker $note
   if ($LASTEXITCODE -ne 0) { throw 'bd comment failed' }
-  bd update <original> --actor $worker --unset-metadata land.target --unset-metadata land.sha --unset-metadata review.verdict --unset-metadata review.head --unset-metadata review.model --unset-metadata review2.verdict --unset-metadata review2.head --unset-metadata review2.model
+  bd update <original> --actor $worker --unset-metadata land.target --unset-metadata land.sha --unset-metadata review.verdict --unset-metadata review.head --unset-metadata review.model --unset-metadata review2.verdict --unset-metadata review2.head --unset-metadata review2.model --remove-label stage:ready --add-label stage:fix
   if ($LASTEXITCODE -ne 0) { throw 'bd update failed' }
   bd sync
   if ($LASTEXITCODE -ne 0) { throw 'bd sync failed' }

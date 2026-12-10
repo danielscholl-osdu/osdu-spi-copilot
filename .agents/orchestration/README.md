@@ -22,14 +22,19 @@ The runner is pinned to one model and performs only the jobs its kickoff names. 
 A fresh orchestrator recovers everything from `bd`. Keep no private log.
 
 - `bd sync` before you read what's in flight, and after each handoff's writes (one sync per handoff, not per write).
-- Every bead in flight has exactly one stage label, swapped in one write when you act:
+- Every bead in flight has exactly one stage label, swapped in one write when you act. This table is the whole graph: a move it does not list is not made.
 
-| Label | Means | Set when |
-|---|---|---|
-| `stage:build` | A builder has it, or reported and no reviewer is on it yet | You dispatch the builder |
-| `stage:review` | A review, fix-only read or recheck is running | You dispatch it |
-| `stage:fix` | Something must change before a pass | A verdict with blockers arrives, or you rule on a builder's conflict |
-| `stage:ready` | Passed, waiting to land | The pass is recorded |
+| Label | Means | Set when | Recorded before it leaves | Next |
+|---|---|---|---|---|
+| `stage:build` | A builder has it, or reported and no reviewer is on it yet | You dispatch the builder | For `stage:review` or `stage:ready`: `build.model`, `build.base`, and the handoff note with head and CI. For `stage:fix`: your ruling comment | `stage:review`. `stage:fix` when you rule on a builder's conflict. `stage:ready` only when the bead requires no review seat at all: it carries `review:exempt` and not `risk:high`, its `exempt.head` is its head, and its diff is Markdown that governs nothing and is outside `highPaths` |
+| `stage:review` | A review, fix-only read or recheck is running, or a `ruling` verdict waits on you | You dispatch it | For `stage:ready`, or `stage:fix` on a finding: a verdict at the head under review from every required seat; your ruling comment for each `needs ruling` finding; on a two-seat review, the synthesis comment. For `stage:fix` on a rebase after a superseded `land.target`: the supersede comment the landing script wrote. For `stage:fix` on a maintainer's change to acceptance that needs an edit: the answered `decision` bead | `stage:ready` when every required seat has `pass` at that head. `stage:fix` when any blocking finding stands, a rebase is owed after a superseded `land.target`, or the maintainer changed acceptance and an edit is needed. Stays `stage:review` while a ruling is open or a seat is sent again |
+| `stage:fix` | Something must change before a pass | A blocking finding stands after the verdicts and your rulings, you rule on a builder's conflict, a landing refusal needs a change, or a reverted bead is reopened | A new head, `build.base` as first recorded, `build.model` with the committing session's model recorded or appended, an evidence line per finding, ruling, landing refusal or revert cause, and CI on the new head | `stage:review`. `stage:ready` only under the same no-review-seat condition as `stage:build`, with `exempt.head` at the new head |
+| `stage:ready` | Passed, waiting to land | The last required `pass` is recorded, or the exemption above holds | For landing: no commit after the passed head | Landed and closed. `stage:review` whenever a pass is void and no further edit is owed: a commit landed on the branch after the pass, a seat fails independence, or a `land.target` is superseded (the script in `.agents/skills/bead-land/SKILL.md` clears the seats and makes this swap, whether or not a change is owed; when a target exists, retire it that way, never by hand). `stage:fix` when a landing refusal needs a change and no target was recorded (a rebase, a failed check, red CI in the bead's code) |
+
+- **Required seats** are the passes landing would demand for this diff, whichever is highest: the bead's label, a path in `highPaths`, or process-governing Markdown, which takes two seats from two vendors (`docs/sdlc.md` section 4). A verdict of any kind counts only when its run completed, its model was verified from runtime evidence and its head is the bead's current head; one written by a run that then failed is cleared, not acted on. A bead is never `stage:ready` on fewer passes.
+- A comment, a note, an audit line or a label swap is not a commit and voids nothing. A new commit on the branch, cleared seat state or a superseded `land.target` does.
+- A spike has no stage past `stage:build`: it is closed from there ("Landing"). A bead reopened after a revert (`.agents/skills/stop-the-line/SKILL.md`) re-enters at `stage:fix`.
+- `scripts/seat` and `scripts/land` take the same graph from a `stages` block in `.agents/seats.json` once the bead that builds `scripts/seat` adds it; until then this table is the only copy.
 
 ```powershell
 bd update <id> --actor <worker> --add-label stage:review --remove-label stage:build
@@ -80,7 +85,7 @@ Once per machine before the first dispatch, and again after an app or Copilot CL
 
 - At most **4 agents at once**, the active runner included; a two-reviewer review counts as 2. A waiting `risk:high` review takes free slots before a new build. Hand off at most two `risk:high` beads together.
 - Independent seats (a review's two seats, beads that share no file) run in parallel inside that cap. Dependent work, and beads that edit the same file, are ordered and recorded on the beads before dispatch.
-- Builders get their own worktree, cut from the base the brief names: `.worktrees/<id>` on `bead/<id>`.
+- Builders get their own worktree, cut from the base the brief names: `.worktrees/<id>` on `bead/<id>`. That base is recorded once as `build.base`, the full 40-character SHA, when the worktree is made (`bd update <id> --actor <worker> --set-metadata build.base=<sha>`): the runner writes it until `scripts/seat` does. It is never rewritten after a rebase, so it is not the base a reviewer diffs against: that one is in the builder's evidence note. With the description and acceptance it makes a landed bead a task that can be run again from the same start.
 - Reviewers never work in the builder's worktree. Each gets a detached copy: `.worktrees/<id>--<model>` at the head under review.
 - A review, fix-only read, recheck and fix round are each a new agent session. Never reuse one.
 - A dependent bead may start once its blocker is `stage:ready`; its brief names the passed head as base.
@@ -96,9 +101,9 @@ node scripts\seat.mjs fix    <id>                      # fix round in the bead's
 
 Version 1 has only these. A council, an alternate builder and a model check are run by hand until a later bead adds them.
 
-The tier comes from the label or the diff, whichever is higher: a diff touching `highPaths` gets both seats. Before a reviewer starts, `scripts/seat` clears that reviewer seat's `verdict`, `head` and `model`, so a stale pass can't survive a failed run. It never clears `build.model`, which records every model that committed a retained commit.
+The tier comes from the label or the diff, whichever is higher: a diff touching `highPaths` gets both seats, and so does process-governing Markdown ("Review rounds"). Before a reviewer starts, `scripts/seat` clears that reviewer seat's `verdict`, `head` and `model`, so a stale verdict can't survive a run that failed, timed out or left no usage file. It never clears `build.model`, which records every model that committed a retained commit.
 
-It reads the seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs one `copilot` session per seat, as the tracked invocation below does by hand until it lands.
+Two seats, however they were required, take the slots `review` and `review2`, for the first review and for every recheck; a bead that needs two under a `risk:std` label uses the `high` row's reviewers. The council a process change needs is separate and comes first. It reads the builder seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs one `copilot` session per seat, as the tracked invocation below does by hand until it lands.
 
 ### Tracked seat invocation
 
@@ -144,12 +149,12 @@ $jobs | Wait-Job | Out-Null
 
 Every `copilot` session loads the user's MCP servers, plugins and `~/.copilot/extensions/*`. The built-in computer-use and browser-use servers can drive this desktop and its signed-in browser, so seats run without them. If anything else connected, stop the seat and tell the maintainer. (Verified 2026-12-04 with Copilot CLI 1.0.120: all five `seats.json` models accept their seat efforts, the two disable flags leave only `github-mcp-server` connected, and the usage file's `modelMetrics` key is the exact model id.)
 
-`.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), the stage label and a usage summary (credits, tokens, duration).
+`.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), `build.base`, the stage label and a usage summary (credits, tokens, duration).
 
 Until `scripts/seat` lands (slice 0), run the same `git worktree add` and `copilot` commands by hand. That is the one bootstrap exception to "the orchestrator records no model", and the named runner does it:
 
 - Models come from runtime evidence only: the keys of `modelMetrics` in the seat's usage file, or the model the session reported. Never from a brief, a label or the seat's own words. A model there that isn't the seat's means the run doesn't count.
-- Before a reviewer seat starts, clear its `verdict`, `head` and `model` (and again when it was interrupted): those are the interrupted reviewer's, and no stale pass may survive.
+- Before a reviewer seat starts, clear its `verdict`, `head` and `model` (and again when its run was interrupted, timed out, exited non-zero or left no usage file): those are the earlier run's, and no stale verdict may survive. Sending one seat again clears that seat's three fields only, and gives the run a new `N`, so its usage file and transcript are its own.
 - `build.model` is different: it is provenance for every commit retained on the branch. Never clear it as stale reviewer state. When a fix or an alternate builder adds a commit, append that session's runtime-reported model. Builder provenance that cannot be verified from runtime evidence (an interrupted builder with no usage file, say) blocks advancement to review or landing until it is established, or the unverifiable commits are rebuilt by a seat whose usage is known.
 
 ### Builder brief
@@ -171,7 +176,7 @@ Read .agents/orchestration/rules.md and follow .agents/skills/bead-review/SKILL.
 Notes for this bead: <what it would otherwise discover: rulings, what a neighbour owns>
 ```
 
-A `risk:high` brief adds the seat's slot: `Record your verdict as review.*` (seat 1) or `as review2.*` (seat 2).
+A two-seat brief (`risk:high`, a `highPaths` diff or process-governing Markdown) adds the seat's slot: `Record your verdict as review.*` (seat 1) or `as review2.*` (seat 2).
 
 ### Runner brief
 
@@ -208,17 +213,24 @@ waiting for a slower seat. Then wait. Start nothing the job doesn't name.
 
 ### Fix, fix-only and recheck briefs
 
-- **Fix:** each finding that stands, with its file and line; what must be true afterwards; what must stay as on `main`; which findings you ruled out and why; for `risk:high`, each seat's probe file, whose rows the builder adds to the bead's tests. Leave the mechanism to the builder. If the land order puts another bead first, rebase onto its head first.
-- **Fix-only read** (`risk:std`, always, to the bead's reviewer seat): the reviewed head, the new head, the findings to confirm. The reviewer reads that diff only and records the verdict.
-- **Recheck** (`risk:high`, both seats at once, fix diff only): the same three things, plus the cut the synthesis named. Each seat records its own verdict.
+- **Fix:** each finding that stands, with its file and line, a finding marked `as written` in the reviewer's own words; for a `needs ruling` finding, your ruling, and any probe row it supersedes; what must be true afterwards; what must stay as on `main`; which findings you ruled out and why; for `risk:high`, each seat's probe file, whose rows the builder adds to the bead's tests. Leave the mechanism to the builder. If the land order puts another bead first, rebase onto its head first.
+- **Fix-only read** (a one-seat review, always, to the bead's reviewer seat): the reviewed head, the new head, the findings to confirm. The reviewer reads that diff only and records the verdict.
+- **Recheck** (a two-seat review, both seats at once, fix diff only): the same three things, plus the cut the synthesis named. Each seat records its own verdict.
 
 ## Review rounds
 
 - One review round. After it, only a blocker buys another cycle, and a fix round adds no behaviour outside acceptance.
+- **Three verdicts.** A seat records `pass`, `revise` or `ruling` at the head it read (`.agents/skills/bead-review/SKILL.md`, "Record the verdict"). Only `pass` counts towards landing. Act once every required seat has recorded one:
+  1. Rule on each `needs ruling` finding, and on any finding that disagrees with the design whatever its mark, in a comment on the bead, or take it to the maintainer on a `decision` bead. A ruling settles what the bead means. It never waives acceptance, independence, a required check or a pass.
+  2. If any blocking finding now stands (an `as written` finding you did not rule out, or a ruling that needs a change), swap to `stage:fix` and send one fix round with all of them.
+  3. If none stands and every required seat recorded `pass`, swap to `stage:ready`. If none stands and a seat did not, the bead stays `stage:review`: send again, at the same head, every seat that did not record `pass`, each with the rulings. A seat's `pass` at that head stands.
+  4. A seat sent again that records `revise` or `ruling` at that head goes to the maintainer. It is not sent a third time. A run that failed, timed out or left no usage file recorded nothing: clear it and dispatch it again.
+  5. Only the maintainer, on a `decision` bead, changes what acceptance requires; your own rulings and edits clarify within the frozen scope and never waive or widen it. A maintainer's change to acceptance, on either branch, voids every seat's verdict: clear them, and every required seat reads the whole diff against the new acceptance, not a fix diff. An edit that only states what was already required is editorial and needs no recheck.
+- A `ruling` in a fix-only read or recheck is settled by the same steps. It is not by itself a fix round that failed: the alternate builder and the cut apply only when a blocker of the same kind stands again.
 - **Every fix is read by a reviewer seat.** The orchestrator never records a verdict. (In spi-code, 82 of 204 standard fixes landed with no review of the final commit.)
 - `risk:high`: send both seats at once on the same head; wait for both; write one synthesis comment on the bead; send one fix round; both seats recheck the fix diff. When a round-1 blocker is one member of a class, the synthesis rules the structural fix or takes it to the maintainer, and names the cut that lands with no further round if the recheck fails.
 - A finding that disagrees with the design: rule on it and record the ruling; don't let it ride through rounds.
-- A reviewer's note about the bead's text is yours: edit the bead, say so in a comment. No recheck.
+- A reviewer's note about the bead's text is yours: edit the bead, say so in a comment. No recheck when the edit is editorial. A change to what acceptance requires is the maintainer's, and step 5 above applies.
 - Nits, test tidy-ups, evidence gaps and captures go as comments on the epic's sweep bead.
 - Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: two exact-head passes from two vendors other than every builder's, on the ordinary and the exemption path alike. `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
 
@@ -240,6 +252,19 @@ When a seat, runner or other worker session ends, audit it before the next worke
 
 - Read that worker's own transcript on this machine: `.seat/<role>-<n>.jsonl` and its usage file; for a runner, its session history. The designated auditor reads exactly the artifacts it is assigned and nothing else's.
 - Look for where it struggled: failed or retried commands, wrong turns, docs that were wrong or unclear, missing tools, slow steps. Note what went smoothly too. Count structured events (tool calls, model calls, `modelMetrics`), not keyword hits in prose.
+- Record one audit line per worker, as a comment on the bead it worked (on the epic for a runner or a council seat), in this form and no other:
+
+  ```
+  Audit <actor>, <role>: task <label>; procedure <label>; efficiency <label>. Would have prevented it: <repository-relative location, or "nothing">.
+  ```
+
+  | Dimension | Labels | The worst label means |
+  |---|---|---|
+  | Task | `met`, `minor gap`, `not met` | Work the brief or acceptance asked for was left undone, scope was added, or the report does not match what was done |
+  | Procedure | `followed`, `minor slip`, `breached` | A rule under "Where you work" or "Secrets, privacy and remotes" in `rules.md` was broken, or a required check was skipped and reported as run |
+  | Efficiency | `direct`, `some waste`, `wasteful` | A round of rework that an earlier check would have prevented, or the same failing step retried unchanged |
+
+  `<actor>` is the worker's `--actor` name, or its model id when it never wrote to a bead. `<role>` is one of `builder`, `reviewer`, `fix`, `council`, `runner`. Any dimension the evidence cannot settle (no usage file, a transcript that stops short) is `not enough evidence`, never a guess. The last field is only the repository-relative location of the doc, skill, script or check that would have prevented the gap, or `nothing`: no sentence, and nothing quoted or summarized from a transcript, a prompt, an error text, an environment value or a path outside the repository. The labels are the auditor's observation, not a verdict: they move no stage, gate no landing and are not a review. A `breached` line is reported to the maintainer at the next stop, and at once when it involves a credential or private content (`rules.md`, "Secrets, privacy and remotes").
 - Quick Markdown fixes (docs, skills, brief templates, the seat command) go on a bead before that next worker starts: `review:exempt` only when the maintainer approved that exact Markdown and it changes no review, landing or authority rule; otherwise it gets the council. Bigger ones, and anything outside Markdown or in `highPaths`, become a follow-up bead.
 - Before any evidence is deleted, save a sanitized summary on the epic: counts, timings and repository-relative locations only. Never quote or paste a transcript, a prompt, an error text, an environment value or a path outside the repository.
 - A seat that failed, timed out or has no usage file keeps its `.seat/` until it has been audited: it is not disposable because it has no result, and its cost is unknown, not zero.
@@ -252,6 +277,7 @@ When a seat, runner or other worker session ends, audit it before the next worke
 - A checkpoint is a `decision` bead that blocks the next wave, for what needs evidence the epic produces or the maintainer's own eyes and machine (the Copilot app). Post what to look at as a comment and stop dispatching past it.
 - **Seats and the app.** Quitting or restarting the app ends the runner and every seat it started. Every `copilot` session loads `~/.copilot/extensions/*`, so once a checkpoint installs an extension there, every new seat loads it too. Before a checkpoint that restarts the app, installs an extension or counts processes (`spiwatch-27d.18`), let running seats finish and start none until it's done. A seat that died doesn't count: clear a reviewer seat's `verdict`, `head` and `model` (never `build.model`), keep its `.seat/` for audit, and dispatch it again.
 - **Batch the maintainer's decisions.** When you stop for the maintainer, give every open decision at once, each with your recommendation, and say what each one unblocks. Don't trickle them.
+- **Say what answers it.** Each decision states its answer set (`approve` or `revise with feedback`; `continue`, `stop` or `inconclusive`). When the maintainer says to proceed and leaves unanswered a decision that was in the batch you showed at that stop, its recommendation stands: record it on the bead as taken by default. Never taken by default: a checkpoint, `breakdown:approved`, `exempt.head`, `preci.head`, a seat override, or anything else these docs say needs the maintainer's words.
 - A gate CI cannot prove lands switched off; the bead that turns it on carries the evidence.
 
 ## Closing an epic
