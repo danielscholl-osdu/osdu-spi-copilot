@@ -127,6 +127,7 @@ ${gate(7, 'Accept', 'The real result in the Copilot app, against the slice\'s ou
 <ul>
 <li>Fix rounds per bead, and blockers a reviewer caught that CI or the other reviewer missed <span class="pl-src">in SDLC §7</span></li>
 <li>Fix rounds caused by a gap in the spec <span class="pl-src pl-src-new">proposed</span></li>
+<li>Reviews that end in a <span class="mono">ruling</span> verdict <span class="pl-src">in SDLC §7</span></li>
 <li>Time the maintainer spends at each gate <span class="pl-src pl-src-new">proposed</span></li>
 <li>Time spent keeping this site up <span class="pl-src pl-src-new">proposed</span></li>
 <li>Places the site and the spec disagree <span class="pl-src pl-src-new">proposed</span></li>

@@ -100,6 +100,7 @@ export function body(context) {
 <div class="fx-1-1-180 minw-0 b-2-dash-azure bg-azure-tint r-12 p-17"><div class="mono fs-13 c-azure fw-600">scripts/land · not built yet</div><div class="fw-700 m-6-0">Land</div><div class="c-soft fs-15">Will verify reviewer providers, wait for green CI on that SHA, then fast-forward main.</div></div>
 </div>
 <div class="d-flex wrap gap-8-16 ai-baseline bg-paper b-line-strong r-10 p-14-18"><span class="mono fw-600 c-amber-deep">↩ stage:fix</span><span class="fx-1-1-520">When a reviewer blocks, the builder pushes a targeted fix and the same reviewer audits that new commit (both reviewers on high-risk work). If the blocker still fails, the task switches to an alternate builder model; a second repeat escalates to the maintainer.</span></div>
+<div class="b-line r-10 p-14-18 c-soft fs-15"><b>Three verdicts:</b> <span class="mono">pass</span> counts towards landing, <span class="mono">revise</span> goes back to the builder, and <span class="mono">ruling</span> pauses for a decision by the orchestrator or the maintainer, which may still lead to a fix. One table holds every legal stage move.</div>
 <div class="b-line r-10 p-14-18 c-soft fs-15"><b>Before Slice 0 lands the scripts:</b> one named runner executes the same checklist manually. Until CI exists, only Markdown changes approved by the maintainer for an exact commit can land, and they never claim a CI pass.</div>
 </div>
 </section>
@@ -151,6 +152,8 @@ ${render(initial, v.land)}
 <div class="bg-white b-line r-12 p-18"><b>Fix rounds</b><div class="c-soft">Review-to-fix iterations per bead, grouped by builder model.</div></div>
 <div class="bg-white b-line r-12 p-18"><b>Model cost</b><div class="c-soft">Tracked per seat; missing figures stay recorded as unknown, never zero.</div></div>
 <div class="bg-white b-line r-12 p-18"><b>Diff size &amp; CI</b><div class="c-soft">Lines landed, CI retries, and failure rates.</div></div>
+<div class="bg-white b-line r-12 p-18"><b>Audit labels</b><div class="c-soft">Three labels per agent session: task, procedure, efficiency. Observations, not verdicts.</div></div>
+<div class="bg-white b-line r-12 p-18"><b>Replayable builds</b><div class="c-soft">Each build records its starting commit, so a model change can be tried on past work.</div></div>
 </div>
 </section>
 
