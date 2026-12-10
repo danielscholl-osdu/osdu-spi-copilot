@@ -27,7 +27,7 @@ export function after(act, root) {
 }
 
 function card(f) {
-  return `<div class="finding finding-${f.stance.toLowerCase()}">
+  return `<div id="${f.id.toLowerCase()}" class="finding finding-${f.stance.toLowerCase()}">
 <div class="d-flex jc-between gap-12 ai-baseline mono fs-12 c-muted"><span>${e(f.area)}</span><span>${e(f.id)}</span></div>
 <div class="fw-600 fs-16 lh-1_4">${e(f.fact)}</div>
 <div class="c-soft fs-15"><b>For SPI Watch:</b> ${e(f.so)}</div>

@@ -7,44 +7,68 @@ import { icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'platform',
   title: 'Platform capabilities',
-  description: 'What an external developer can build in the GitHub Copilot app today: Session vs. App extensions, patterns from first-party plugins, host constraints, and the public sources to start from.',
+  description: 'What an external developer can build in the GitHub Copilot app: the two extension models, what a session extension is made of, what first-party extensions taught us, how the host shapes SPI Watch, and where to start building your own.',
 };
 
-const HOW = 'mono fs-12 r-pill p-2-9 nowrap ';
-const TAG = {
-  Observed: HOW + 'bg-teal-tint c-teal-deep',
-  Documented: HOW + 'bg-white c-soft b-line-strong',
-  Open: HOW + 'bg-amber-tint c-amber-deep',
+const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;
+
+// How a claim is known. Unverified is a validation status, so a claim can carry it beside another tag.
+const EV = {
+  obs: ['Observed', 'Shown in an experiment against the desktop app'],
+  insp: ['Inspected', 'Found in the installed app, its bundled extensions, or SDK source'],
+  doc: ['Documented', 'Stated in public docs, including the SDK docs'],
+  unv: ['Unverified', 'Not yet shown in the desktop app'],
 };
-const line = ([text, how, kind]) => ({ text, how, tag: TAG[kind] });
+const tag = (k) => `<span class="ev ev-${k}">${EV[k][0]}</span>`;
+const f = (id) => `<a class="ev-f" href="findings.html#${id.toLowerCase()}" aria-label="Finding ${id}">${id}</a>`;
+const cite = (...ids) => ids.map(f).join(' ');
 
-// Each line: the claim, how it was established, and which of the three tags that is.
-const SESSION = [
-  ['A canvas: your own web page, shown beside the chat.', 'Observed', 'Observed'],
-  ['Tools the Copilot agent can call, plus actions it can trigger on your canvas.', 'Observed', 'Observed'],
-  ['The app’s built-in Node 24 runtime with SQLite included. You ship plain JavaScript and serve your page to localhost only.', 'Observed', 'Observed'],
-  ['Installing locally from a folder, with user approval.', 'Observed', 'Observed'],
-  ['Shipping inside a plugin, listed in a marketplace such as Awesome Copilot.', 'Documented', 'Documented'],
-  ['Installing from your organization’s own private marketplace.', 'Documented', 'Documented'],
-  ['Organizations can restrict extensions to an approved plugin list.', 'Documented', 'Documented'],
-  ['Answering a tool call with no canvas open. Seen in the headless CLI only; not yet verified in the desktop app with the panel closed.', 'Seen in CLI only', 'Open'],
-  ['Hooks that run at session start (requires an extension that starts eagerly).', 'Documented', 'Documented'],
-  ['Slash commands and Dynamic Workflows (experimental).', 'Documented', 'Documented'],
-  ['Putting your content into chat. One plain send was accepted; structured evidence delivery is still open.', 'Open', 'Open'],
+const SCOPE = [
+  ['obs', 'Live experiments', 'Windows · Copilot desktop 1.6.1'],
+  ['insp', 'App inspection', 'macOS · 1.5.0, catalog rechecked on 1.6.2'],
+  ['doc', 'Public sources', 'SDK, GitHub docs, two open-source canvases'],
+  ['unv', 'Still to prove', 'Most are scheduled in a build slice'],
 ];
 
-const APP = [
-  ['A permanent listing in the app sidebar, with an unread badge dot.', 'Documented', 'Documented'],
-  ['Host-managed sign-in and fresh tokens, restricted to packages named in the app’s internal catalog. External packages receive none even if loaded.', 'Documented', 'Documented'],
-  ['Hooks into the repository picker and pull request view (used only by Azure DevOps today).', 'Documented', 'Documented'],
+// Each cell is one or more [claim, evidence] parts, so every tag sits on the claim it supports.
+// App cells are Inspected unless they carry other evidence.
+const MODELS = [
+  ['Who can build one', [['External developers', ['obs', 'F1']]], [['Only extensions bundled with the app, today', []], ['Our external package was not scanned', ['obs', 'F2']]]],
+  ['Lives in', [['One conversation', ['insp']]], [['The whole app', []]]],
+  ['Canvas', [['Yes, beside the chat', ['obs', 'F1']]], [['Yes, registered with the host', []]]],
+  ['Agent tools', [['Yes, and the agent can drive the canvas', ['obs', 'F1', 'F10']]], [['Yes, declared in its manifest', []]]],
+  ['Process', [['Its own process, restarted on reload', ['obs', 'F4']]], [['A long-lived process, apart from any chat', []]]],
+  ['Sidebar entry, unread dot', [['No listing when closed, no unread dot', ['insp']]], [['Yes', []]]],
+  ['Sign-in', [['None from the host', ['insp']], ['Your own, such as gh and glab', ['obs', 'F16']]], [['Host-issued tokens, for catalog-listed packages only', []]]],
+  ['Install', [['Your user folder', ['obs', 'F1']], ['Plugin from a marketplace', ['doc', 'unv']]], [['Listed in the app’s internal catalog', []]]],
+  ['Repository and PR hooks', [['None', ['insp']]], [['Repository picker, pull request view', []]]],
+];
+const evCell = (list) => list.map((x) => (EV[x] ? tag(x) : f(x))).join(' ');
+const cell = (parts) => parts.map(([text, ev]) => `<span class="pc-part"><span>${e(text)}</span>${ev.length ? ` <span class="ev-row">${evCell(ev)}</span>` : ''}</span>`).join('');
+
+const ALSO = ['Hooks that run when a conversation starts', 'Your own slash commands', 'Dynamic Workflows, still experimental'];
+
+const ASSUMED = [
+  ['All first-party panels are app extensions.', 'Two tiers, and Azure DevOps is the only app-tier entry.', 'The app’s extension catalog lists one package. Azure DevOps also ships a separate public plugin on the session tier.'],
+  ['Office canvases need privileged APIs.', 'Word, Excel and PowerPoint are session extensions.', 'The same tier open to you, using mostly public SDK calls.'],
+  ['PDF preview is a reusable extension.', 'Some features are native to the host.', 'PDF preview is built into the app shell and not exposed to extensions.'],
 ];
 
-const TERMS = [
-  { icon: 'refresh', title: 'Your process can restart anytime', text: 'Reloading spawns a new process. On Windows, the CLI docs state the old process stops with no grace period.', so: 'Design rule: checkpoint immediately and resume.', how: 'Restart observed twice; abrupt stop documented for CLI · F4, F5' },
-  { icon: 'stop', title: 'No background daemon', text: 'An extension cannot keep a standalone background helper running outside the conversation.', so: 'Design rule: no unattended polling.', how: 'Observed · F6' },
-  { icon: 'lock', title: 'Bring your own auth', text: 'The host gives session extensions zero credentials and strips GITHUB_TOKEN from the environment.', so: 'Design rule: reuse existing gh and glab sign-ins.', how: 'CLI auth observed; token stripping documented · F16, F23' },
-  { icon: 'shield', title: 'Not a security sandbox', text: 'An extension runs as your OS user with your privileges and can subscribe to chat events.', so: 'Design rule: subscribe to no chat events, store no chat.', how: 'Event names observed · F18' },
+const PATTERNS = [
+  { from: 'From Excel', title: 'Let the user decide what enters the chat', text: 'A selected range lands in the chat composer as a chip the user reviews and sends.', so: ['Staging is one of three ways of sending that slice 6 tests', 'F25'] },
+  { from: 'From Word', title: 'Let agent tools drive the canvas', text: 'A tool call opens or refreshes the panel, so the chat and the canvas agree.', so: ['The agent can select and open cards on the canvas', 'F10'] },
+  { from: 'From the bundled Azure DevOps', title: 'Lock down the local web server', text: 'Bound to this machine, with strict checks on every request.', note: 'Bundled build only. The public plugin lacks most of these checks.', so: ['Our security baseline follows the bundled build'] },
+  { from: 'From the host', title: 'Inherit the host’s look', text: 'The host offers 305 theme variables, if the canvas allows inline styles.', note: '12 of 305 tested, light mode only.', so: ['Host fonts and colors. Dark mode is checked in slice 3', 'F8'] },
 ];
+
+// [platform reality, its evidence parts, our response, the response's evidence]
+const SHAPES = [
+  ['The host can restart your process at any time.', [['Reload', ['obs', 'F4']], ['Clearing a chat', ['doc', 'unv', 'F5']]], 'Save state at once and checkpoint long jobs.', []],
+  ['An extension cannot launch a standalone background helper.', [['', ['obs', 'F6']]], 'Collect only while the extension runs. No unattended polling.', []],
+  ['The host gives session extensions no sign-in, and strips GITHUB_TOKEN.', [['No sign-in', ['insp']], ['Stripping', ['doc', 'unv', 'F23']]], 'Reuse the engineer’s existing gh and glab sign-in.', ['obs', 'F16']],
+  ['Extensions run as the operating-system user, and can see chat events.', [['Chat events', ['obs', 'F18']], ['User privileges', ['insp']]], 'Stay read-only, ask for the least access, store no chat.', []],
+];
+const evParts = (parts) => parts.map(([label, ev]) => `<span class="ev-row">${label ? `<span class="ev-lbl">${e(label)}</span>` : ''}${evCell(ev)}</span>`).join('');
 
 const GH = 'https://github.com/';
 const TRAIL = [
@@ -52,88 +76,127 @@ const TRAIL = [
     src: [['docs.github.com', 'https://docs.github.com/en/copilot/how-tos/github-copilot-app/working-with-canvas-extensions']] },
   { step: '02 Code', title: 'The SDK', text: 'Its authoring guide, then createCanvas and joinSession in source. The same typings ship inside the app.',
     src: [['Authoring guide (CLI)', GH + 'microsoft/copilot-sdk/blob/main/nodejs/docs/agent-author.md'], ['canvas.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/canvas.ts'], ['extension.ts', GH + 'microsoft/copilot-sdk/blob/main/nodejs/src/extension.ts']] },
-  { step: '03 Read', title: 'Two real canvases', text: 'Sentry Triage is small and complete. Azure DevOps is larger, with tests, and still a preview. Both run on the tier open to you.',
+  { step: '03 Study', title: 'Two real canvases', text: 'Sentry Triage is small and complete. Azure DevOps is larger, with tests, and still a preview. Both run on the session tier.',
     src: [['sentry-triage', GH + 'github/awesome-copilot/tree/main/extensions/sentry-triage'], ['azure-devops-copilot-plugin', GH + 'microsoft/azure-devops-copilot-plugin']] },
-  { step: '04 Ship', title: 'Get it listed', text: 'A canvas ships inside a plugin. To list it in Awesome Copilot, open a pull request with your source, or a review issue if it stays in your own public GitHub repository. Or run your own marketplace.',
+  { step: '04 Distribute', title: 'Get it listed', text: 'For a marketplace, a canvas ships inside a plugin. To list it in Awesome Copilot, open a pull request with your source, or a review issue if it stays in your own public GitHub repository. Or run your own marketplace.',
     src: [['Pull request route', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-canvas-extensions'], ['Review issue route', GH + 'github/awesome-copilot/blob/main/CONTRIBUTING.md#adding-external-plugins'], ['Your own marketplace', 'https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces']] },
 ];
 const MISSING = ['API reference', 'Desktop host contract'];
 
-function view() {
-  return { session: SESSION.map(line), app: APP.map(line), terms: TERMS, trail: TRAIL };
-}
+
+// The app window, drawn to show where each model lives. Decorative: the legend beside it carries the meaning.
+const WINDOW = `<div class="pm-win" aria-hidden="true">
+<div class="pm-bar"><i></i><i></i><i></i></div>
+<div class="pm-cols">
+<div class="pm-side"><span class="pm-label"><span>App extension</span><span class="pm-state">${icon('lock', 11)}Bundled only</span></span><b></b><b></b><b></b><em>Canvases</em><b class="pm-dot"></b></div>
+<div class="pm-chat"><p class="pm-me"></p><p></p><p class="pm-short"></p><p class="pm-me pm-short"></p><div class="pm-box"></div></div>
+<div class="pm-canvas"><span class="pm-label"><span>Session extension</span><span class="pm-state">${icon('check', 11)}Open to us</span></span><b></b><b class="pm-short"></b><div class="pm-card"></div><div class="pm-card"></div></div>
+</div>
+</div>`;
 
 export function body() {
-  const v = view();
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}Architecture &amp; Platform · Capabilities</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02">What an external developer can ship in the GitHub Copilot app today</h1>
-<p class="m-0 fs-19 c-soft">Before writing the architecture, we probed the running desktop app, read the first-party plugins bundled inside it, and checked what GitHub has published. The short answer: a canvas panel beside a conversation is open to outside developers (once approved by the user and permitted by their org), while app-wide sidebar extensions were closed on our test account.</p>
-<div class="mono fs-13 c-muted">Probed on Copilot desktop 1.6.1 (Windows) · bundle inspected on 1.5.0, catalog rechecked on 1.6.2 (macOS)</div>
-<div class="d-flex wrap gap-8-18 fs-14 c-soft ai-center">
-<span><span class="mono fs-12 r-pill p-2-9 bg-teal-tint c-teal-deep">Observed</span> verified live in the app</span>
-<span><span class="mono fs-12 r-pill p-2-9 bg-white c-soft b-line-strong">Documented</span> stated in the SDK, the app bundle, or public sources</span>
-<span><span class="mono fs-12 r-pill p-2-9 bg-amber-tint c-amber-deep">Open</span> not yet settled by evidence</span>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">Building on the GitHub Copilot app</h1>
+<p class="m-0 fs-19 c-soft">The app lets developers bring their own tools, data and interactive pages into the conversation. Before designing SPI Watch, we asked what an outside developer can build there. The short answer: a canvas and agent tools for one conversation are open to you; app-wide extensions are limited to the ones bundled with the app today. It holds for any canvas, not only ours.</p>
+<ul class="pc-scope m-0 p-0" role="list" aria-label="Research scope and how each claim is tagged">
+${SCOPE.map(([k, what, where]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(where)}</span><small>${e(EV[k][1])}</small></li>`).join('\n')}
+</ul>
+<p class="m-0 fs-15 c-muted">Documented is not observed, and present in the app is not publicly supported. A claim can be documented and still unverified.</p>
+</section>
+
+<section class="bg-white bt-line bb-line">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+${eyebrow('Extension models', 'c-azure')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Two extension models. Only one is open to us.</h2>
+</div>
+<figure class="pm m-0">
+${WINDOW}
+<figcaption class="pm-keys">
+<div class="pm-key pm-key-app"><span class="fw-700 d-iflex ai-center gap-8">${icon('lock', 16, 'c-amber')}App extension</span><span>The application level: a sidebar entry, an unread dot, a long-lived process.</span><span class="pm-no">${icon('lock', 14)}Not open to us. Today only extensions bundled with the app use it.</span></div>
+<div class="pm-key pm-key-session"><span class="fw-700 d-iflex ai-center gap-8">${icon('panel', 16, 'c-azure')}Session extension</span><span>One conversation: a canvas beside the chat and tools the agent can call.</span><span class="pm-yes">${icon('check', 14)}Open to external developers</span><span class="pm-chosen">${icon('check', 13)}SPI Watch uses this</span></div>
+</figcaption>
+</figure>
+<div class="d-flex col gap-8">
+<p class="m-0 fs-14 c-muted">App extension cells are ${tag('insp')} unless marked.</p>
+<table class="pc-cmp" role="table">
+<caption class="sr-only">Session and app extensions compared, with how each claim is known</caption>
+<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span class="sr-only">Capability</span></th><th scope="col" role="columnheader"><span class="d-iflex ai-center gap-6">${icon('check', 14)}Session extension</span><span class="pc-sub">Open to us</span><span class="pm-chosen">${icon('check', 12)}SPI Watch uses this</span></th><th scope="col" role="columnheader" class="pc-app"><span class="d-iflex ai-center gap-6">${icon('lock', 14)}App extension</span><span class="pc-sub">Bundled only, not open to us</span></th></tr></thead>
+<tbody role="rowgroup">
+${MODELS.map(([row, s, a]) => `<tr role="row"><th scope="row" role="rowheader">${e(row)}</th><td role="cell" data-col="Session">${cell(s)}</td><td role="cell" data-col="App" class="pc-app">${cell(a)}</td></tr>`).join('\n')}
+</tbody>
+</table>
+</div>
+<div class="pc-also"><div class="d-flex wrap gap-8 ai-center"><span class="fw-700">Also on the session tier</span><span class="ev-row">${tag('doc')}${tag('unv')}</span><span class="c-muted fs-14">In the SDK docs, not yet tried in the app</span></div><ul class="m-0">${ALSO.map((x) => `<li>${e(x)}</li>`).join('')}</ul></div>
 </div>
 </section>
 
-<section class="mw-1120 mx-auto p-0-32-56 d-flex wrap gap-20 ai-stretch">
-<div class="fx-1_25-1-440 minw-0 bg-white b-2-azure r-14 p-28 d-flex col gap-12">
-<div class="d-flex wrap gap-8-16 jc-between ai-baseline"><span class="fs-24 fw-700 d-iflex ai-center gap-8">${icon('panel', 20, 'c-azure')}Session extension</span><span class="mono fs-13 fw-600 c-teal">Open to external devs</span></div>
-<p class="m-0 c-soft">Scoped to one conversation. The app manages the extension process and can restart it at any time.</p>
-<div class="d-flex col">
-${v.session.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-line-soft"><span>${e(c.text)}</span><span class="${c.tag}">${e(c.how)}</span></div>`).join('')}
+<section class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+<div class="d-flex wrap gap-8-16 ai-center">${eyebrow('The session extension', 'c-copilot-deep')}<span class="ev-row">${tag('obs')}${cite('F1', 'F4', 'F11', 'F13', 'F16')}</span></div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">More than a web page beside the chat</h2>
+<p class="m-0 c-soft">A session extension is a small application: the agent talks to it, the user sees it, and it owns its data and its connections. This is the platform model; <a href="design.html">our architecture</a> builds on it.</p>
 </div>
-<div class="mt-auto bt-line pt-12 c-soft fs-15"><b>What you do not get:</b> a sidebar entry, an unread dot, host-provided auth tokens, or a process that outlives the chat session.</div>
-</div>
-<div class="fx-1-1-360 minw-0 bg-white b-dash-muted r-14 p-28 d-flex col gap-12">
-<div class="d-flex wrap gap-8-16 jc-between ai-baseline"><span class="fs-24 fw-700 d-iflex ai-center gap-8">${icon('lock', 20, 'c-amber')}App extension</span><span class="mono fs-13 fw-600 c-amber">Closed on our account</span></div>
-<p class="m-0 c-soft">Lives at the application level with one long-lived process independent of any chat thread. Everything below comes from reading bundled app files, not live execution.</p>
-<div class="d-flex col">
-${v.app.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline p-9-0 bt-line-soft"><span>${e(c.text)}</span><span class="${c.tag}">${e(c.how)}</span></div>`).join('')}
-</div>
-<div class="mt-auto bt-line pt-12 c-soft fs-15"><b>What happened when we tested:</b> we installed a valid external package and the app never scanned it. The bundle contains a feature flag for external app extensions with no local toggle; we infer that flag gated it.<div class="mono fs-12 c-muted mt-8">Observed on one account; cause inferred · F2</div></div>
-</div>
+<figure class="an m-0" aria-label="Parts of a session extension">
+<div class="an-box an-chat"><span class="an-h">${icon('sparkle', 15, 'c-copilot')}Copilot conversation</span><span class="an-sub">The agent calls your tools</span><span class="an-dash"><span>Sending from the canvas into the chat</span>${evParts([['One send accepted', ['obs']], ['Delivery', ['unv', 'F17']]])}</span></div>
+<div class="an-link"><span>tool calls</span></div>
+<div class="an-box an-run"><span class="an-h">${icon('terminal', 15, 'c-azure')}Your extension</span><span class="an-sub">A Node 24 process the host starts and restarts</span><span class="an-parts"><span>Agent tools</span><span>Your logic</span><span>Local web server</span></span></div>
+<div class="an-link an-link-2"><span>localhost</span></div>
+<div class="an-box an-canvas"><span class="an-h">${icon('panel', 15, 'c-azure')}Canvas</span><span class="an-sub">Your web page, shown in the app</span></div>
+<div class="an-down"><span class="an-uses">Your extension can use, for example</span><div class="an-box"><span class="an-h">${icon('database', 15, 'c-teal')}Local storage</span><span class="an-sub">SQLite and files</span></div><div class="an-box"><span class="an-h">${icon('fork', 15, 'c-teal')}Outside systems</span><span class="an-sub">gh and glab, already signed in</span></div></div>
+</figure>
 </section>
 
 <section class="bg-ink c-mist-3">
-<div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Three assumptions we got wrong</h2><span class="mono fs-12 r-pill p-3-10 bg-night-2 b-night-line c-mist-2">Read from app bundle and public sources</span></div>
-<div class="d-grid cols-fit-280 gap-16">
-<div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">All first-party panels are app extensions.</div><div class="fw-700 fs-18 m-8-0">Only Azure DevOps is.</div><div class="c-mist-2 fs-15">The internal app-extension catalog has exactly one entry. A separate public Azure DevOps plugin runs on the session tier.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">Word, Excel, and PowerPoint rely on private APIs.</div><div class="fw-700 fs-18 m-8-0">They are ordinary session extensions.</div><div class="c-mist-2 fs-15">They run on the same tier available to outside developers, using mostly public SDK calls.</div></div>
-<div class="b-night-line bg-night-2 r-12 p-22"><div class="c-mist td-strike">PDF preview is a reusable extension.</div><div class="fw-700 fs-18 m-8-0">It is built directly into the app shell.</div><div class="c-mist-2 fs-15">External extensions cannot embed or reuse it.</div></div>
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+<div class="d-flex wrap gap-12 ai-center">${eyebrow('What the research revealed', 'c-teal-bright')}<span class="ev ev-insp">Inspected</span></div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Three assumptions we got wrong</h2>
 </div>
-<p class="m-0 c-azure-light fw-600">Bottom line: building a rich, document-grade operational panel does not require the closed app-extension tier. That is the opening SPI Watch builds on.</p>
+<ul class="nb-list d-grid cols-fit-280 gap-16 m-0 p-0" role="list">
+${ASSUMED.map(([was, is, why]) => `<li class="nb b-night-line bg-night-2 r-12 p-20"><p class="nb-not"><span class="sr-only">We assumed: </span><s>${e(was)}</s></p><p class="nb-yes">${e(is)}</p><p class="nb-why">${e(why)}</p></li>`).join('\n')}
+</ul>
+<p class="m-0 fs-18 c-mist-2">A rich, interactive canvas does not need privileged access to the host. That is the opening SPI Watch builds on.</p>
 </div>
 </section>
 
-<section class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">Patterns worth adopting from first-party plugins</h2><span class="mono fs-12 r-pill p-3-10 bg-white c-soft b-line-strong">Read from app bundle</span></div>
+<section class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+<div class="d-flex wrap gap-12 ai-center">${eyebrow('Learning from first-party code', 'c-azure')}<span class="ev ev-insp">Inspected</span></div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Patterns worth adopting</h2>
+</div>
 <div class="d-grid cols-fit-240 gap-16">
-<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Excel</div><div class="fw-700 fs-18 m-6-0">Stage first, let the user send</div><div class="c-soft fs-15">A selected range lands in the chat composer as a chip that the user reviews and submits explicitly.</div></div>
-<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Azure DevOps</div><div class="fw-700 fs-18 m-6-0">Locked-down localhost webview</div><div class="c-soft fs-15">The canvas serves a local web page bound only to this machine, with strict checks on every request.</div><div class="mono fs-12 c-muted mt-8">Bundled build only; the public plugin is weaker</div></div>
-<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From Word</div><div class="fw-700 fs-18 m-6-0">Agent tools drive the panel</div><div class="c-soft fs-15">A tool call can open or refresh the canvas so chat answers and the visible panel stay aligned.</div></div>
-<div class="bg-white b-line r-12 p-22"><div class="mono fs-13 c-azure">From the host · light mode observed</div><div class="fw-700 fs-18 m-6-0">Inherit host theme variables</div><div class="c-soft fs-15">The host documents 305 color and font tokens. The 12 we tested arrived when inline styles were permitted; dark mode is untested.</div></div>
+${PATTERNS.map((p) => `<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><div class="mono fs-13 c-azure">${e(p.from)}</div><h3 class="m-0 fw-700 fs-18 lh-1_25">${e(p.title)}</h3><div class="c-soft fs-15">${e(p.text)}</div>${p.note ? `<div class="mono fs-12 c-muted">${e(p.note)}</div>` : ''}<div class="mt-auto pt-10 bt-line-soft fs-14"><b class="c-teal-deep">For SPI Watch:</b> ${e(p.so[0])}${p.so[1] ? ` · ${f(p.so[1])}` : ''}</div></div>`).join('\n')}
 </div>
 </section>
 
 <section class="bg-white bt-line bb-line">
-<div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-<h2 class="m-0 fs-32 ls-n01">Four host realities shaping the architecture</h2>
-<p class="m-0 c-soft">Every constraint below turned directly into a structural rule in SPI Watch. Codes like F4 link to numbered entries on the <a href="findings.html#every">Findings</a> page.</p>
-<div class="d-grid cols-fit-230 gap-20">
-${v.terms.map((t) => `<div class="b-line bg-paper r-12 p-18 d-flex col gap-8"><div class="d-iflex ai-center gap-8 fw-700 fs-18">${icon(t.icon, 16, 'c-azure')}${e(t.title)}</div><div class="c-soft fs-15">${e(t.text)}</div><div class="mono fs-12 c-muted">${e(t.how)}</div><div class="mt-auto pt-6 fs-14 c-teal fw-600">${e(t.so)}</div></div>`).join('')}
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+${eyebrow('From platform to architecture', 'c-teal')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">How the platform shapes our architecture</h2>
+<p class="m-0 c-soft">Each host reality became a rule in SPI Watch. The codes open the finding behind it.</p>
+</div>
+<div>
+<div class="sh-head" aria-hidden="true"><span>Platform reality</span><span></span><span>Our design response</span></div>
+<ul class="sh m-0 p-0" role="list">
+${SHAPES.map(([fact, ev, so, soEv]) => `<li><div class="sh-fact"><span>${e(fact)}</span><span class="sh-ev">${evParts(ev)}</span></div><span class="sh-arrow" aria-hidden="true">→</span><div class="sh-so"><span class="sr-only">Our response: </span>${e(so)}${soEv.length ? ` <span class="ev-row">${evCell(soEv)}</span>` : ''}</div></li>`).join('\n')}
+</ul>
 </div>
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-<div class="d-flex wrap gap-12-20 ai-center"><h2 class="m-0 fs-32 ls-n01">The trail to build one yourself</h2><span class="mono fs-12 r-pill p-3-10 bg-white c-soft b-line-strong">Public sources · checked Dec 2026</span></div>
-<p class="m-0 c-soft">GitHub publishes no single reference for building a canvas. Four steps, in reading order, cover most of it.</p>
-<div class="tr-trail">
-${v.trail.map((s) => `<div class="tr-step"><span class="tr-n">${e(s.step)}</span><div class="fw-700 fs-18">${e(s.title)}</div><div class="c-soft fs-15">${e(s.text)}</div><div class="tr-src">${s.src.map(([label, href]) => `<a href="${e(href)}">${e(label)}</a>`).join('')}</div></div>`).join('')}
+<div class="d-flex col gap-10">
+<div class="d-flex wrap gap-12 ai-center">${eyebrow('Developer resources', 'c-azure')}<span class="ev ev-doc">Documented · checked Dec 2026</span></div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Build your own canvas extension</h2>
+<p class="m-0 c-soft">GitHub and Microsoft publish docs, the SDK and working examples, but no single reference for the desktop app. These four steps, in reading order, cover most of it.</p>
 </div>
-<div class="tr-gap"><span class="fw-600">Not published by GitHub</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">Theme tokens, loopback rules, and time limits exist only inside the app bundle. Our <a href="${REPO}/blob/main/docs/research.md#4-blueprint-for-building-a-third-party-canvas-extension-today">research notes</a> cover them.</span></div>
+<div class="tr-trail">
+${TRAIL.map((s) => `<div class="tr-step"><span class="tr-n">${e(s.step)}</span><h3 class="m-0 fw-700 fs-18">${e(s.title)}</h3><div class="c-soft fs-15">${e(s.text)}</div><div class="tr-src">${s.src.map(([label, href]) => `<a href="${e(href)}">${e(label)}</a>`).join('')}</div></div>`).join('')}
+</div>
+<div class="tr-gap"><span class="fw-600">Not in the public docs we reviewed</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">We pieced together theme variables, loopback rules and time limits from the app and the SDK source. Our <a href="${REPO}/blob/main/docs/research.md#4-blueprint-for-building-a-third-party-canvas-extension-today">research notes</a> cover them.</span></div>
+<a href="findings.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">The findings behind this page ${icon('arrowRight', 14)}</a>
 </section>`;
 }
