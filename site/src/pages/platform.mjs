@@ -14,7 +14,7 @@ export const page = {
 const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;
 
 const SCOPE = [
-  ['obs', 'Live experiments', 'Windows · Copilot desktop 1.6.1'],
+  ['obs', 'Live experiments', 'Windows · Copilot desktop 1.6.1 and 1.7.0'],
   ['insp', 'App inspection', 'macOS · 1.5.0, catalog rechecked on 1.6.2'],
   ['doc', 'Public sources', 'SDK, GitHub docs, two open-source canvases'],
   ['unv', 'Still to prove', 'Most are scheduled in a build slice'],
@@ -53,7 +53,7 @@ const PATTERNS = [
 
 // [platform reality, its evidence parts, our response, the response's evidence]
 const SHAPES = [
-  ['The host can restart your process at any time.', [['Reload', ['obs', 'F4']], ['Clearing a chat', ['doc', 'unv', 'F5']]], 'Save state at once and checkpoint long jobs.', []],
+  ['The host can restart your process at any time.', [['Reload', ['obs', 'F4']], ['Clearing or deleting a chat', ['obs', 'F27']], ['One process per conversation', ['obs', 'F26']]], 'Save state at once and checkpoint long jobs.', ['obs', 'F29']],
   ['The host allows no persistent background service. Short CLI calls work.', [['Direct script launch refused', ['obs', 'F6']], ['CLI calls', ['obs', 'F16']]], 'Collect only while the extension runs. No unattended polling.', []],
   ['The host gives session extensions no sign-in, and strips GITHUB_TOKEN.', [['No sign-in', ['insp']], ['Stripping', ['doc', 'unv', 'F23']]], 'Reuse the engineer’s existing gh and glab sign-in.', ['obs', 'F16']],
   ['Extensions run as the operating-system user, and can subscribe to chat events.', [['Event names seen', ['obs', 'F18']], ['User privileges', ['insp']]], 'Stay read-only, ask for the least access, store no chat.', []],

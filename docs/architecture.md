@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. The canvas spec is [visual design](visual-design.md) and wins on any conflict about the canvas. No product code yet |
-| Last verified | 10 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | Building or reviewing the extension, collector, store, tools, loopback server or Send |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -23,7 +23,7 @@ This design answers two questions:
 
 When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches SPI Watch as a **session extension** (`extension.mjs`) running inside its embedded Node 24 runtime. There is no background daemon and no separate helper process. Instead:
 
-- **One shared SQLite database** in `<copilot-home>/extension-data/spi-watch/` holds everything durable (profiles, checkpointed sweep areas and published snapshots), so nothing breaks when Copilot restarts an extension process on `/clear` or a session switch.
+- **One shared SQLite database** in `<copilot-home>/extension-data/spi-watch/` holds everything durable (profiles, checkpointed sweep areas and published snapshots), so nothing breaks when Copilot kills an extension process on `/clear`, on deleting a conversation, or for no visible reason (F27, F28). Switching conversations does not stop it (F26).
 - **One leased collector** runs read-only `gh` and `glab` commands (against a strict allowlist), checkpoints each of the 11 sweep areas as it finishes, and publishes one atomic snapshot at the end.
 - **Both surfaces read the same snapshot:** the webview canvas (served over an authenticated loopback HTTP + SSE server) and Copilot's native read tools (`spi_brief`, `spi_inspect`, `spi_evidence`, etc.) both cite the exact same `SnapshotKey`.
 
@@ -33,7 +33,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 |---|---|---|---|
 | D1 | Relationship to spi-code | **None at runtime or build time.** Code and concepts are copied from spi-code (MIT, same author) and owned here. Assume spi-code is not installed | SPI Watch should be shaped by its own purpose, not constrained by the ADE's layout |
 | D2 | Source of readings | **SPI Watch sweeps itself**, read-only, through `gh` and `glab` | No ADE, so no recordings to import |
-| D3 | Sweep durability | **Checkpoint each area as it finishes; publish one snapshot at the end** | Sweeps take minutes (43–718 s measured) and the host kills extensions with no grace period on Windows (and 5 s `SIGTERM` grace on macOS/Linux) |
+| D3 | Sweep durability | **Checkpoint each area as it finishes; publish one snapshot at the end** | Sweeps take minutes (43–718 s measured) and the host kills extensions with no grace period on Windows (and 5 s `SIGTERM` grace on macOS/Linux). Held at the slice 0 checkpoint: every interrupted job resumed from its checkpoint (F29) |
 | D4 | Extension tier | **Session extension** (`joinSession`), user-scoped | External app-tier packages are behind the `external_app_extensions` feature flag, which is off for this account ([research](research.md), [findings](findings.md)) |
 | D5 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | D6 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
@@ -62,7 +62,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`), which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented; `sendAttachmentsToMessage` inspected in the first-party Excel bundle (F25), not run |
 | spi-code sweep log | 13 sweeps on one machine: 43–718 s (median about 110 s; the first, cold sweep was the longest). GraphQL cost 45–114 points, 15–71 calls, nothing deferred | Measured in the ADE, not in this host |
 | Measured | Reading, hashing and parsing a 2.5 MB snapshot takes 15–25 ms | Measured off-host on Node 26; the host runs Node 24 |
-| Unknown | How Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; whether a webview reload calls `open()` again; sweep duration inside the host | Slice checkpoints (§14, Q1–Q7 and Q12) |
+| Unknown | How Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; whether a webview reload calls `open()` again; sweep duration inside the host; why the host stops some background processes | Slice checkpoints (§14, Q1–Q7 and Q12 to Q15) |
 
 ## 1. Shape
 
@@ -91,7 +91,7 @@ flowchart TB
 
 - Everything runs inside the extension process the host starts for a conversation.
 - Several processes may share one store. Nothing in memory is authoritative; a new process rebuilds from the store.
-- No helper process, no daemon and no unattended collection. With no SPI Watch canvas or tool in use, nothing runs.
+- No helper process, no daemon and no unattended collection. Each conversation may run its own process, sometimes with the canvas never opened in it (F26, F31), so an idle process does nothing: it opens no store and runs no timer until a tool call or a canvas open. With no SPI Watch canvas or tool in use, nothing collects.
 
 ### Packages
 
@@ -142,13 +142,14 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 - **Areas not built yet.** Until its collector lands, an area records the outcome `not_built`. It counts as an outcome for publishing. The canvas shows it as *not in this build*, neutral, never as a missing source, and it does not block the calm state.
 - **When.** On request: **Refresh** in the canvas's Sources ([visual design §5](visual-design.md#sources)) or the `spi_sweep` tool; `/spi sweep` too if slice 9 shows slash commands work. A sweep never starts while one is running. Whether reads also run on a timer while a canvas is open is open (Q8). If they do, start from spi-code's cadence: 5 minutes or twice the last full sweep's duration, whichever is longer; GitLab and security every 30 minutes; release notes every 60 minutes.
 - **Names.** The canvas never says *sweep*; it says *read*. Whether code and tool names follow is open (Q10).
-- **Who.** One collector per profile, chosen by a lease in the store (copied `leases.ts`: owner, fence, expiry), renewed on a timer while the sweep runs, never only when an area finishes. A process that loses its lease cannot write.
+- **Who.** One collector per profile, chosen by a lease in the store (copied `leases.ts`: owner, fence, expiry). The lease expires after 30 s and is renewed every 10 s on a timer while the sweep runs, never only when an area finishes. spi-code defaults to 60 s renewed every 20 s; SPI Watch uses the timing the slice 0 probe ran, because a resume waits about one expiry (F29). A process that loses its lease cannot write. Releasing the lease at exit is best effort; expiry is what frees it.
 - **Job, not call.** A sweep cannot fit a 2 s tool budget. `spi_sweep` and the button return a receipt at once; progress streams to the canvas.
 - **Checkpoint, then publish.**
   1. A sweep gets a `sweepId` and records itself in `sweeps`.
   2. Each area, when it finishes, writes its `area_cache` row in its own short transaction, checked against the lease fence. A failed area keeps its last valid observation and records the failed attempt.
   3. When every area has an outcome, one transaction allocates the revision and publishes view, facts and reads built from `area_cache`.
   4. A process killed mid-sweep loses only the area in flight. The next lease holder resumes an unfinished sweep whose last checkpoint is under 15 minutes old and skips its checkpointed areas; an older one is abandoned and a new sweep starts.
+- **Resume trigger.** A process looks for an unfinished sweep with an expired lease when its canvas opens, on every tool call, and on each 5 s store poll while a canvas is open (§5), and takes it over. With no canvas or tool in use an interrupted sweep waits, and is abandoned once its last checkpoint is 15 minutes old. If Q8 adds timed reads, the timer looks too.
   5. Because each area carries its own observation time, a published reading built from resumed areas is still honest about freshness.
 - **Budgets.** Keep spi-code's GraphQL cost accounting and per-area deferral. Repeated requests coalesce. No unlimited retry. Each sweep records duration, GraphQL cost, calls and per-area time for the findings log.
 
@@ -323,10 +324,13 @@ The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This sec
 | Event | Behavior |
 |---|---|
 | Extension reload or app restart | New process opens the store and serves the latest published reading. The canvas reopens and fetches in full |
-| Process killed mid-sweep | Checkpointed areas kept. The lease expires; the next holder resumes the sweep if its last checkpoint is under 15 minutes old |
+| Process killed mid-sweep | Checkpointed areas kept. The lease expires after 30 s; the next process to open the canvas, call a tool or poll resumes the sweep if its last checkpoint is under 15 minutes old (§3, Resume trigger) |
 | Area fails during a sweep | Last valid observation kept, failed attempt recorded, shown at that source |
 | Newer or damaged store | Refused with the file path. No reset |
 | Loopback stream drops | Two retries over about 3 s, then "Connection to SPI Watch lost: reopen SPI Watch". Copy still works from what is on screen |
+
+- **No exit-time work.** No killed process ran its exit handler at the slice 0 checkpoint (F27). Nothing depends on one.
+- **Kills are recorded where they are found.** The process that finds a dead lease holder records the kill and names the dead process. Setting changes (such as a timer turned on or off) are logged as events, so idle gaps can be explained afterwards (F29).
 
 ## 12. Checks
 
@@ -363,7 +367,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 
 **Stop rule.** Stop building and go straight to the findings write-up when any of these hold. A stop is a result, not a failure.
 
-1. The slice 0 stop-rule checkpoint shows the host kills or restarts extensions so often in normal use that sweep-length jobs rarely complete, even with checkpoints.
+1. The slice 0 stop-rule checkpoint shows the host kills or restarts extensions so often in normal use that sweep-length jobs rarely complete, even with checkpoints. Checked on 11 December 2026: it did not fire (F29).
 2. No Send variant puts a question and its evidence into the conversation, **and** Copy fails too: at the slice 0 checkpoint, the copied payload pasted into a conversation is not usable; at slice 6, S2 fails with Copy. If no Send variant is kept but Copy works, slice 6 builds Copy alone and S2 counts as **works with friction**, which is not a stop.
 3. The cause is the host, not SPI Watch, and either the empty canvas cannot open from the agent at the slice 0 checkpoint, or after slice 6, S1, S2 or S4 **fails**.
 
@@ -385,6 +389,9 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | Q10 | Do code, tool and command names (`spi_sweep`, `/spi sweep`) keep *sweep* although the canvas says *read*? | Maintainer, before slice 1 (names reach store tables and `extension.json`) | Open (design) |
 | Q11 | How does Upstream filter about 90 open merge requests by fork? | Maintainer, before slice 7 | Open (design) |
 | Q12 | Does the canvas work in dark mode and at the narrowest panel width? Does a plain webview reload call `open()` again? | Slice 0 checkpoint on the empty canvas; slice 3 on the populated canvas | Open (host) |
+| Q13 | With no other conversation's process alive, does a cleared conversation's reopened process resume its own interrupted sweep? Seen once with a rescuer just dead (F29) | Slice 2 checkpoint, run with no other conversation open | Open (host) |
+| Q14 | Why does the host stop some background processes with no action in their conversation (F28)? | Watched at every later checkpoint | Open (host) |
+| Q15 | Do F26 to F30 hold on macOS, where a kill gives 5 s of `SIGTERM` grace and children may outlive their parent? | Follow-up after the Windows host checks | Open (host) |
 
 ## 15. Source map (spi-code, read-only reference)
 

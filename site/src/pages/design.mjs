@@ -58,7 +58,7 @@ ${box('terminal', 'Exec adapter', 'An exact command allowlist and consented host
 <figcaption class="sa-cap">
 <ul class="sa-key m-0 p-0" role="list"><li class="sa-k-host">Owned by the host</li><li class="sa-k-ours">SPI Watch code</li><li class="sa-k-disk">Durable state</li><li class="sa-k-out">Outside systems</li></ul>
 <p class="m-0"><b class="c-ink">The snapshot service gives one interpretation of the evidence.</b> The host adapter and the canvas server both read through it, so the canvas and Copilot never rebuild the facts on their own.</p>
-<p class="m-0">The planned logical view. Each conversation may run its own process against the one store; whether two run at once is tested in slice 0. With no SPI Watch canvas or tool in use, nothing collects: no daemon, no background collection.</p>
+<p class="m-0">The planned logical view. Each conversation runs its own process against the one store, and several run at once. With no SPI Watch canvas or tool in use, nothing collects: no daemon, no background collection.</p>
 </figcaption>
 </figure>`;
 
@@ -72,7 +72,7 @@ const TERMS = [
 // [decision id, the road not taken, the choice, why, what drove it, findings]
 const DECISIONS = [
   ['D4', 'An app extension with a sidebar entry', 'A session extension', 'The app tier is closed to outside packages on our account. The session tier is open.', 'Platform constraint', ['F1', 'F2']],
-  ['D3', 'One long collection held in memory', 'Saved, resumable collection', 'A sweep took 43 seconds to 12 minutes in SPI Code. A reload replaces the process, and the CLI docs say clearing a chat does too.', 'Platform constraint', ['F4', 'F5', 'F24']],
+  ['D3', 'One long collection held in memory', 'Saved, resumable collection', 'A sweep took 43 seconds to 12 minutes in SPI Code. Clearing or deleting a chat kills the process at once. In the slice 0 test, saved jobs resumed every time.', 'Platform constraint', ['F24', 'F27', 'F29']],
   ['D7', 'SPI Code’s existing views', 'A React canvas, written fresh', 'Readings arrive while the engineer works. React’s state-driven rendering makes it easier to update in place while keeping focus, scroll and open cards.', 'Product need', []],
   ['D6', 'A separate MCP server', 'Native extension tools', 'Everything stays inside the Copilot app, and the agent can drive the canvas it shares.', 'Engineering principle', ['F1', 'F10']],
   ['D1', 'A dependency on SPI Code', 'An independent application', 'Proven code is copied and owned, with its source recorded. SPI Code need not be installed.', 'Engineering principle', []],
@@ -186,12 +186,12 @@ ${TECH.map(([t, role, seen, rest, fid]) => `<tr role="row"><th scope="row" role=
 
 <section class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
-${head('Resilient collection', 'c-azure', 'What happens when the host restarts SPI Watch?', `<span class="d-flex wrap gap-4-16">${specLink('sweeps', 'Spec: architecture §3')}<a href="${SPEC}#11-recovery" class="mono fs-13" aria-label="Spec: architecture §11">§11</a></span>`, `<span class="ev-row"><span class="ev-lbl">Recovery design</span>${tag('unv')}</span>`)}
-<p class="m-0 c-soft">A sweep takes minutes, and the process can be replaced partway. A reload replaced the process in our tests <span class="ev-row">${tag('obs')}${f('F4')}</span>; the CLI docs say clearing a chat does too <span class="ev-row">${tag('doc')}${tag('unv')}${f('F5')}</span>. Neither has yet interrupted a live sweep. Saving each area as it finishes means a stopped process loses only the area in flight, and the last published reading stays in the store for the next process to serve.</p>
+${head('Resilient collection', 'c-azure', 'What happens when the host restarts SPI Watch?', `<span class="d-flex wrap gap-4-16">${specLink('sweeps', 'Spec: architecture §3')}<a href="${SPEC}#11-recovery" class="mono fs-13" aria-label="Spec: architecture §11">§11</a></span>`, `<span class="ev-row"><span class="ev-lbl">Shown with the slice 0 probe</span>${tag('obs')}</span>`)}
+<p class="m-0 c-soft">A sweep takes minutes, and the process can be replaced partway. Clearing or deleting a chat kills it at once <span class="ev-row">${tag('obs')}${f('F27')}</span>, and some background processes stop for no visible reason <span class="ev-row">${tag('obs')}${f('F28')}</span>. In the slice 0 test, every interrupted job resumed from its last save in another process 30 to 37 s later <span class="ev-row">${tag('obs')}${f('F29')}</span>. Saving each area as it finishes means a stopped process loses only the area in flight, and the last published reading stays in the store for the next process to serve.</p>
 <div class="rc" data-ui="recovery">${render(initial).replaceAll('<button type="button"', '<button type="button" disabled')}</div>
 <noscript><p class="m-0 c-soft">The next steps: the host stops the process and the area in flight is lost; a new process runs only the five unsaved areas; rev 43 is published in one step, with Security marked failed.</p></noscript>
 <p id="rc-status" class="sr-only" aria-live="polite">${e(status(initial))}</p>
-<p class="m-0 mono fs-13 c-muted">Illustrative. The intended recovery, not yet a host experiment; slice 0 tests it. The 15-minute resume window is our design choice, not a host guarantee; an older unfinished sweep starts over.</p>
+<p class="m-0 mono fs-13 c-muted">Illustrative. The slice 0 test showed the mechanism with a stand-in job; slice 2 shows it with a real sweep. The 15-minute resume window is our design choice, not a host guarantee; an older unfinished sweep starts over.</p>
 </div>
 </section>
 
