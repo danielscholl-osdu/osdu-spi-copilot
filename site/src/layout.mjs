@@ -5,10 +5,10 @@ import { brandMark, icon } from './ui/icons.mjs';
 
 export const REPO = 'https://github.com/danielscholl-osdu/osdu-spi-copilot';
 
-/** Single source of truth for where the project is on its roadmap: the top bar, the home page and the factory's build plan read it. `state` is 'done', 'now' or absent (not yet). */
+/** Single source of truth for where the project is on its roadmap: the top bar, the home page, How we plan and the factory's build plan read it. `state` is 'done', 'now' or absent (not yet); the 'now' entry names the active `slice`. */
 export const ROADMAP = [
   { name: 'Plan & design', tag: 'Before the build', state: 'done', link: ['planning.html', 'How we plan'], detail: 'Define the product and plan the build. Our experiment: this site for people, specs for agents.' },
-  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', state: 'now', link: ['factory.html', 'How we build'], detail: 'Sweep-length jobs resumed after clearing and switching chats. Next: build the factory scripts and test sending a question into the chat.' },
+  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', state: 'now', slice: 0, link: ['factory.html', 'How we build'], detail: 'Sweep-length jobs resumed after clearing and switching chats. Next: build the factory scripts and test sending a question into the chat.' },
   { name: 'Build the foundation', tag: 'Phase 2 · Slices 1–3', detail: 'Bring over the evidence model and take the first live reading.' },
   { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'The rail and Inbox, Forks and Activity, Upstream, and the Copilot handoff.' },
   { name: 'Evaluate & publish', tag: 'Phase 4 · Slices 9–10', detail: "Try the remaining host features and publish what the app can and can't do." },

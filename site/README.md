@@ -48,7 +48,7 @@ The build fails on a broken internal link or anchor.
 ## Rules the pages follow
 
 - **State the project phase once, and tag empirical claims accurately.** `ROADMAP` in
-  `layout.mjs` is the one source: the top bar, the home roadmap and the factory's build plan read it. Empirical findings and host capabilities carry explicit tags
+  `layout.mjs` is the one source: the top bar, the home roadmap, How we plan and the factory's build plan read it. The `now` entry names the active `slice`, which must sit inside its tag's range, or the build fails. Empirical findings and host capabilities carry explicit tags
   (Observed, Inspected, Documented, Measured, Unverified, Unproven). Inspected means read from the installed app or SDK source, not public docs; Unverified is a status and can sit beside another tag; it means the same as Unproven on the Findings page. Simulations say so clearly.
 - **Brand color bridge:** GitHub Primer neutrals for chrome, OSDU deep petrol and emerald for
   domain identity and verified states, Azure blue for links and primary actions, and Copilot
