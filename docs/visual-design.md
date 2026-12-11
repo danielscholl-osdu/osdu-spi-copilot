@@ -269,7 +269,7 @@ It predates this design in almost every respect: it has places, a Service view, 
 - **Profile and snapshot key (architecture Q9).** The earlier design showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
 - **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code, tool and command names change is not decided here.
 - **Upstream at fleet scale (architecture Q11).** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
-- **Read cadence (architecture Q8).** Sources shows a next read time. Whether reads run on a timer is not decided.
+- **Read cadence (architecture Q8).** Whether reads run on a timer is not decided; until it is, Sources shows no next read time.
 
 ---
 
