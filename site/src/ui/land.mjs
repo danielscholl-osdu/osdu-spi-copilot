@@ -14,7 +14,7 @@ const CASES = [
   ['same', 'Builder’s provider reviews', { wrote: ['claude-opus-5.5'] }],
   ['alt', 'Alternate builder', { wrote: ['mai-code-2', 'claude-opus-5.5'] }],
   ['high', 'High-risk change', { risk: 'high', wrote: ['gpt-6.2-sol'] }],
-  ['pair', 'Two reviewers, one provider', { risk: 'high', wrote: ['gpt-6.2-sol'], r2: 'claude-opus-5.5' }],
+  ['pair', 'Two reviewers, one provider', { risk: 'high', wrote: ['gpt-6.2-sol'], r2: 'claude-sonnet-5.5' }],
   ['ci', 'Failed CI', { ci: false }],
   ['main', 'Broken main', { broken: true }],
 ].map(([id, label, set]) => [id, label, { ...BASE, ...set }]);
@@ -56,7 +56,7 @@ function check(state, models) {
     checks.push({
       text: 'The two reviewers come from two providers',
       holds: provider(state.r1) !== provider(state.r2),
-      why: `Both reviewers come from ${provider(state.r1)}. In SPI Code this happened twice.`,
+      why: `Both reviewers come from ${provider(state.r1)}. High-risk work requires two different providers.`,
     });
   } else {
     checks.push({

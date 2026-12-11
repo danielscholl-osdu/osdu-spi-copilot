@@ -90,7 +90,7 @@ export function body({ seats: config }) {
 
 <section id="loop" class="bg-white bt-line bb-line">
 <div class="fw-section">
-${heading('02', 'Follow a change', 'When does zero mean unknown?')}
+${heading('02', 'Follow a change', 'When a passing test isn’t enough')}
 <p class="fw-lead">GitHub reports zero blocked changes. GitLab is unread. Showing <b>0</b> would suggest everything is clear. Follow the <a href="planning.html">count rule from the plan</a> through the factory and see how a reviewer catches the mistake.</p>
 <div class="mono fs-13 c-muted">Illustration · planned workflow · sample data</div>
 ${demo('walkthrough', walk, task)}
@@ -106,6 +106,10 @@ ${heading('03', 'The engineering team', 'Who builds and who reviews?')}
 <tbody>${teams(config)}</tbody>
 </table>
 <p class="m-0 c-soft">The runner checks which model actually ran using the runtime report. If another builder contributes, the orchestrator checks independence again. <a href="${SOURCE}/.agents/seats.json">See the assignments and alternates</a>.</p>
+<details class="fw-more"><summary>Why these models?</summary>
+<p><b>Measured in SPI Code.</b> MAI Code 2 handled logic well. On large UI changes, median fix time was <b>64 minutes with Claude Opus</b> and <b>146 minutes with MAI Code 2</b>. That’s why we start with Opus for layout.</p>
+<p>In a small sample of high-risk tasks, GPT-6.2 Sol needed fewer fix rounds than MAI Code 2. Those results helped us choose builders. We still need to measure which reviewers catch real defects and let correct changes pass.</p>
+</details>
 </section>
 
 <section id="graph" class="bg-white bt-line bb-line">
@@ -129,7 +133,7 @@ ${heading('05', 'Quality checks', 'What earns another round of work?')}
 </dl>
 <p class="m-0 c-soft">If a blocker survives a fix, the orchestrator can change builders. A repeated failure goes to the maintainer. A broken main stops all other landings. <a href="${SDLC}#4-risk-and-review">Review rules</a>.</p>
 <details class="fw-more"><summary>Where the seven planned test layers run</summary>
-<p>Use the simplest check that can prove the behavior. A unit test can prove the count rule. Seeing whether the warning makes sense takes the real app.</p>
+<p><b>A check belongs to the lowest layer that can prove it.</b> A unit test can prove the count rule. Seeing whether the warning makes sense takes the real app.</p>
 <ol class="fl-tl m-0 p-0">
 ${LAYERS.map(([id, name, proves, runs], i) => `<li class="${['is-ci', 'is-ci', 'is-ci', 'is-ci', 'is-cli', 'is-host', 'is-hand'][i]}"><span class="mono fw-600">${id}</span><b>${name}</b><span>${proves}</span><small class="mono">${runs}</small></li>`).join('')}
 </ol>
@@ -145,7 +149,17 @@ ${demo('land', land, { models: choices })}
 <div class="fw-section">
 ${heading('06', 'Learning from each build', 'Did the review earn its cost?')}
 <p class="fw-lead">A useful reviewer catches the false zero and lets a correct change pass. Counting comments alone tells us very little about either skill.</p>
-<p class="m-0 c-soft"><b>Planned measurement.</b> After each slice we’ll look at defects each reviewer caught that other checks missed, fix rounds, decisions, time and model costs. The earlier SPI Code project measured builder performance. We still need evidence about reviewer judgment here.</p>
+<p class="m-0 c-soft"><b>Planned measurement.</b> After each slice we’ll look at defects each reviewer caught that other checks missed, fix rounds, decisions, time and model costs. When the evidence supports a change to a rule or model assignment, we put it through the same review process we use for product code.</p>
 <p class="m-0"><a href="${SDLC}#7-measuring-the-process">How we measure the factory</a> · <a href="honest-counts.html">Try the count rule</a> · <a href="findings.html">What we’ve learned so far</a></p>
-</div></section>`;
+</div></section>
+
+<footer class="bg-ink c-mist-3">
+<div class="fw-section">
+<h2 class="m-0 fs-28 lh-1_2">From human intent to working software</h2>
+<p class="m-0 c-mist-2">People decide what to build and judge the result. Agents build and verify the work. Evidence connects the two.</p>
+<p class="m-0 fs-24 fw-700 lh-1_3 c-teal-bright"><span class="nowrap">Human-directed.</span> <span class="nowrap">Agent-executed.</span> <span class="nowrap">Evidence-validated.</span></p>
+<p class="m-0 c-mist-2">SPI Watch is our experiment in putting this approach into practice. Now we build, measure and learn.</p>
+<a href="index.html" class="c-azure-light fw-600 d-iflex ai-center gap-6 as-start">Back to the product vision ${icon('arrowRight', 15)}</a>
+</div>
+</footer>`;
 }
