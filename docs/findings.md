@@ -39,7 +39,7 @@ Start with the tables below for what is already known (distilled from our pre-im
 
 | # | Finding | How established | Source | Consequence |
 |---|---|---|---|---|
-| F8 | Host theme variables are injected as inline `<style>` tags and reach the page only with `style-src 'unsafe-inline'`: 0 of 12 without it, 12 of 12 with it. The 305-token contract is documented in the bundled `create-canvas` skill | Observed (light mode) + bundle inspection | Host probe + bundle ([research.md](research.md)) | Keep the inline-style allowance. Dark mode is untested |
+| F8 | Host theme variables are injected as inline `<style>` tags and reach the page only with `style-src 'unsafe-inline'`: 0 of 12 without it, 12 of 12 with it. The 305-token contract is documented in the bundled `create-canvas` skill | Observed (light mode) + bundle inspection | Host probe + bundle ([research.md](research.md)) | Keep the inline-style allowance. Dark mode is first checked at the slice 0 checkpoint |
 | F9 | Panel widths of 791–924 CSS px at 1.5× scale were seen; the narrowest allowed width is unknown | Observed | Host probe | Design for 372 px docked; 360 px is the floor ([visual design §3](visual-design.md#3-layout-and-responsive-behavior)) |
 | F10 | Agent canvas actions returned after 3, 8, 31 and 60 s; the SDK also documents tighter limits under `canvas_failure_isolation` (30 s open, 5 s action/close, 8 calls in flight, 1 GiB memory) | Observed + documented | Host probe; SDK limits in [research.md](research.md) | 60 s is a lower bound on one build, not a budget. Keep our own 1 s open / 2 s action / 4 in-flight ceilings |
 | F11 | The canvas page gets a secure loopback context, its URL fragment, and `fetch` streaming | Observed | Host probe ([research.md](research.md)) | Token-in-fragment bootstrap works |
@@ -78,6 +78,7 @@ Start with the tables below for what is already known (distilled from our pre-im
 | Whether slash commands and `defineWorkflow` work from a user-scoped extension | Slice 9 |
 | What the tool definitions cost per conversation | Slice 0 checkpoint |
 | Sweep duration and GraphQL cost inside the host | Slices 2 and 3 (GitHub areas only until slice 7) |
-| Dark mode and narrowest width | Slice 3 |
+| Dark mode on the empty canvas; whether a webview reload calls `open()` again | Slice 0 checkpoint |
+| Dark mode and narrowest width on the populated canvas | Slice 3 |
 | macOS host parity for Windows-observed behaviors | Follow-up after Windows host checks |
 | Private-marketplace plugin install and `strictPluginOnlyCustomization` | Optional distribution follow-up |

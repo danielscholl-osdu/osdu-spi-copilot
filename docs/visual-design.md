@@ -103,7 +103,7 @@ SPI Watch follows the Copilot app's active light/dark theme rather than keeping 
   - `--outline-color-focus-default`, `--color-focus-outline`
   - `--background-color-button-default-rest`
 
-Map neutral surfaces, text and borders to these host tokens. Keep SPI's semantic status colors as SPI-owned tokens checked for contrast against both light and dark host tones. Dark mode and live theme switching are verified in slice 3.
+Map neutral surfaces, text and borders to these host tokens. Keep SPI's semantic status colors as SPI-owned tokens checked for contrast against both light and dark host tones. Dark mode is first checked on the empty canvas at the slice 0 checkpoint; the populated canvas and live theme switching are verified in slice 3.
 
 ### Semantic color
 

@@ -156,6 +156,7 @@ export const ROADMAP = [
     "Whether the manifest accepts a per-tool defer setting without a diagnostic",
     "What the tool definitions cost per conversation",
     "What a restart does to a GitHub read in progress",
+    "Whether the empty canvas works in dark mode and survives a reload",
   ] },
   { when: "Slices 0 and 6", title: "Sending into the chat", impact: "Core experience", stop: true,
     why: "Bringing evidence into the chat is the heart of SPI Watch. If no way of sending works, and copying fails too, the build stops.", questions: [
@@ -163,7 +164,7 @@ export const ROADMAP = [
   ] },
   { when: "Slices 2 and 3", title: "Runtime and fit", impact: "Performance and design", questions: [
     "How long a sweep takes inside the host, and how much GraphQL budget it uses",
-    "Dark mode and the narrowest panel width",
+    "The full canvas in dark mode and at the narrowest panel width",
   ] },
   { when: "Slice 9", title: "Extra agent features", impact: "Added capability", questions: [
     "Whether session-start context reaches the model",

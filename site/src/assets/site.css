@@ -148,6 +148,7 @@ h1, h2, h3 { text-wrap: balance; }
 .cp-rt { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-rt b { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; color: var(--ink); }
 .cp-rt.bad { border-color: var(--red); } .cp-rt.bad b { color: var(--red); }
+.cp-rt.q b { color: var(--amber-deep); }
 .cp-rt.warn { border-style: dashed; border-color: var(--amber-line); } .cp-rt.warn b { color: var(--amber-deep); }
 
 /* One 18s loop: type, send, call the tool, stream the answer, hold, clear. */

@@ -70,7 +70,7 @@ export function body() {
 <span class="d-iflex ai-center gap-8 fw-700">${brandMark(20)}SPI Watch</span>
 <span class="mono fs-11 c-amber-deep bg-amber-tint b-dash-amber-line r-pill p-2-9 cp-a-rev">1 not read · 09:41</span>
 </div>
-<div class="cp-rail" aria-hidden="true"><span class="cp-rt warn"><b>?</b>Upstream</span><span class="cp-rt bad"><b>1</b>Sync</span><span class="cp-rt bad"><b>3</b>Integration</span><span class="cp-rt"><b>0</b>Main</span><span class="cp-rt warn"><b>held</b>Env</span></div>
+<div class="cp-rail" aria-hidden="true"><span class="cp-rt q"><b>?</b>Upstream</span><span class="cp-rt bad"><b>1</b>Sync</span><span class="cp-rt bad"><b>3</b>Integration</span><span class="cp-rt"><b>0</b>Main</span><span class="cp-rt warn"><b>held</b>Env</span></div>
 <div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Inbox</span><span class="p-6-0">Forks</span><span class="p-6-0">Activity</span></div>
 <div class="b-dash-amber-line bg-amber-wash r-8 p-8-10 c-amber-ink fs-12"><strong>GitLab not read</strong> · sign-in expired, so Upstream is unknown</div>
 <div class="mono fs-12 c-red fw-700">Blocked 2</div>

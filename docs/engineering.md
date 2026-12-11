@@ -153,7 +153,7 @@ A runtime canary (Copilot CLI in CI under an isolated `COPILOT_HOME`) is not pla
 | Module map | File, one line, what it may import |
 | Never | Package-specific bans from §1 to §3 (for `extension`: write to `stdout`; throw from a tool handler; call `session.on`; send with `source: "system"`; import `child_process` outside the exec adapter; module state; a secret in a URL other than the canvas capability in the fragment, E16) |
 | Adding a route | Add a row to the route table with class and schema; the gate table picks it up |
-| Adding a tool | Declare it in `extension.json` and register it; the manifest check compares them; result under 12,000 bytes with the `SnapshotKey` |
+| Adding a tool | Declare it in `extension.json` and register it; the manifest check compares them; result under 12,000 bytes, with the `SnapshotKey` when it describes a reading |
 | Errors | The codes this package raises and the UI state each becomes |
 | Tests | Which layer for which change, one line each |
 | Reference | One line: the public Azure DevOps plugin has no CSP, no `Origin` check and no body cap; do not copy its gate |

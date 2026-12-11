@@ -61,7 +61,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`), which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented; `sendAttachmentsToMessage` inspected in the first-party Excel bundle (F25), not run |
 | spi-code sweep log | 13 sweeps on one machine: 43–718 s (median about 110 s; the first, cold sweep was the longest). GraphQL cost 45–114 points, 15–71 calls, nothing deferred | Measured in the ADE, not in this host |
 | Measured | Reading, hashing and parsing a 2.5 MB snapshot takes 15–25 ms | Measured off-host on Node 26; the host runs Node 24 |
-| Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; sweep duration inside the host | Slice checkpoints (§14, Q1–Q7) |
+| Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; whether a webview reload calls `open()` again; sweep duration inside the host | Slice checkpoints (§14, Q1–Q7 and Q12) |
 
 ## 1. Shape
 
@@ -141,13 +141,13 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 - **Areas not built yet.** Until its collector lands, an area records the outcome `not_built`. It counts as an outcome for publishing. The canvas shows it as *not in this build*, neutral, never as a missing source, and it does not block the calm state.
 - **When.** On request: **Refresh** in the canvas's Sources ([visual design §5](visual-design.md#sources)) or the `spi_sweep` tool; `/spi sweep` too if slice 9 shows slash commands work. A sweep never starts while one is running. Whether reads also run on a timer while a canvas is open is open (Q8). If they do, start from spi-code's cadence: 5 minutes or twice the last full sweep's duration, whichever is longer; GitLab and security every 30 minutes; release notes every 60 minutes.
 - **Names.** The canvas never says *sweep*; it says *read*. Whether code and tool names follow is open (Q10).
-- **Who.** One collector per profile, chosen by a lease in the store (copied `leases.ts`: owner, fence, expiry), renewed during the sweep. A process that loses its lease cannot write.
+- **Who.** One collector per profile, chosen by a lease in the store (copied `leases.ts`: owner, fence, expiry), renewed on a timer while the sweep runs, never only when an area finishes. A process that loses its lease cannot write.
 - **Job, not call.** A sweep cannot fit a 2 s tool budget. `spi_sweep` and the button return a receipt at once; progress streams to the canvas.
 - **Checkpoint, then publish.**
   1. A sweep gets a `sweepId` and records itself in `sweeps`.
   2. Each area, when it finishes, writes its `area_cache` row in its own short transaction, checked against the lease fence. A failed area keeps its last valid observation and records the failed attempt.
   3. When every area has an outcome, one transaction allocates the revision and publishes view, facts and reads built from `area_cache`.
-  4. A process killed mid-sweep loses only the area in flight. The next lease holder resumes an unfinished sweep younger than 15 minutes and skips its checkpointed areas; an older one is abandoned and a new sweep starts.
+  4. A process killed mid-sweep loses only the area in flight. The next lease holder resumes an unfinished sweep whose last checkpoint is under 15 minutes old and skips its checkpointed areas; an older one is abandoned and a new sweep starts.
   5. Because each area carries its own observation time, a published reading built from resumed areas is still honest about freshness.
 - **Budgets.** Keep spi-code's GraphQL cost accounting and per-area deferral. Repeated requests coalesce. No unlimited retry. Each sweep records duration, GraphQL cost, calls and per-area time for the findings log.
 
@@ -206,7 +206,7 @@ type SnapshotKey = {
 };
 ```
 
-- Every tool result, canvas fetch and context record carries the `SnapshotKey`.
+- Every tool result, canvas fetch and context record that describes a reading carries its `SnapshotKey`. Before the first publish they report that no reading exists, never an invented key. `spi_watch_diagnostics` describes the host, not a reading, and carries none.
 - **Reconciling agent and canvas reads.** Top-level read tools such as `spi_brief` read the latest committed snapshot and return its `SnapshotKey`. Follow-up tools (`spi_inspect`, `spi_evidence`, `spi_pack_context`) take an `expectedKey` and return `snapshot_changed` on a mismatch, never answering silently from another revision. Because the extension process polls the store every 5 s and announces new keys over SSE, the canvas can trail a new publish by up to one 5 s poll; on mismatch (or when the canvas fetches the newer key), both sides reconcile explicitly by key rather than mixing two revisions.
 - **Renderer cursor.** The copied `store/watch.ts` installs a snapshot only if its cursor is higher than the last one (`watch.ts:253` in spi-code). The cursor is the store revision, so every process agrees on it. The renderer store resets on a profile or epoch change.
 - **No acknowledgement from agent reads.** Do not serve `view.acknowledge` to tools. Only a visible human action clears the Activity dot ([visual design §5](visual-design.md#activity)).
@@ -269,7 +269,7 @@ Each starts as a probe in the slice that needs it. What works becomes a feature;
 | B. Attached | `session.send` with an `ExtensionContextAttachment` | Whether it's accepted without the runtime stamping `extensionId` and `capturedAt`, and how it appears |
 | C. Staged | `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`) stages the evidence; the operator sends | Whether the question text can be staged too, and what the operator has to do |
 
-The slice 0 handoff spike sends all three from the skeleton canvas with a fixed synthetic payload and keeps the one that works; slice 6 builds only that one, and its checkpoint confirms it on a live reading. Copy stays as the fallback whichever wins.
+The slice 0 handoff spike sends all three from the skeleton canvas with a fixed synthetic payload. Among the variants whose answer uses the evidence, it keeps the one with the least operator effort, or Copy alone if none does; slice 6 builds only that one, and its checkpoint confirms it on a live reading. If the kept variant fails on the live reading, S2 runs with Copy and counts as **works with friction**. Copy stays as the fallback whichever wins.
 
 ## 7. Ask Copilot
 
@@ -289,7 +289,7 @@ The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This sec
   1. **Inert shell (`GET` HTML and static assets):** served with no token, holds no operational data, and checks `Host`.
   2. **Token exchange (`POST`):** carries the fragment token, checks `Host`, exact loopback `Origin`, and `Content-Type: application/json`, and returns an in-memory authorization bearer token.
   3. **Authenticated routes:** `GET` data routes and the SSE stream check `Host`, exchanged `Authorization: Bearer`, and reject any foreign `Origin` if present; state-changing `POST` routes check `Host`, exact loopback `Origin`, `Content-Type: application/json`, and exchanged `Authorization: Bearer`.
-  A reload, or a second webview for the same canvas, gets a fresh token from the host's next `open()` call (rehydration); the old authorization stays valid until its process exits. Whether a plain webview reload calls `open()` again is unverified (slice 0 checkpoint); if it doesn't, the canvas asks the operator to reopen SPI Watch. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
+  A reload, or a second webview for the same canvas, gets a fresh token from the host's next `open()` call (rehydration); the old authorization stays valid until its process exits. Whether a plain webview reload calls `open()` again is unverified (Q12); if it doesn't, the canvas asks the operator to reopen SPI Watch. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. Inline styles are allowed only because host theme variables need them.
 - Change notifications use SSE framing over authenticated `fetch`. Subscribe, fetch the full snapshot, fetch again when a newer key is announced.
 - Budgets (self-imposed ceilings kept well below the host's documented `canvas_failure_isolation` limits of 30 s open, 5 s action/close, 8 calls in flight, and 1 GiB memory; see [research.md §4.4](research.md#44-agent-surface-and-getting-context-into-chat)): `canvas.open` under 1 s and never waiting on the store; actions and tools under 2 s; at most 4 host calls in flight per process, the fifth refused with `extension_busy`.
@@ -322,7 +322,7 @@ The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This sec
 | Event | Behavior |
 |---|---|
 | Extension reload or app restart | New process opens the store and serves the latest published reading. The canvas reopens and fetches in full |
-| Process killed mid-sweep | Checkpointed areas kept. The lease expires; the next holder resumes the sweep if it's under 15 minutes old |
+| Process killed mid-sweep | Checkpointed areas kept. The lease expires; the next holder resumes the sweep if its last checkpoint is under 15 minutes old |
 | Area fails during a sweep | Last valid observation kept, failed attempt recorded, shown at that source |
 | Newer or damaged store | Refused with the file path. No reset |
 | Loopback stream drops | Two retries over about 3 s, then "Connection to SPI Watch lost: reopen SPI Watch". Copy still works from what is on screen |
@@ -364,7 +364,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 
 1. The slice 0 stop-rule checkpoint shows the host kills or restarts extensions so often in normal use that sweep-length jobs rarely complete, even with checkpoints.
 2. No Send variant puts a question and its evidence into the conversation, **and** Copy fails too: at the slice 0 checkpoint, the copied payload pasted into a conversation is not usable; at slice 6, S2 fails with Copy. If no Send variant is kept but Copy works, slice 6 builds Copy alone and S2 counts as **works with friction**, which is not a stop.
-3. After slice 6, S1, S2 or S4 **fails**, and the cause is the host, not SPI Watch.
+3. The cause is the host, not SPI Watch, and either the empty canvas cannot open from the agent at the slice 0 checkpoint, or after slice 6, S1, S2 or S4 **fails**.
 
 **On any stop:** close every open build bead and the open slice 1 to 9 epics with the stop as the reason, remove slice 10's dependencies on them, and start slice 10.
 
@@ -383,6 +383,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | Q9 | Where do the active profile and the full `SnapshotKey` show in the canvas? Sources is the likely place | Maintainer, before the slice 1 demonstration | Open (design) |
 | Q10 | Do code, tool and command names (`spi_sweep`, `/spi sweep`) keep *sweep* although the canvas says *read*? | Maintainer, before slice 1 (names reach store tables and `extension.json`) | Open (design) |
 | Q11 | How does Upstream filter about 90 open merge requests by fork? | Maintainer, before slice 7 | Open (design) |
+| Q12 | Does the canvas work in dark mode and at the narrowest panel width? Does a plain webview reload call `open()` again? | Slice 0 checkpoint on the empty canvas; slice 3 on the populated canvas | Open (host) |
 
 ## 15. Source map (spi-code, read-only reference)
 
