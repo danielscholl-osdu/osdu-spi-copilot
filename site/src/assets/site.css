@@ -955,8 +955,6 @@ h1, h2, h3 { text-wrap: balance; }
 /* How we build */
 .fw-section { max-width: 1040px; margin: auto; padding: 44px var(--gutter); display: flex; flex-direction: column; gap: 18px; }
 .fw-lead { margin: 0; max-width: 76ch; font-size: 19px; color: var(--soft); }
-.fw-nav { display: flex; gap: 8px 22px; flex-wrap: wrap; font-weight: 600; font-size: 15px; }
-.fw-nav a { text-underline-offset: 4px; }
 .fw-flow { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; background: white; border: 1px solid var(--line); border-radius: 12px 12px 0 0; }
 .fw-flow li { color: var(--soft); padding: 18px; font-size: 15px; position: relative; }
 .fw-flow b, .fw-memory { display: flex; align-items: center; gap: 8px; }

@@ -73,7 +73,6 @@ export function body({ seats: config }) {
 <div class="mono fs-13 c-copilot-deep upper ls-06">01 · Inside the software factory</div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">How we build SPI Watch</h1>
 <p class="fw-lead">One maintainer approves a plan and judges the result in GitHub Copilot. Between those decisions, agents build and independently review each small change.</p>
-<nav class="fw-nav" aria-label="How we build"><a href="#loop">Follow a change ↓</a><a href="#team">Models</a><a href="#graph">Parallel work</a><a href="#harness">Quality checks</a><a href="#learn">What we measure</a></nav>
 
 <figure class="m-0">
 <ol class="fw-flow m-0 p-0" aria-label="From the Copilot app to the main branch">
