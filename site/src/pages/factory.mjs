@@ -158,7 +158,6 @@ ${heading('06', 'Learning from each build', 'Did the review earn its cost?')}
 <p class="m-0 c-mist-2">People decide what to build and judge the result. Agents build and verify the work. Evidence connects the two.</p>
 <p class="m-0 fs-24 fw-700 lh-1_3 c-teal-bright"><span class="nowrap">Human-directed.</span> <span class="nowrap">Agent-executed.</span> <span class="nowrap">Evidence-validated.</span></p>
 <p class="m-0 c-mist-2">SPI Watch is our experiment in putting this approach into practice. Now we build, measure and learn.</p>
-<a href="index.html" class="c-azure-light fw-600 d-iflex ai-center gap-6 as-start">Back to the product vision ${icon('arrowRight', 15)}</a>
 </div>
 </footer>`;
 }
