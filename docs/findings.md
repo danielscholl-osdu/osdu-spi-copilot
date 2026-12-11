@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. Living log; IDs F1 onward are stable |
-| Last verified | 10 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | You need evidence for a host behavior, or you have a new one to record |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -13,7 +13,7 @@ A living, evidence-backed record of what the GitHub Copilot desktop app actually
 Start with the tables below for what is already known (distilled from our pre-implementation Windows host probes, the app bundle inspection in [research.md](research.md), and the Copilot SDK), and check **Open** at the bottom for the host questions still scheduled to be settled in slices 0, 2, 3, 6, and 9. Exact raw probe timings and measurements (such as F7, F9, F10, F12, and F14) were captured in those Windows host probes before the throwaway probe scripts were removed.
 
 **Rules**
-- One row per finding (IDs `F1`–`F25` are stable references; new findings append new numbers).
+- One row per finding (IDs `F1`–`F31` are stable references; new findings append new numbers).
 - State how it was established: observed in the host, measured, documented, or inferred.
 - A failure or host limit is a result. Record it honestly; don't work around it silently.
 - Never paste conversation text or raw runtime logs (they contain chat content).
@@ -28,9 +28,15 @@ Start with the tables below for what is already known (distilled from our pre-im
 | F2 | External **app-tier** packages (`manifest.json`, `owner: "app"`) are never scanned on this account. `external_app_extensions` is in the app's feature-flag table. No local setting or environment variable turns it on | Observed; the flag's role is inferred | Host probe + bundle ([research.md](research.md)) | No single app-wide process, no sidebar attention, no sidebar listing. Re-check on each app update |
 | F3 | A `^0.3.0` app manifest that also declares a session activation is rejected; canvas attention needs `^0.3.0` | Inspected (the app's internal README); not yet observed | App-extensions README, "Admission and lifetime" | If the app tier opens up, attention and session tools need two packages |
 | F4 | Each extension reload starts a new process for the same conversation; the old one sees `stdin` end | Observed twice | Host probe ([research.md](research.md)) | Nothing durable may live in memory |
-| F5 | Extensions reload on `/clear` and on foreground-session replacement; Windows stops them with no grace period | Documented for the CLI; not yet observed in the app | SDK `docs/extensions.md` | No exit-time flush. Sweeps checkpoint per area. The slice 0 checkpoint checks the app |
+| F5 | Extensions reload on `/clear` and on foreground-session replacement; Windows stops them with no grace period | Documented for the CLI; observed in the app 1.7.0 (F27) | SDK `docs/extensions.md` | No exit-time flush. Sweeps checkpoint per area |
 | F6 | `process.execPath` is `copilot.exe`, which refuses to run scripts directly, so an extension cannot start a standalone helper daemon with its own runtime | Observed | Host probe ([research.md](research.md)) | No helper or daemon. Bounded `gh`/`glab` calls are fine |
 | F7 | First recorded demand was `canvas.open` 548 ms and, later, 5,277 ms after process start | Observed | Host probe | Activation may be eager or on demand; don't depend on either |
+| F26 | Each conversation runs its own extension process. Several run at once and share one store. Switching away does not stop a conversation's process, and neither does closing its canvas: in every switch trial the job finished in the process that started it | Observed (app 1.7.0, runtime 1.0.124-3) | Slice 0 stop-rule checkpoint | Any live process may hold the profile's lease. A sweep keeps running in the background |
+| F27 | `/clear` kills the conversation's process at once and gives the conversation a new `sessionId`; its canvas shows Loading until it is reopened, which starts a new process. Deleting a conversation kills its process. No killed process ran its exit handler (13 of 13). Project conversations offer no `/clear` | Observed (app 1.7.0) | Slice 0 stop-rule checkpoint | No exit-time work. "Reopen SPI Watch" works in the same conversation |
+| F28 | The host also stopped 4 background processes with no action in their conversation, idle or running a job, after 280 s to 59 min. A 5-minute idle control and a newly opened canvas killed nothing; the cause is unknown | Observed (app 1.7.0); cause unknown | Slice 0 stop-rule checkpoint | Any process may die at any time. Correctness rests on the lease and checkpoints, never on a process living |
+| F29 | A checkpointed job survives its process dying. All 6 interrupted jobs completed within 2x their length; another live process resumed each 30 to 37 s after the last heartbeat (30 s lease). Work lost was at most one checkpoint interval: up to 9.1 s at 15 s, 46 s at 60 s. A 720 s job checkpointing every 60 s, cut at 300 s, finished at 800 s | Measured (app 1.7.0) | Slice 0 stop-rule checkpoint | Stop rule item 1 does not fire. The slice 2 job store logs setting changes as events, names the dead process in kill events, and never relies on exit handlers |
+| F30 | On Windows a `gh` child dies with the extension's process: every read in flight at a kill was gone afterwards, 0 orphans. Over 2,000 `gh api rate_limit` reads, none failed | Observed (app 1.7.0) | Slice 0 stop-rule checkpoint | No orphan cleanup on Windows. macOS is unchecked |
+| F31 | A process starts when the canvas opens in a conversation that has none. Once, a new conversation opened the canvas and no new process started | Observed once; cause unknown | Slice 0 stop-rule checkpoint | Don't infer a live process from an open canvas |
 | F21 | Hooks, background observers and workflows must not depend on request-driven activation | Documented | SDK `docs/extensions.md` | The session-start brief needs eager start: a separate opt-in build |
 | F22 | An unknown `extension.json` field produces a diagnostic and forces eager start | Documented | SDK `docs/extensions.md` | A manifest diagnostic fails the `defer` probe (slice 0) |
 | F23 | The host strips `GITHUB_TOKEN` from extension processes | Documented | SDK `docs/extensions.md` | Sweeps rely on the CLIs' stored sign-in; SPI Watch requests no environment variables |
@@ -70,9 +76,7 @@ Start with the tables below for what is already known (distilled from our pre-im
 | Question | Planned in |
 |---|---|
 | How each Send variant appears, and whether the model uses the evidence | Slice 0 handoff spike; confirmed at slice 6 |
-| What a kill does to a `gh` read in progress | Slice 0 checkpoint |
-| Whether `/clear` changes `sessionId`, and how many sweep checkpoints survive it | Slice 0 checkpoint |
-| What happens to a background conversation's process; whether two conversations run two processes | Slice 0 checkpoint |
+| Why the host stops some background processes with no action in their conversation (F28) | Watched at every later checkpoint |
 | Whether `onSessionStart` context reaches the model in eager and dormant builds | Slice 9 |
 | Whether `extension.json` accepts `defer` with no diagnostic | Slice 0 checkpoint |
 | Whether slash commands and `defineWorkflow` work from a user-scoped extension | Slice 9 |

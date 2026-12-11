@@ -72,7 +72,7 @@ export function body() {
 <div class="fh-stats">
 <a href="#every" class="fh-done"><b>${FINDINGS.length}</b><span>Recorded findings</span></a>
 <a href="#open" class="fh-open"><b>${OPEN_COUNT}</b><span>Open questions</span></a>
-<span class="fh-meta">Last verified 7 Dec 2026<br>Copilot desktop 1.6.1 on Windows</span>
+<span class="fh-meta">Last verified 11 Dec 2026<br>Copilot desktop 1.7.0 on Windows</span>
 </div>
 </section>
 

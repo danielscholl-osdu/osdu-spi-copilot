@@ -51,17 +51,18 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | Host probe + bundle | Host theme variables are injected as inline `<style>` tags and reach the page only with `style-src 'unsafe-inline'`. 12 of 12 resolved in light mode; 305 tokens documented in bundled `create-canvas` skill | Observed, light mode only |
 | Host probe | `node:sqlite` works. `<copilot-home>/extension-data/` is writable. Contracts validated a 2.4 MB snapshot in 235–294 ms | Observed |
 | Host probe | Each reload starts a new process for the same conversation. The old one sees `stdin` end | Observed twice |
+| Slice 0 stop-rule checkpoint | One process per conversation, several at once, sharing the store. `/clear` and deleting a conversation kill it at once; switching and closing the canvas don't. A checkpointed job resumes in any live process 30 to 37 s later, losing at most one checkpoint interval. `gh` children die with the process | Observed on Windows, app 1.7.0 (F26 to F31) |
 | Host probe | `process.execPath` is `copilot.exe`, which refuses to run scripts directly, so no standalone helper daemon is possible | Observed |
 | Host probe | `gh auth status` and `glab auth status` succeed from the extension process | Observed, one machine |
 | Host probe | One plain `session.send` was admitted | Admission only |
 | Host probe + bundle | External app-tier packages are not scanned. `external_app_extensions` is in the app's feature-flag table; no local override exists. First-party Word, Excel, and PowerPoint ship as session extensions inside plugins | Observed |
-| SDK docs | Extensions attach to the foreground session and reload on `/clear` or foreground-session replacement. Windows stops them with no grace period | Documented for the CLI; app behavior assumed the same until the slice 0 checkpoint |
+| SDK docs | Extensions attach to the foreground session and reload on `/clear` or foreground-session replacement. Windows stops them with no grace period | Documented for the CLI; observed in the app 1.7.0 (F27) |
 | SDK docs | Hooks, background observers and workflows must not depend on request-driven activation. An unknown `extension.json` field produces a diagnostic and forces eager start | Documented |
 | SDK docs | The host strips `GITHUB_TOKEN` from extension processes | Documented |
 | SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`), which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented; `sendAttachmentsToMessage` inspected in the first-party Excel bundle (F25), not run |
 | spi-code sweep log | 13 sweeps on one machine: 43–718 s (median about 110 s; the first, cold sweep was the longest). GraphQL cost 45–114 points, 15–71 calls, nothing deferred | Measured in the ADE, not in this host |
 | Measured | Reading, hashing and parsing a 2.5 MB snapshot takes 15–25 ms | Measured off-host on Node 26; the host runs Node 24 |
-| Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; whether a webview reload calls `open()` again; sweep duration inside the host | Slice checkpoints (§14, Q1–Q7 and Q12) |
+| Unknown | How Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; whether a webview reload calls `open()` again; sweep duration inside the host | Slice checkpoints (§14, Q1–Q7 and Q12) |
 
 ## 1. Shape
 
@@ -375,7 +376,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | Q1 | Does `extension.json` accept `defer` with no diagnostic? | Slice 0 checkpoint | Open (host) |
 | Q2 | How does each Send variant appear, and does the model use the evidence? | Slice 0 handoff spike; confirmed at the slice 6 checkpoint | Open (host) |
 | Q3 | Does `onSessionStart` context reach the model, in eager and dormant builds, and what does it cost? | Slice 9 | Open (host) |
-| Q4 | Does `/clear` change `sessionId`? Do two conversations run two processes at once? What happens to the background conversation's process on a switch? What does a kill do to a `gh` read in progress (exit code, orphaned children)? | Slice 0 stop-rule checkpoint, first | Open (host) |
+| Q4 | Does `/clear` change `sessionId`? Do two conversations run two processes at once? What happens to the background conversation's process on a switch? What does a kill do to a `gh` read in progress (exit code, orphaned children)? | Slice 0 stop-rule checkpoint, first | Settled (F26 to F30) |
 | Q5 | What do the tool definitions cost per conversation? | Slice 0 checkpoint | Open (host) |
 | Q6 | How long does a sweep take inside the host, and how much GraphQL budget does it spend? | Slice 3, live run in the host, GitHub areas only until slice 7 (slice 2 measures off-host) | Open (host) |
 | Q7 | Does projection on a live fleet fit the budgets on the main thread? | Slice 2 off-host; slice 3 in the host, timed during the live sweep | Open (host) |
