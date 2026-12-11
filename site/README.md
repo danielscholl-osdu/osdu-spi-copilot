@@ -7,9 +7,10 @@ The Markdown in `docs/` and `.agents/` is the specification, written for the age
 SPI Watch. This site is the human side of the same material: what the agents will build, how
 and why, set out so a person can understand the plan well enough to approve it.
 
-The site is made outside the factory. It needs no bead and no review seat, and
-`.github/workflows/pages.yml` publishes it on every push to `main` that touches it. The
-extension itself is still built only through the factory.
+The site (`site/**` and `.github/workflows/pages.yml`) is made outside the factory.
+Site-only commits go straight to `main` with no bead and no review seat
+([AGENTS.md](../AGENTS.md), rule 1), and `pages.yml` publishes the site on every push to
+`main` that touches it. Everything else in the repository changes through the factory.
 
 ## Build and preview
 
@@ -39,7 +40,8 @@ The build fails on a broken internal link or anchor.
 
 - The seats table and the models in "Try to land a change" are read from `.agents/seats.json`
   at build time.
-- `src/data/findings.mjs` mirrors `docs/findings.md`. Change them together.
+- `src/data/findings.mjs` mirrors `docs/findings.md`. Keep them in step, but in separate
+  commits: `docs/findings.md` is not a site path, so its change follows the factory rules.
 - Everything else restates `docs/`. When a page and the specification disagree, the
   specification is right and the page is the bug.
 

@@ -5,7 +5,7 @@ description: Land a reviewed SPI Watch bead on main with scripts/land. Use when 
 
 # Land a bead
 
-`scripts/land` is the only way onto `main`. Never commit, merge or push to `main` by hand; the exceptions are the base commit in the slice 0 rulings and, until `scripts/land` exists, the factory runner's "Bootstrap hand landing" below, which is the one hand-landing procedure. Every other doc links here.
+`scripts/land` is the only way onto `main`. Never commit, merge or push to `main` by hand; the exceptions are the base commit in the slice 0 rulings, site-only commits (`AGENTS.md`, rule 1), which factory seats never make, and, until `scripts/land` exists, the factory runner's "Bootstrap hand landing" below, which is the one hand-landing procedure. Every other doc links here.
 
 ```powershell
 $env:BD_NO_REMOTE_ADOPT = '1'

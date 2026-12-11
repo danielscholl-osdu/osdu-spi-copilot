@@ -2,7 +2,7 @@
 
 *Part 6 of the [SPI Watch documentation](README.md). Builds on [Development plan](development-plan.md).*
 
-SPI Watch is built with a small, structured agent factory: a human maintainer sets direction and accepts outcomes, an orchestrator coordinates slices, pinned builder and reviewer models implement and audit changes in isolated worktrees, a private bead database holds the work record, and a landing script enforces checks before anything reaches `main`.
+SPI Watch is built with a small, structured agent factory: a human maintainer sets direction and accepts outcomes, an orchestrator coordinates slices, pinned builder and reviewer models implement and audit changes in isolated worktrees, a private bead database holds the work record, and a landing script enforces checks before factory work reaches `main`.
 
 The workflow adapts the process that built `spi-code`, tuned from what that run measured. It is owned here and changes through the same reviewed bead process as product code.
 
@@ -80,6 +80,8 @@ To connect a second authorized machine to the private bead database (using the s
 
 ## 4. Risk and review
 
+These tiers govern factory work. Site-only commits (`AGENTS.md`, rule 1) are outside them; a mixed commit that touches `.github/workflows/pages.yml` is still `risk:high`.
+
 | Tier | Applies to | Review required |
 |---|---|---|
 | **`risk:std`** | Everything else (ordinary product code, tests, configs, and any file not covered below) | One reviewer from a different vendor than every builder. One review round; if fixes are needed, the same reviewer checks only the fix diff. |
@@ -103,7 +105,7 @@ The required review tier follows the actual diff, not just the bead label: `scri
 
 ## 5. Integration
 
-`scripts/land` is the only path onto `main`. It runs from the main checkout (so it always executes the copy on `main`), reads `.agents/seats.json` from `origin/main`, acquires a lock, rebases, runs static checks, verifies review independence and exact-head passes against the tier required by the diff, waits for green CI on that exact SHA, fast-forwards `main`, and closes the bead.
+`scripts/land` is the only path onto `main` for factory work; site-only commits follow `AGENTS.md`, rule 1. `scripts/land` runs from the main checkout (so it always executes the copy on `main`), reads `.agents/seats.json` from `origin/main`, acquires a lock, rebases, runs static checks, verifies review independence and exact-head passes against the tier required by the diff, waits for green CI on that exact SHA, fast-forwards `main`, and closes the bead.
 
 ### Bootstrap rules (before `scripts/land` and CI exist)
 
@@ -112,7 +114,7 @@ The required review tier follows the actual diff, not just the bead label: `scri
 
 ### Branch protection and CI load
 
-Once the repository is public and CI exists, a GitHub ruleset on `main` will require the `check` status and block force pushes and deletion with no maintainer bypass (since agents share the maintainer's account, a maintainer bypass would be an agent bypass). Until that ruleset is enabled, `scripts/land` (and bootstrap hand landing before it) is the only guard.
+Once the repository is public and CI exists, a GitHub ruleset on `main` will require the `check` status and block force pushes and deletion with no maintainer bypass (since agents share the maintainer's account, a maintainer bypass would be an agent bypass). Site-only commits (`AGENTS.md`, rule 1) need no `check` until then; enable the ruleset only once CI runs `check` on a site-only commit before it reaches `main`. Until that ruleset is enabled, `scripts/land` (and bootstrap hand landing before it) is the only guard for factory work.
 
 CI runs on Windows for every `bead/**` and `land/**` push. Builders run `node scripts/check.mjs --quick` locally, reviewers run only the bead's tests and probes, and nobody runs the full test suite locally. Moving full checks off the laptop avoids saturating the dev machine while keeping `main` green on every landing.
 
