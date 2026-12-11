@@ -61,7 +61,7 @@ export const actions = {
     if (!subject) return undefined;
     return {
       ...state, asked: { ...state.asked, [key]: true }, question: subject.question,
-      notice: 'Nothing was sent here. The product would hand your question and this card’s evidence to the chat as your message. Whether it is sent or staged for you is settled at Slice 6.',
+      notice: 'Nothing was sent here. The product would hand your question and this card’s evidence to the chat. Accepted means the host took it, not that it shows in the chat. Whether it is sent or staged for you is settled at slice 3.',
     };
   },
   refresh: (state) => (state.progress != null
@@ -137,7 +137,7 @@ ${side}
 <div class="cp-tool">${icon('code', 12)}spi_brief → reading of ${d.at}</div>
 <div class="cp-answer"><p>${e(CHAT.a[sc])}</p></div>
 <div class="fs-12 cs-note fw-600">Both sides answer from the same saved reading, read ${d.at}.</div>
-${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b> Your question and its packed evidence would arrive here, as your message. How it appears, and whether the model uses the evidence, is unproven until Slice 6.</div>` : ''}
+${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b> Your question and its packed evidence would arrive here, as your message. How it appears, and whether the model uses the evidence, is unproven until slice 3 tests it.</div>` : ''}
 </div>
 <div class="cp-composer" aria-hidden="true">
 <span class="cs-sessions">Sessions</span>

@@ -240,10 +240,10 @@ ${head('Conversation integration', 'c-copilot-deep', 'A question with its eviden
 <ol class="ak m-0 p-0" role="list">
 <li class="ak-press"><span class="ak-n">1 · Press</span><h3 class="m-0 fs-18">Ask Copilot</h3><p class="m-0 fs-15 c-soft">A person presses it on an open card. Opening a card sends nothing.</p></li>
 <li class="ak-pack"><span class="ak-n">2 · Pack</span><h3 class="m-0 fs-18">Capture the evidence</h3><ul class="m-0" role="list">${PACK.map((x) => `<li>${e(x)}</li>`).join('')}</ul></li>
-<li class="ak-hand"><span class="ak-n">3 · Hand off</span><h3 class="m-0 fs-18">Into the conversation</h3><p class="m-0 fs-15 c-soft">Always as the engineer’s own message. Slice 6 tests three ways and keeps one only if it works:</p><ul class="ak-var m-0 p-0" role="list">${VARIANTS.map(([n, d]) => `<li><b>${e(n)}</b><span>${e(d)}</span></li>`).join('')}</ul><span class="ev-row">${tag('unv')}${cite('F17', 'F25')}</span></li>
+<li class="ak-hand"><span class="ak-n">3 · Hand off</span><h3 class="m-0 fs-18">Into the conversation</h3><p class="m-0 fs-15 c-soft">Always as the engineer’s own message. Slice 3 tests three ways and keeps one only if it works; slice 6 builds it:</p><ul class="ak-var m-0 p-0" role="list">${VARIANTS.map(([n, d]) => `<li><b>${e(n)}</b><span>${e(d)}</span></li>`).join('')}</ul><span class="ev-row">${tag('unv')}${cite('F17', 'F25')}</span></li>
 <li class="ak-out"><span class="ak-n">4 · Report</span><h3 class="m-0 fs-18">Say only what is known</h3><dl class="m-0"><dt>Accepted</dt><dd>The host took the request. Not proof it shows in the chat.</dd><dt>Delivery unknown</dt><dd>A timeout. Never resent automatically.</dd><dt>Copy</dt><dd>Offered when the host cannot take the message. Copying from the canvas works. <span class="ev-row">${tag('obs')}${f('F12')}</span></dd></dl></li>
 </ol>
-<p class="m-0 fs-15 c-soft">An accepted request never silently becomes a confirmed delivery. Slice 6 settles which states the host can honestly support, such as a staged message or a confirmed In the chat.</p>
+<p class="m-0 fs-15 c-soft">An accepted request never silently becomes a confirmed delivery. Slices 3 and 6 settle which states the host can honestly support, such as a staged message or a confirmed In the chat.</p>
 </div>
 </section>
 

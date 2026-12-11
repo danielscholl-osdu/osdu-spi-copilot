@@ -185,7 +185,7 @@ An event log, newest first, grouped **Today** and **Yesterday**. One line per ev
 
 ### Sources
 
-Opened from the time chip. It lists each source (GitHub, Environment, GitLab) with the areas read from it, one mark per area: read, not read, reading or waiting. A source that failed says why in one line. **Refresh** lives here and nowhere else. The heading shows when the next read is due.
+Opened from the time chip. It lists each source (GitHub, Environment, GitLab) with the areas read from it, one mark per area: read, not read, reading or waiting. A source that failed says why in one line. **Refresh** lives here and nowhere else. If Q8 adds timed reads, the heading also shows when the next one is due.
 
 ### Links
 
@@ -196,8 +196,8 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 **Ask Copilot** turns a card into a grounded question in the adjacent chat. It carries the Copilot mark and sits at the bottom right of an opened card.
 
 1. **Press.** The canvas packs the card's evidence against the current reading and writes the question for that card. A stack asks about one fork or about all of them.
-2. **Hand off.** The question and its evidence go to the conversation that owns this canvas, always as a normal user message, never `source: "system"`. Whether that is a direct send or a staged composer is settled at the slice 6 checkpoint.
-3. **Report.** The button shows **Accepted** once the host admits the message. Admission is not proof the message appears in the chat, so the button says **In the chat** only if the slice 6 checkpoint finds a host signal that confirms it. A timeout shows **Delivery unknown** with no automatic retry.
+2. **Hand off.** The question and its evidence go to the conversation that owns this canvas, always as a normal user message, never `source: "system"`. Whether that is a direct send or a staged composer is settled by the slice 3 handoff spike.
+3. **Report.** The button shows **Accepted** once the host admits the message. Admission is not proof the message appears in the chat, so the button says **In the chat** only if the slice 3 spike or the slice 6 checkpoint finds a host signal that confirms it. A timeout shows **Delivery unknown** with no automatic retry.
 
 - **Human-only trigger.** Opening a card never sends anything. Ask Copilot is a human button, never an agent canvas action.
 - **Editing happens in the chat.** The canvas has no question editor and keeps no drafts.
@@ -267,7 +267,7 @@ It predates this design in almost every respect: it has places, a Service view, 
 [Architecture](architecture.md) and the [development plan](development-plan.md) follow this design. The renderer is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)). These canvas questions are open:
 
 - **Profile and snapshot key (architecture Q9).** The earlier design showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
-- **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code and tool names change is not decided here.
+- **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code, tool and command names change is not decided here.
 - **Upstream at fleet scale (architecture Q11).** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
 - **Read cadence (architecture Q8).** Sources shows a next read time. Whether reads run on a timer is not decided.
 

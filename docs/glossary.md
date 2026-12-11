@@ -36,7 +36,7 @@ Say which meaning you intend. In a bead, brief or review, use the qualified form
 | revision | Monotonic snapshot number within an epoch, allocated by the store | [architecture §5](architecture.md#5-identity-and-consistency) |
 | lease, fence | The store row that makes one process the collector for a profile; the fence number every collector write is checked against | [architecture §3](architecture.md#sweeps) |
 | subject, `subjectId` | The thing a card or question is about; its kind plus natural key | [architecture §5](architecture.md#subject-identity) |
-| context record | Immutable packed evidence with its `SnapshotKey`, made by `spi_pack_context` | [architecture §7](architecture.md#7-ask-about-this) |
+| context record | Immutable packed evidence with its `SnapshotKey`, made by `spi_pack_context` | [architecture §7](architecture.md#7-ask-copilot) |
 | count kinds | exact (`3`), lower bound (`2+`), unknown (`?`). A missing source is never `0` | [architecture §5](architecture.md#evidence-and-count-rules-carried-over-unchanged) |
 
 ## Canvas

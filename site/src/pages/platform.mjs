@@ -45,7 +45,7 @@ const ASSUMED = [
 ];
 
 const PATTERNS = [
-  { from: 'From Excel', title: 'Keep the user in control', text: 'A selected range lands in the chat composer as a chip the user reviews and sends.', so: ['Staging is one of three ways of sending that slice 6 tests', 'F25'] },
+  { from: 'From Excel', title: 'Keep the user in control', text: 'A selected range lands in the chat composer as a chip the user reviews and sends.', so: ['Staging is one of three ways of sending that slice 3 tests', 'F25'] },
   { from: 'From Word', title: 'Connect the agent and the canvas', text: 'A tool call opens or refreshes the panel, so the chat and the canvas agree.', so: ['The agent can select and open cards on the canvas', 'F10'] },
   { from: 'From the bundled Azure DevOps', title: 'Secure the local connection', text: 'Bound to this machine, with strict checks on every request.', note: 'Bundled build only. The public plugin lacks most of these checks.', so: ['Our security baseline follows the bundled build'] },
   { from: 'From the host', title: 'Feel native to the host', text: 'The host offers 305 theme variables, if the canvas allows inline styles.', note: '12 of 12 tested arrived with inline styles allowed, none without. Light mode only.', so: ['Host fonts and colors. Dark mode is checked in slice 3', 'F8'] },

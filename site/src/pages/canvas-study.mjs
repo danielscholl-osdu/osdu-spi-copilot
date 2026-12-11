@@ -84,7 +84,7 @@ ${CHOICES.map(([not, chose, why]) => `<li class="nb b-night-line bg-night-2 r-12
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
 <div class="d-flex col gap-10">
-<div class="d-flex wrap gap-12 ai-center">${eyebrow('From a card to the chat', 'c-copilot-deep')}<span class="ho-tag">Proposed · unproven until Slice 6</span></div>
+<div class="d-flex wrap gap-12 ai-center">${eyebrow('From a card to the chat', 'c-copilot-deep')}<span class="ho-tag">Proposed · tested at slice 3</span></div>
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">You decide when to ask. Your question carries the evidence.</h2>
 </div>
 <ol class="ho m-0 p-0" role="list" aria-label="From a blocked fork to a question for Copilot">
@@ -109,7 +109,7 @@ ${eyebrow('From design to product', 'c-amber')}
 </div>
 <div class="d-grid cols-fit-260 gap-16">
 <div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does it look right in the real pane?</div><div class="c-soft fs-15">We drew it from screenshots of the app, in light mode. The real pane brings its own fonts, colors and narrowest width.</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> Slice 3, in the app</div></div>
-<div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does Ask Copilot reach the chat?</div><div class="c-soft fs-15">In a probe the host accepted one plain message. Where it appeared is unknown, and a question with its evidence is untried.</div><div class="mono fs-13 c-muted">Observed, admission only · F17</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> Slice 6</div></div>
+<div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does Ask Copilot reach the chat?</div><div class="c-soft fs-15">In a probe the host accepted one plain message. Where it appeared is unknown, and a question with its evidence is untried.</div><div class="mono fs-13 c-muted">Observed, admission only · F17</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> Slice 3, built at slice 6</div></div>
 <div class="b-line r-12 p-20 d-flex col gap-8"><div class="fw-700 fs-18">Does it hold on a real day?</div><div class="c-soft fs-15">The busy sample has six cards to act on and nine open upstream merge requests. The fleet has about ninety open.</div><div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Planned validation:</b> live scenarios on SPI data</div></div>
 </div>
 <p class="m-0 c-soft">The rules behind the study are in the <a href="${REPO}/blob/main/docs/visual-design.md">visual design spec</a>. What the Copilot app allows is in <a href="findings.html">Findings</a>. The study is drawn with plain modules for this site; the real canvas is built in React from the same design. When it exists, this page shows it in place of the study.</p>

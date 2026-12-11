@@ -144,6 +144,11 @@ h1, h2, h3 { text-wrap: balance; }
 .cp-tab-on { flex: none; max-width: none; background: var(--night-2); border-color: var(--night-line); color: var(--mist-3); }
 .cp-tab-add { display: inline-flex; margin-left: 6px; }
 .cp-ask-chip { font-size: 11.5px; font-weight: 600; color: var(--azure); background: var(--azure-tint); border: 1px solid var(--azure-line); border-radius: 5px; padding: 2px 8px; white-space: nowrap; }
+.cp-rail { display: grid; grid-template-columns: 1fr 1fr 1.45fr 1fr 1fr; gap: 5px; }
+.cp-rt { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-rt b { font-family: var(--mono, ui-monospace, monospace); font-size: 13px; color: var(--ink); }
+.cp-rt.bad { border-color: var(--red); } .cp-rt.bad b { color: var(--red); }
+.cp-rt.warn { border-style: dashed; border-color: var(--amber-line); } .cp-rt.warn b { color: var(--amber-deep); }
 
 /* One 18s loop: type, send, call the tool, stream the answer, hold, clear. */
 .cp-anim .cp-a-ph { animation: cp-ph 18s infinite both; }

@@ -38,7 +38,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | D5 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | D6 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
 | D7 | Renderer | **React, built by Vite, written fresh for the canvas in [visual design](visual-design.md)**. From spi-code's views only `store/watch.ts` is copied | Snapshots arrive while the operator reads, and React redraws from state without losing focus or scroll. Text reaches the DOM as text by default. It is the UI code the factory's builders and reviewers know best. Hand-built DOM (the public Azure DevOps plugin) grows into one large file with module state; an HTML string redrawn on each update (the site's canvas study) resets focus and needs hand escaping. The rail and tabs replaced the views a copy would bring |
-| D8 | Hand-off | **Ask Copilot** sends through native Send, with the variant chosen at the slice 6 checkpoint, and Copy as the fallback. Never `source: "system"` | The operator pressed the button, so the question is a user message |
+| D8 | Hand-off | **Ask Copilot** sends through native Send, with the variant kept by the slice 3 handoff spike, and Copy as the fallback. Never `source: "system"` | The operator pressed the button, so the question is a user message |
 | D9 | Question editing | **In the chat.** The canvas has no question editor and keeps no drafts | One conversation, not two. Extensions reload on `/clear` and when the foreground session changes, so canvas-side text would need its own durability for no gain |
 | D10 | Writes to programs | **None.** Read-only commands from an exact allowlist (§3) | Writes are out of scope for the experiment |
 | D11 | Distribution | Install script to `~/.copilot/extensions/`. A plugin package is optional, later | The experiment runs on developer machines |
@@ -138,7 +138,7 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 ### Sweeps
 
 - **What runs.** The copied collectors cover spi-code's 11 areas: `fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `upstream`, `radar`, `template`, `auth`, `security`. Release notes are a separate cache with their own cadence, not an area.
-- **When.** On request: **Refresh** in the canvas's Sources ([visual design §5](visual-design.md#sources)), `/spi sweep`, or the `spi_sweep` tool. A sweep never starts while one is running. Whether reads also run on a timer while a canvas is open is open (Q8). If they do, start from spi-code's cadence: 5 minutes or twice the last full sweep's duration, whichever is longer; GitLab and security every 30 minutes; release notes every 60 minutes.
+- **When.** On request: **Refresh** in the canvas's Sources ([visual design §5](visual-design.md#sources)) or the `spi_sweep` tool; `/spi sweep` too if slice 9 shows slash commands work. A sweep never starts while one is running. Whether reads also run on a timer while a canvas is open is open (Q8). If they do, start from spi-code's cadence: 5 minutes or twice the last full sweep's duration, whichever is longer; GitLab and security every 30 minutes; release notes every 60 minutes.
 - **Names.** The canvas never says *sweep*; it says *read*. Whether code and tool names follow is open (Q10).
 - **Who.** One collector per profile, chosen by a lease in the store (copied `leases.ts`: owner, fence, expiry), renewed during the sweep. A process that loses its lease cannot write.
 - **Job, not call.** A sweep cannot fit a 2 s tool budget. `spi_sweep` and the button return a receipt at once; progress streams to the canvas.
@@ -254,7 +254,7 @@ Each starts as a probe in the slice that needs it. What works becomes a feature;
 |---|---|---|
 | Native Send | Three variants, below | **Ask Copilot** puts the card's question and its evidence into the conversation |
 | Session-start brief | `onSessionStart` returning additional context. **Needs eager start** | New conversations start knowing today's SPI state. A separate, opt-in build; default off. Measure token cost and process cost |
-| Slash commands | `CommandDefinition` | `/spi sweep`, `/spi ask <subject>` |
+| Slash commands | `CommandDefinition` | `/spi sweep` (a read), `/spi ask <subject>` (Ask Copilot for a named card, from the composer) |
 | Dynamic Workflows | `defineWorkflow` | A multi-step investigation of one service across sources |
 | Canvas actions | `createCanvas` actions | The agent selects and opens cards in the canvas (proven in host probe). Never Ask Copilot |
 
@@ -266,7 +266,7 @@ Each starts as a probe in the slice that needs it. What works becomes a feature;
 | B. Attached | `session.send` with an `ExtensionContextAttachment` | Whether it's accepted without the runtime stamping `extensionId` and `capturedAt`, and how it appears |
 | C. Staged | `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`) stages the evidence; the operator sends | Whether the question text can be staged too, and what the operator has to do |
 
-The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever wins.
+The slice 3 handoff spike sends all three from the skeleton canvas with a fixed synthetic payload and keeps the one that works; slice 6 builds only that one, and its checkpoint confirms it on a live reading. Copy stays as the fallback whichever wins.
 
 ## 7. Ask Copilot
 
@@ -274,7 +274,7 @@ The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This sec
 
 1. **Press.** The operator presses **Ask Copilot** on an opened card. `spi_pack_context` checks the key, captures bounded evidence for the subject and stores an immutable context record: the subject ID, the `SnapshotKey`, each source's observation time, the evidence rows, what is missing or failed, and the question for that card.
 2. **Hand off.** Send goes to the conversation whose canvas the button is in, using the chosen variant (§6), as a user message.
-3. **Report.** A receipt means admitted: the button shows **Accepted**, which is not proof the message appears in the chat or that the model used it. **In the chat** is shown only if the slice 6 checkpoint finds a host signal that confirms it. A timeout is unknown, not failed: the button shows **Delivery unknown**, and nothing is resent automatically.
+3. **Report.** A receipt means admitted: the button shows **Accepted**, which is not proof the message appears in the chat or that the model used it. **In the chat** is shown only if the slice 3 spike or the slice 6 checkpoint finds a host signal that confirms it. A timeout is unknown, not failed: the button shows **Delivery unknown**, and nothing is resent automatically.
 4. **Fallback.** If the host cannot accept the message, the card offers **Copy**, which puts the exact text on the clipboard and claims nothing about delivery.
 5. **Human only.** Nothing is sent because a card was opened or because the agent asked. Ask Copilot is a human control, never a canvas action.
 6. **Older evidence.** The context record names its reading. If a newer reading exists, the evidence still says which one it came from; nothing is re-packed silently.
@@ -354,7 +354,7 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | S1 | **Morning check.** Open SPI Watch | The rail and Inbox show the stored reading within 1 s; the operator names the top card and its evidence age |
 | S2 | **Failing service.** From a Blocked card: open it → read its evidence → Ask Copilot | The question arrives with its evidence; Copilot's answer is grounded in it |
 | S3 | **Upstream or ours?** A service waiting on an upstream change | Upstream shows stage and owner; the operator can say where the fix belongs |
-| S4 | **Agent first.** In a plain conversation, ask "what's blocked in SPI today?" | The agent calls `spi_brief`; its answer and the canvas cite the same `SnapshotKey` |
+| S4 | **Agent first.** In a plain conversation, ask "what's blocked in SPI today?" First run at slice 3 on the fixture reading | The agent calls `spi_brief`; its answer and the canvas cite the same `SnapshotKey` |
 | S5 | **Missing source.** GitLab sign-in expired | The rail shows an amber `?` and Sources shows the auth gap, never green or zero |
 
 **Stop rule.** Stop building and go straight to the findings write-up when any of these hold. A stop is a result, not a failure.
@@ -368,16 +368,16 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | ID | Question | Settled by | Status |
 |---|---|---|---|
 | Q1 | Does `extension.json` accept `defer` with no diagnostic? | Slice 0 checkpoint | Open (host) |
-| Q2 | How does each Send variant appear, and does the model use the evidence? | Slice 6 checkpoint | Open (host) |
+| Q2 | How does each Send variant appear, and does the model use the evidence? | Slice 3 handoff spike; confirmed at the slice 6 checkpoint | Open (host) |
 | Q3 | Does `onSessionStart` context reach the model, in eager and dormant builds, and what does it cost? | Slice 9 | Open (host) |
-| Q4 | Does `/clear` change `sessionId`? Do two conversations run two processes at once? What happens to the background conversation's process on a switch? | Slice 0 stop-rule checkpoint, first | Open (host) |
+| Q4 | Does `/clear` change `sessionId`? Do two conversations run two processes at once? What happens to the background conversation's process on a switch? What does a kill do to a `gh` read in progress (exit code, orphaned children)? | Slice 0 stop-rule checkpoint, first | Open (host) |
 | Q5 | What do the tool definitions cost per conversation? | Slice 0 checkpoint | Open (host) |
-| Q6 | How long does a sweep take inside the host, and how much GraphQL budget does it spend? | Slice 2, live run | Open (host) |
+| Q6 | How long does a sweep take inside the host, and how much GraphQL budget does it spend? | Slice 3, live run in the host (slice 2 measures off-host) | Open (host) |
 | Q7 | Does projection on a live fleet fit the budgets on the main thread? | Slice 2 measurement | Open (host) |
-| Q8 | Do reads run on a timer, and at what interval? | Maintainer | Open (design) |
-| Q9 | Where do the active profile and the full `SnapshotKey` show in the canvas? Sources is the likely place | Maintainer | Open (design) |
-| Q10 | Do code and tool names keep *sweep* although the canvas says *read*? | Maintainer | Open (design) |
-| Q11 | How does Upstream filter about 90 open merge requests by fork? | Maintainer | Open (design) |
+| Q8 | Do reads run on a timer, and at what interval? | Maintainer, before slice 4 | Open (design) |
+| Q9 | Where do the active profile and the full `SnapshotKey` show in the canvas? Sources is the likely place | Maintainer, before the slice 1 demonstration | Open (design) |
+| Q10 | Do code, tool and command names (`spi_sweep`, `/spi sweep`) keep *sweep* although the canvas says *read*? | Maintainer, before slice 1 (names reach store tables and `extension.json`) | Open (design) |
+| Q11 | How does Upstream filter about 90 open merge requests by fork? | Maintainer, before slice 7 | Open (design) |
 
 ## 15. Source map (spi-code, read-only reference)
 

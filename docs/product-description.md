@@ -51,7 +51,7 @@ GitHub Copilot app
 1. **Open SPI Watch** next to your chat. The rail and Inbox show the last saved reading within a second. The rail shows where in the pipeline something is wrong; the Inbox lists what needs a decision: **Blocked** first, then **To do**, then **Later**.
 2. **Spot gaps immediately.** If your GitLab sign-in expired overnight, SPI Watch never pretends upstream is clear. The station shows an amber `?`, counts show `?` or a lower bound like `2+`, and **Sources** (from the read-time chip) says what was read, when, and what failed.
 3. **Open the card.** It opens in place: one sentence, its evidence lines and its pull request links. Upstream's lists show whether the fix belongs in our fork or waits on an upstream merge request.
-4. **Ask Copilot.** One press packs the card's evidence (subject, reading key, each source's time, what is missing) and hands the question to the adjacent conversation as your message. You refine it there. The button reports **Accepted** once the host admits it, which is not proof it appears in the chat; if the host cannot take it, the card offers **Copy**. How the question arrives is settled at the slice 6 checkpoint.
+4. **Ask Copilot.** One press packs the card's evidence (subject, reading key, each source's time, what is missing) and hands the question to the adjacent conversation as your message. You refine it there. The button reports **Accepted** once the host admits it, which is not proof it appears in the chat; if the host cannot take it, the card offers **Copy**. How the question arrives is tested at slice 3 and built at slice 6.
 5. **Or start in chat.** In a plain Copilot conversation, ask *"what's blocked in SPI today?"* Copilot calls SPI Watch's read tools (`spi_brief`, `spi_inspect`, `spi_evidence`) against the same stored reading, tagged with its `SnapshotKey`.
 
 ### What the canvas answers
@@ -69,7 +69,7 @@ GitHub Copilot app
 SPI Watch collects its own fleet readings, with no recordings to export or import from another tool.
 
 - **Read-only via your existing CLIs.** It uses your existing `gh` and `glab` sign-in through a strict read-only command allowlist. It never reads or stores tokens, and it never writes to GitHub or GitLab.
-- **On demand.** It reads on request (**Refresh** in Sources, `/spi sweep`, or `spi_sweep`). Whether it also reads on a timer while the canvas is open is undecided (architecture Q8). When SPI Watch isn't open or in use, nothing collects in the background.
+- **On demand.** It reads on request (**Refresh** in Sources, or the agent's `spi_sweep` tool). Whether it also reads on a timer while the canvas is open is undecided (architecture Q8). When SPI Watch isn't open or in use, nothing collects in the background.
 - **Checkpointed across restarts.** A full fleet sweep takes a few minutes, and the Copilot host can restart an extension process without warning. SPI Watch checkpoints each area as it finishes, resumes unfinished sweeps after a restart, and publishes one atomic reading at the end.
 
 ## Core promises

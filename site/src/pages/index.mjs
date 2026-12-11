@@ -41,10 +41,10 @@ export function body() {
 <div class="cp-tool cp-a-tool">${icon('code', 12)}spi_brief → reading of 09:41</div>
 </div>
 <div class="cp-answer">
-<p class="cp-a-ans1"><strong>2 forks</strong> are blocked:</p>
+<p class="cp-a-ans1"><strong>2 items</strong> are blocked:</p>
 <ul>
 <li class="cp-a-ans2"><strong>entitlements</strong>: upstream sync halted</li>
-<li class="cp-a-ans3"><strong>storage</strong>: integration checks failed</li>
+<li class="cp-a-ans3"><strong>storage, partition, file</strong>: integration checks failed while the environment is held</li>
 </ul>
 <p class="cp-a-ans4">GitLab sign-in expired overnight, so upstream is unread. Both halts are GitHub facts; the to-do count is a lower bound (<strong>3+</strong>).</p>
 </div>
@@ -68,17 +68,15 @@ export function body() {
 <div class="fx-1-1-auto bg-white c-ink p-18 d-flex col gap-12 fs-13">
 <div class="d-flex jc-between ai-center gap-8">
 <span class="d-iflex ai-center gap-8 fw-700">${brandMark(20)}SPI Watch</span>
-<span class="mono fs-11 c-muted bg-paper b-line r-pill p-2-9 cp-a-rev">swept 09:41</span>
+<span class="mono fs-11 c-amber-deep bg-amber-tint b-dash-amber-line r-pill p-2-9 cp-a-rev">1 not read · 09:41</span>
 </div>
-<div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Today</span><span class="p-6-0">Environment</span><span class="p-6-0">Upstream</span></div>
-<div class="d-flex jc-between ai-center gap-8">
-<div class="mono fs-12 d-flex ai-center gap-8"><span class="bg-red-tint c-red fw-700 r-6 p-2-9">2 blocked</span><span class="c-muted">3+ to do</span></div>
-<span class="mono fs-11 bg-amber-tint c-amber-deep b-dash-amber-line r-6 p-2-9 fw-600">1 source unread</span>
-</div>
-<div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>entitlements</strong> · Sync halted<div class="c-muted fs-12">Stopped · GitHub read 2m ago</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
-<div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>storage</strong> · Integration checks failed<div class="c-muted fs-12">Stopped · GitHub read 2m ago</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
-<div class="b-dash-amber-line bg-amber-wash r-8 p-8-10 c-amber-ink d-flex jc-between ai-center gap-8"><span><strong>Upstream (GitLab)</strong> · sign-in expired</span><span class="mono c-amber fw-700">? unread</span></div>
-<div class="d-flex jc-between ai-center c-muted bt-line pt-10 fs-12"><span>Azure SPI Services · read-only</span><span class="d-iflex ai-center gap-4 c-teal fw-600">${icon('refresh', 12)}Sweep now</span></div>
+<div class="cp-rail" aria-hidden="true"><span class="cp-rt warn"><b>?</b>Upstream</span><span class="cp-rt bad"><b>1</b>Sync</span><span class="cp-rt bad"><b>3</b>Integration</span><span class="cp-rt"><b>0</b>Main</span><span class="cp-rt warn"><b>held</b>Env</span></div>
+<div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Inbox</span><span class="p-6-0">Forks</span><span class="p-6-0">Activity</span></div>
+<div class="b-dash-amber-line bg-amber-wash r-8 p-8-10 c-amber-ink fs-12"><strong>GitLab not read</strong> · sign-in expired, so Upstream is unknown</div>
+<div class="mono fs-12 c-red fw-700">Blocked 2</div>
+<div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>entitlements</strong> · Sync PR #58<div class="c-muted fs-12">Halted · merge conflict</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
+<div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>3 forks</strong> · Integration checks<div class="c-muted fs-12">Failed · waiting on the environment</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
+<div class="d-flex jc-between ai-center c-muted bt-line pt-10 fs-12"><span>Azure SPI Services · read-only</span><span class="c-muted">To do 3+</span></div>
 </div>
 </div>
 </div>
@@ -123,7 +121,7 @@ ${eyebrow('The problem', 'c-muted')}
 </div>
 <figure class="pflow" aria-label="How SPI Watch builds the picture you and Copilot see">
 <div class="pf-node"><b>${icon('layers', 16)}GitHub and GitLab</b><span>Your selected services</span></div>
-<div class="pf-link"><span class="pf-say">Reads while open, or when you ask</span><span class="pf-line" aria-hidden="true"></span><span class="pf-tags"><span>defined rules</span><span>no AI</span><span>read-only</span></span></div>
+<div class="pf-link"><span class="pf-say">Reads when you ask</span><span class="pf-line" aria-hidden="true"></span><span class="pf-tags"><span>defined rules</span><span>no AI</span><span>read-only</span></span></div>
 <div class="pf-node pf-saved"><b>${icon('database', 16)}Shared evidence</b><span>On your machine, gaps marked</span></div>
 <div class="pf-link"><span class="pf-say">Both use it</span><span class="pf-line" aria-hidden="true"></span></div>
 <div class="pf-ends">

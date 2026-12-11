@@ -94,12 +94,6 @@ function timeline(env) {
   return `<div class="sw-tl">${lanes}<div class="sw-ax" aria-hidden="true">${ticks.map(([x, label]) => `<span style="left:${x}%">${label}</span>`).join('')}<span style="left:100%">now</span></div></div>`;
 }
 
-const bump = (time, minutes) => {
-  const [h, m] = time.split(':').map(Number);
-  const total = h * 60 + m + minutes;
-  return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-};
-
 /** How far a read has got: a number while one runs, otherwise null. */
 const progressOf = (state) => state.progress;
 
@@ -133,7 +127,7 @@ function card(state, d, item) {
     return `<div class="sw-mm"><b>${e(m.where)}</b><span>${linked(m.detail)}</span><span class="w">${e(m.age)}</span><button type="button" class="sw-ma${asked(key) ? ' done' : ''}" data-act="ask" data-arg="${e(key)}" title="Ask Copilot about ${e(m.where)} only" aria-label="Ask Copilot about ${e(m.where)} only">${asked(key) ? glyph('check', 14) : copilotMark(14)}</button></div>`;
   }).join('')}</div>` : '';
   const body = open ? `<div class="sw-cb"><p>${e(item.say)}</p>${members}<dl>${item.evidence.map(([k, v]) => `<dt>${e(k)}</dt><dd>${linked(v)}</dd>`).join('')}</dl>`
-    + `<button type="button" class="sw-ask${asked(item.id) ? ' done' : ''}" data-act="ask" data-arg="${item.id}">${asked(item.id) ? `${glyph('check', 15)} In the chat` : `${copilotMark(15)} ${item.members ? `Ask Copilot about all ${item.members.length}` : 'Ask Copilot'}`}</button></div>` : '';
+    + `<button type="button" class="sw-ask${asked(item.id) ? ' done' : ''}" data-act="ask" data-arg="${item.id}">${asked(item.id) ? `${glyph('check', 15)} Accepted` : `${copilotMark(15)} ${item.members ? `Ask Copilot about all ${item.members.length}` : 'Ask Copilot'}`}</button></div>` : '';
   return `<div class="sw-card${item.members ? ' stack' : ''}"><button type="button" class="sw-ch" data-act="toggle" data-arg="${item.id}" aria-expanded="${open}">`
     + `${item.fresh ? `<i class="sw-new" title="New since you last looked, ${e(d.seen)}"></i>` : ''}${glyph(item.glyph, 16)}`
     + `<span class="sw-ct">${e(item.where)}<span> · ${e(item.what)}</span></span><span class="sw-cs${item.unread ? ' warn' : ''}${item.quiet ? ' quiet' : ''}">${e(item.status)}</span>`
@@ -195,7 +189,7 @@ function sources(state, d) {
   const running = n != null;
   const missed = running ? [] : d.missed || [];
   const missedIn = (areas) => areas.filter((area) => missed.includes(area)).length;
-  const head = `<div class="sw-swhd"><span><b>Sources</b>${running ? '' : ` · next ${bump(d.now, 15)}`}</span><button type="button" class="sw-ask" data-act="refresh"${running ? ' aria-disabled="true"' : ''}>${glyph('refresh', 15)} ${running ? 'Reading' : 'Refresh'}</button></div>`;
+  const head = `<div class="sw-swhd"><span><b>Sources</b></span><button type="button" class="sw-ask" data-act="refresh"${running ? ' aria-disabled="true"' : ''}>${glyph('refresh', 15)} ${running ? 'Reading' : 'Refresh'}</button></div>`;
   const order = [...AREAS].sort((a, b) => missedIn(b[1]) / b[1].length - missedIn(a[1]) / a[1].length);
   let seen = 0;
   const index = new Map(AREAS.flatMap(([, areas]) => areas).map((area) => [area, seen++]));
