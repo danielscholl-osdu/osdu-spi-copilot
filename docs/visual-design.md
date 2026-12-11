@@ -264,7 +264,7 @@ It predates this design in almost every respect: it has places, a Service view, 
 
 ## 11. Open against the other documents
 
-[Architecture](architecture.md) and the [development plan](development-plan.md) follow this design. The renderer is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)). [Product description](product-description.md) still describes the earlier canvas in its walkthrough. These canvas questions are open:
+[Architecture](architecture.md) and the [development plan](development-plan.md) follow this design. The renderer is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)). These canvas questions are open:
 
 - **Profile and snapshot key (architecture Q9).** The earlier design showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
 - **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code and tool names change is not decided here.

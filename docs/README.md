@@ -5,7 +5,7 @@ The specification agents build from. People start at the [site](https://danielsc
 ## Which file wins
 
 1. Process-governing files (`AGENTS.md`, `.agents/**`, [sdlc.md](sdlc.md)) win on process.
-2. [visual-design.md](visual-design.md) wins on the canvas. [product-description.md](product-description.md) still describes an earlier canvas; do not build screens from it.
+2. [visual-design.md](visual-design.md) wins on the canvas.
 3. [engineering.md](engineering.md) wins on how code, tests and CI are written; [architecture.md](architecture.md) on what is built.
 4. Host facts: [findings.md](findings.md) for what was observed, [research.md](research.md) for how the host works.
 
@@ -21,7 +21,7 @@ The specification agents build from. People start at the [site](https://danielsc
 | [research.md](research.md) | Current | Extension tiers, how first-party canvases work, the blueprint for a third-party canvas, packaging, public sources |
 | [findings.md](findings.md) | Current, living | Host findings (F), each with how it was established |
 | [glossary.md](glossary.md) | Current | Terms, words with several meanings, ID prefixes |
-| [product-description.md](product-description.md) | Stale for the canvas | Why SPI Watch exists, promises, out of scope. Not for screens |
+| [product-description.md](product-description.md) | Current | Why SPI Watch exists, promises, out of scope. Not for screens |
 | [prototype.html](prototype.html) | Superseded | An early clickable study. Not the design |
 
 ## By task
