@@ -11,10 +11,10 @@ const BASE = { risk: 'std', wrote: ['mai-code-2'], r1: 'claude-opus-5.5', r2: 'g
 // [id, label, the state it sets]
 const CASES = [
   ['fix', 'A fix after review', { moved: true }],
-  ['same', 'Builder’s provider reviews', { wrote: ['claude-sonnet-5.5'] }],
+  ['same', 'Builder’s provider reviews', { wrote: ['claude-opus-5.5'] }],
   ['alt', 'Alternate builder', { wrote: ['mai-code-2', 'claude-opus-5.5'] }],
   ['high', 'High-risk change', { risk: 'high', wrote: ['gpt-6.2-sol'] }],
-  ['pair', 'Two reviewers, one provider', { risk: 'high', wrote: ['gpt-6.2-sol'], r2: 'claude-sonnet-5.5' }],
+  ['pair', 'Two reviewers, one provider', { risk: 'high', wrote: ['gpt-6.2-sol'], r2: 'claude-opus-5.5' }],
   ['ci', 'Failed CI', { ci: false }],
   ['main', 'Broken main', { broken: true }],
 ].map(([id, label, set]) => [id, label, { ...BASE, ...set }]);
@@ -116,7 +116,7 @@ ${group('Main', 'broken', [
 <div class="fx-1-1-340 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-14 as-start">
 <div class="d-iflex ai-center gap-6 mono fs-13 c-mist">${icon('shield', 14, failed ? 'c-paper' : 'c-teal-bright')}Landing gate result</div>
 <div data-verdict class="mono fs-52 lh-1 fw-600 ${failed ? 'c-paper' : 'c-teal-bright'}">${failed ? 'Refused' : 'Eligible'}</div>
-<div data-why class="fs-16">${e(failed ? failed.why : 'Every check shown here holds. scripts/land would run its remaining checks, then move main to this commit.')}</div>
+<div data-why class="fs-16">${e(failed ? failed.why : 'Every check shown here holds. scripts/land would run its remaining checks before moving main to this commit.')}</div>
 <div class="d-flex col gap-8 bt-night-line pt-14">
 ${checks.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline fs-15"><span>${e(c.text)}</span><span class="mono fs-13 fw-600 nowrap ${c.holds ? 'c-teal-bright' : 'c-paper fails'}">${c.holds ? 'Holds' : 'Fails'}</span></div>`).join('\n')}
 </div>

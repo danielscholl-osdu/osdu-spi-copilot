@@ -248,7 +248,7 @@ ${head('The agent development model', 'c-copilot-deep', 'Four layers of agent-bu
 <div class="hp-layer hp-layer-h" role="row"><div role="columnheader"><span class="sr-only">Layer</span></div><div role="columnheader">Examples</div><div role="columnheader" class="c-teal-deep">SPI Watch</div></div>
 ${LAYERS.map(([name, q, ex, here]) => `<div class="hp-layer" role="row"><div role="rowheader" class="hp-lname"><b>${name}</b><span>${q}</span></div><div role="cell" class="c-soft" data-label="Examples">${ex}</div><div role="cell" data-label="SPI Watch">${here}</div></div>`).join('\n')}
 </div>
-<a href="factory.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">How the factory runs each layer ${icon('arrowRight', 14)}</a>
+<a href="factory.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">Follow a change through the factory ${icon('arrowRight', 14)}</a>
 </div>
 </section>`;
 }

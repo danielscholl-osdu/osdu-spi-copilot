@@ -30,7 +30,7 @@ The build fails on a broken internal link or anchor.
 | `build.mjs` | Renders every page into `dist/` and checks links |
 | `src/layout.mjs` | The shell: stage strip, navigation, footer. The project's place on the roadmap is stated once, here, in `ROADMAP` |
 | `src/pages/*.mjs` | One module per page: `page` (title, description, footer) and `body()` |
-| `src/ui/*.mjs` | The four demos plus `icons.mjs` (inline SVG brand mark and icons). Each demo exports `initial`, `render(state)` and `actions`; the build calls `render` for the first paint and the browser runs the same module |
+| `src/ui/*.mjs` | The interactive demos plus `icons.mjs` (inline SVG brand mark and icons). Each demo exports `initial`, `render(state)` and `actions`; the build calls `render` for the first paint and the browser runs the same module |
 | `src/ui/mount.mjs` | Wires a demo's `data-act` controls to its actions |
 | `src/data/findings.mjs` | The findings and open questions, mirrored from `docs/findings.md` |
 | `src/assets/site.css` | Tokens, shell, utilities (one declaration each), demo components |
@@ -38,7 +38,7 @@ The build fails on a broken internal link or anchor.
 
 ## Where the facts come from
 
-- The seats table and the models in the landing gate simulation are read from `.agents/seats.json`
+- The seats table and the models in the walkthrough and landing simulation are read from `.agents/seats.json`
   at build time.
 - `src/data/findings.mjs` mirrors `docs/findings.md`. Keep them in step, but in separate
   commits: `docs/findings.md` is not a site path, so its change follows the factory rules.
