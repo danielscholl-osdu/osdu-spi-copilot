@@ -1,6 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { REPO } from '../layout.mjs';
+import { EV, cite, f, tag } from '../ui/evidence.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
 
@@ -11,17 +12,6 @@ export const page = {
 };
 
 const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;
-
-// How a claim is known. Unverified is a validation status, so a claim can carry it beside another tag.
-const EV = {
-  obs: ['Observed', 'Shown in an experiment against the desktop app'],
-  insp: ['Inspected', 'Found in the installed app, its bundled extensions, or SDK source'],
-  doc: ['Documented', 'Stated in public docs, including the SDK docs'],
-  unv: ['Unverified', 'Not yet shown in the desktop app'],
-};
-const tag = (k) => `<span class="ev ev-${k}">${EV[k][0]}</span>`;
-const f = (id) => `<a class="ev-f" href="findings.html#${id.toLowerCase()}" aria-label="Finding ${id}">${id}</a>`;
-const cite = (...ids) => ids.map(f).join(' ');
 
 const SCOPE = [
   ['obs', 'Live experiments', 'Windows · Copilot desktop 1.6.1'],

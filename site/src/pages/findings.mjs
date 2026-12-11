@@ -1,39 +1,135 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
-import { OPEN_QUESTIONS } from '../data/findings.mjs';
-import { initial, render } from '../ui/findings.mjs';
+import { FINDINGS, OPEN_COUNT, ROADMAP } from '../data/findings.mjs';
+import { cite, f, tag } from '../ui/evidence.mjs';
+import { count, initial, render } from '../ui/findings.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
 
 export const page = {
   slug: 'findings',
   title: 'Findings',
-  description: 'Twenty-five findings on what the GitHub Copilot app allows a canvas extension to do, where it stops you, and the eleven open questions left to test.',
+  description: 'The engineering evidence behind SPI Watch: 25 findings on how extensions behave in the GitHub Copilot app, how each one is known, the experiments that shaped the design, and the eleven questions still to test.',
   demos: ['findings'],
 };
 
+// Citations on this page stay in the page, so a link keeps the reader's filters.
+const local = (html) => html.replaceAll('href="findings.html#', 'href="#');
+const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;
+const tagged = (k) => FINDINGS.filter((x) => x.ev.includes(k)).length;
+
+const VERDICT = [
+  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'The foundation works', text: 'A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app.', ev: `${tag('obs')}${cite('F1', 'F13', 'F16')}`, link: ['Works', `The ${count('Works')} that work`] },
+  { kind: 'fv-limit', label: 'Constrained', ic: 'stop', title: 'The host controls the lifecycle', text: 'SPI Watch lives in one conversation’s process. A reload replaced that process, and the extension could not start a helper process of its own.', ev: `${tag('obs')}${cite('F2', 'F4', 'F6')}`, link: ['Limit', `The ${count('Limit')} limits`] },
+  { kind: 'fv-open', label: 'Unresolved', ic: 'alert', title: 'Key behaviors are still unproven', text: 'Whether a question and its evidence arrive intact in the chat, and whether long data collection survives a cleared conversation.', ev: `${tag('unv')}${cite('F17', 'F25', 'F5')}`, link: ['Unproven', `The ${count('Unproven')} unproven`], open: true },
+];
+
+const METHODS = [
+  ['obs', 'Run small experiments', 'Throwaway extensions, each testing one behavior, almost all in the Windows desktop app.'],
+  ['insp', 'Inspect the app', 'Its bundled extensions, SDK typings and extension catalog.'],
+  ['doc', 'Read the public sources', 'The SDK docs and GitHub’s docs.'],
+  ['unv', 'Mark what is unproven', 'A claim keeps this tag until it is shown in the app.'],
+];
+
+// Sweep durations from F24, in seconds, on a 0 to 12 minute axis.
+const SWEEP = { min: 43, median: 110, max: 718, axis: 720 };
+const at = (s) => `${((s / SWEEP.axis) * 100).toFixed(1)}%`;
+const squares = (n, on) => `<span class="xp-sq">${Array.from({ length: n }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</span>`;
+
+const FEATURED = [
+  { id: 'F24',
+    viz: `<div class="xp-stats"><span><small>Shortest</small><b>${SWEEP.min} s</b></span><span><small>Median, about</small><b>${SWEEP.median} s</b></span><span><small>Longest</small><b>${SWEEP.max} s</b></span></div>
+<div class="xp-track" aria-hidden="true"><span class="xp-range" style="left:${at(SWEEP.min)};right:calc(100% - ${at(SWEEP.max)})"></span><span class="xp-med" style="left:${at(SWEEP.median)}"></span></div>
+<div class="xp-axis" aria-hidden="true"><span>0</span><span>6 min</span><span>12 min</span></div>`,
+    note: 'Thirteen logged sweeps, or collection runs, in SPI Code, the earlier desktop tool. One machine, not inside the host.' },
+  { id: 'F8',
+    viz: `<div class="xp-rows"><div><span>Inline styles allowed</span>${squares(12, 12)}<b>12 of 12</b></div><div><span>Inline styles blocked</span>${squares(12, 0)}<b>0 of 12</b></div></div>`,
+    note: 'Twelve host theme variables tested, light mode only.' },
+  { id: 'F4',
+    viz: `<div class="xp-life" aria-hidden="true"><span class="xp-conv">One conversation</span><div class="xp-procs"><span class="xp-proc">Process 1</span><span class="xp-cut">${icon('refresh', 14)}reload</span><span class="xp-proc">Process 2</span></div></div>`,
+    note: 'Seen twice. The old process sees its input end, and the new one starts empty.' },
+  { id: 'F17',
+    viz: `<ol class="xp-steps" role="list"><li class="ok">${icon('check', 13)}Accepted by the host</li>${['Shown in the chat', 'Evidence arrives intact', 'Used by the model'].map((x) => `<li><span aria-hidden="true">?</span><span class="sr-only">Not yet known: </span><span>${x}</span></li>`).join('')}</ol>`,
+    note: 'One plain message was accepted. Where and how it appeared is unknown.' },
+];
+
+const featured = (x) => featuredCard({ ...FINDINGS.find((d) => d.id === x.id), ...x });
+const featuredCard = (x) => `<article class="xp xp-${x.stance.toLowerCase()}">
+<div class="fd-top"><span class="mono fs-12 c-muted">${local(f(x.id))} · ${e(x.stance)}</span><span class="ev-row">${x.ev.map(tag).join('')}</span></div>
+<h3 class="m-0 fs-20 lh-1_25">${e(x.title)}</h3>
+${x.viz}
+<p class="m-0 fs-14 c-muted">${e(x.note)}</p>
+<p class="m-0 fs-15 mt-auto pt-10 bt-line-soft"><b class="c-teal-deep">For SPI Watch:</b> ${e(x.so)}</p>
+</article>`;
+
 export function body() {
-  return `<section class="mw-1120 mx-auto p-56-32-36 d-flex col gap-16">
+  return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('terminal', 14)}Architecture &amp; Platform · Findings</span></div>
-<h1 class="m-0 fs-50 lh-1_08 ls-n02">What the Copilot host allows, and where it stops you</h1>
-<p class="m-0 fs-19 c-soft">Here is the platform verdict so far, followed by all 25 findings behind it. Every host limit or dead end is recorded as it was found.</p>
-<p class="m-0 fs-14 c-muted"><b>Quick glossary:</b> a <b>sweep</b> is one pass reading every GitHub and GitLab source; a <b>reading</b> is the saved SQLite snapshot; <b>SPI Code</b> is the earlier standalone desktop tool this project grew out of; a <b>slice</b> is one build milestone (0 through 10).</p>
+<h1 class="m-0 fs-50 lh-1_08 ls-n02">From assumptions to evidence</h1>
+<p class="m-0 fs-19 c-soft">Before committing to an architecture, we tested how extensions behave in the GitHub Copilot app. This is the running record: what we observed, measured and read, what is still unproven, and what each finding means for SPI Watch.</p>
+<div class="fh-stats">
+<a href="#every" class="fh-done"><b>${FINDINGS.length}</b><span>Recorded findings</span></a>
+<a href="#open" class="fh-open"><b>${OPEN_COUNT}</b><span>Open questions</span></a>
+<span class="fh-meta">Last verified 7 Dec 2026<br>Copilot desktop 1.6.1 on Windows</span>
+</div>
 </section>
 
+<section class="mw-1120 mx-auto p-0-32-48 d-flex col gap-16">
+${eyebrow('The research verdict', 'c-teal')}
+<div class="d-grid cols-fit-300 gap-16">
+${VERDICT.map((v) => `<div class="fv ${v.kind}"><div class="d-iflex ai-center gap-6 mono fs-13 fv-label">${icon(v.ic, 15)}${v.label}</div><h2 class="m-0 fs-22 lh-1_25">${v.title}</h2><p class="m-0 fs-15">${e(v.text)}</p><span class="ev-row">${local(v.ev)}</span><div class="fv-links mt-auto"><a href="#every" data-show="${v.link[0]}">${v.link[1]}</a>${v.open ? `<a href="#open">${OPEN_COUNT} open questions</a>` : ''}</div></div>`).join('\n')}
+</div>
+</section>
+
+<section class="bg-white bt-line bb-line">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
+<div class="d-flex col gap-10">
+${eyebrow('The research approach', 'c-azure')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Test the platform before building the product</h2>
+<p class="m-0 c-soft">Every finding carries a tag for how we know it, the same tags as <a href="platform.html">Capabilities</a>.</p>
+</div>
+<ol class="fm m-0 p-0" role="list">
+${METHODS.map(([k, what, how]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(how)}</span><small>${tagged(k)} findings</small></li>`).join('\n')}
+</ol>
+<p class="m-0 fs-14 c-muted">The probe scripts were throwaway. Raw runtime logs stay private because they can hold chat text.</p>
+</div>
+</section>
+
+<section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
+<div class="d-flex col gap-10">
+${eyebrow('Featured experiments', 'c-copilot-deep')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Experiments that shaped the design</h2>
+</div>
+<div class="xp-grid">
+${FEATURED.map(featured).join('\n')}
+</div>
+</section>
+
+<div id="fd-status" class="sr-only" aria-live="polite"></div>
 <div data-ui="findings">
 ${render(initial)}
 </div>
 
 <section id="open" class="bg-ink c-mist-3">
-<div class="mw-1120 mx-auto p-56-32 d-flex col gap-20">
-<div class="d-flex wrap gap-8-32 ai-baseline jc-between">
-<h2 class="m-0 fs-32 ls-n01">Eleven open questions still to verify</h2>
-<span class="mono fs-40 fw-600 c-amber-bright">?</span>
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+${eyebrow(`The research roadmap · ${OPEN_COUNT} open questions`, 'c-teal-bright')}
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">What we still need to establish</h2>
+<p class="m-0 c-mist-2">SPI Watch is built in slices 0 to 10. Nine questions are tested in the slice that first depends on them; two are follow-ups.</p>
 </div>
-<p class="m-0 c-mist-2">Host behaviors we have not settled yet, ordered by the slice that will test each one.</p>
-<div class="d-grid cols-fit-320 gap-10">
-${OPEN_QUESTIONS.map((q) => `<div class="b-dash-night-muted bg-night-2 r-10 p-14 d-flex col gap-4"><span class="mono fs-13 c-amber-bright">${e(q.when)}</span><span>${e(q.text)}</span></div>`).join('\n')}
+<div class="rq-gate">
+${eyebrow('The next checkpoint · Slice 0', 'c-amber-bright')}
+<h3 class="m-0 fs-24 lh-1_25">Can the host sustain the work SPI Watch needs to do?</h3>
+<p class="m-0 c-mist-2">A sweep can take minutes, and the host decides when the extension’s process lives. Before any other slice 0 work, a probe runs sweep-length jobs with checkpoints across a cleared chat and a switched conversation.</p>
+<div class="rq-ways">
+<div><span class="mono fs-12 c-teal-bright">If the jobs complete</span><span>Build on the session tier, with checkpointed sweeps.</span></div>
+<div><span class="mono fs-12 c-amber-bright">If restarts mean they rarely complete, even with checkpoints</span><span>Stop building and write up the findings. A stop is a result, not a failure.</span></div>
 </div>
+</div>
+<ol class="rq m-0 p-0" role="list">
+${ROADMAP.map((g) => `<li${g.stop ? ' class="rq-stop"' : ''}><span class="mono fs-13 c-amber-bright">${e(g.when)}</span><h3>${e(g.title)}</h3><span class="d-flex wrap gap-6"><span class="rq-chip">${e(g.impact)}</span>${g.stop ? '<span class="rq-chip rq-chip-stop">Stop-rule check</span>' : ''}</span><ul role="list">${g.questions.map((q) => `<li>${e(q)}</li>`).join('')}</ul></li>`).join('\n')}
+</ol>
+<a href="design.html" class="as-start fs-16 fw-600 d-iflex ai-center gap-6 td-none c-teal-bright">The architecture these findings shaped ${icon('arrowRight', 14)}</a>
 </div>
 </section>`;
 }
