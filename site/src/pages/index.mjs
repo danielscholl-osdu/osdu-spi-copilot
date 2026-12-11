@@ -184,7 +184,7 @@ ${eyebrow('Project objectives', 'c-teal')}
 <div class="d-iflex ai-center gap-8 mono c-teal fs-13 fw-600">${icon('layers', 15)}02 · Platform</div>
 <h3 class="m-0 fs-22 lh-1_25">Can the GitHub Copilot app host this kind of tool?</h3>
 <p class="m-0 c-soft">We will test the experience in the real app, including long sweeps and handing evidence to chat.</p>
-<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> Observed on one Windows machine, panels, agent tools, and local storage work, and app-wide sidebar panels are closed to us. Still open: whether long sweeps survive clearing or switching the conversation, and sending evidence straight into chat.</div>
+<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> Observed on one Windows machine: panels, agent tools and local storage work, app-wide sidebar panels are closed to us, and checkpointed jobs resume after clearing or switching the conversation. Still open: sending evidence straight into chat.</div>
 <a href="findings.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the findings ${icon('arrowRight', 14)}</a>
 </div>
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">
