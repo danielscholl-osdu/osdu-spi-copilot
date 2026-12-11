@@ -54,7 +54,7 @@ const QUESTIONS = [
 // [n, name, what happens, who, gate question or output]
 const STAGES = [
   [1, 'Define', 'The problem and the outcome we want', 'Maintainer and orchestrator', 'Out: the product intent'],
-  [2, 'Design', 'Alternatives, critiques and throwaway prototypes', 'Orchestrator, council, builders', 'Out: designs and specs'],
+  [2, 'Design', 'Alternatives, critiques, throwaway prototypes and research spikes', 'Orchestrator, council, builders', 'Out: designs and specs'],
   [3, 'Validate', 'Exercise the prototype on real data. Accept or redraw', 'Maintainer', 'Are we designing the right thing?'],
   [4, 'Plan', 'Break the active slice into beads. The council challenges the breakdown', 'Orchestrator and council', 'Out: a plan the factory can run'],
   [5, 'Approve', 'Sign off the breakdown, once per slice', 'Maintainer', 'Is this the right plan?'],
@@ -101,8 +101,9 @@ const TILES = [['0', 'Exact zero', ''], ['3', 'Exact count', ''], ['2+', 'Lower 
 
 const ACCEPT = [
   ['Every required source read, nothing found', '0'],
-  ['A source unread, nothing confirmed', '?'],
+  ['Every required source read, three items confirmed', '3'],
   ['A source unread, two items confirmed', '2+'],
+  ['A source unread, nothing confirmed', '?'],
 ];
 
 const step = (n, label, who, content) => `<li class="hp-wk"><div class="hp-wk-k"><span class="hp-wk-n">${n}</span><b>${label}</b><span>${who}</span></div><div class="hp-wk-v">${content}</div></li>`;
@@ -152,7 +153,7 @@ ${PAIRS.map(([name, slug, what, specs]) => `<div class="hp-pair" role="row">
 <span class="hp-chip">${icon('book', 14)}The site and the plan follow</span>
 <span class="hp-chip hp-rule">The spec governs the build</span>
 </div>
-<p class="m-0 c-soft fs-15">The spec stays right until the maintainer changes it. This site gets no factory review, and only the model seats are read from the repo. Affected work waits until the two agree. <span class="hp-src hp-src-new">proposed</span></p>
+<p class="m-0 c-soft fs-15">The maintainer resolves disagreements. This site gets no factory review, and only the model seats are read from the repo. Affected work waits until the two agree. <span class="hp-src hp-src-new">proposed</span></p>
 </div>
 </div>
 </section>
@@ -221,7 +222,7 @@ ${head('The experiment', 'c-azure', 'Does the second view improve judgment?', ''
 <div class="hp-ab">
 <div class="hp-arm"><span class="mono fs-12 c-muted">A</span><b>Spec + demo</b><span class="hp-items"><span>Specs</span><span>Prototype</span></span></div>
 <div class="hp-arm hp-arm-b"><span class="mono fs-12 c-muted">B</span><b>Spec + demo + this site</b><span class="hp-items"><span>Same specs</span><span>Same prototype</span><span class="hp-plus">The view for people</span></span></div>
-<div class="hp-cmp"><span class="mono fs-12 c-muted">Compare</span><span class="hp-items"><span>Judging time</span><span>Missed rules</span><span>Spec gaps found</span><span>Upkeep</span></span><span class="fs-14 c-soft">Keep the site only if the review time it saves outweighs its upkeep, with no higher share of missed rules.</span></div>
+<div class="hp-cmp"><span class="mono fs-12 c-muted">Compare</span><span class="hp-items"><span>Judging time</span><span>Missed rules</span><span>Spec gaps found</span><span>Upkeep</span></span><span class="fs-14 c-soft">Keep the site if the review time it saves outweighs its upkeep with no higher share of missed rules, or if the spec gaps it finds before the build justify the cost.</span></div>
 </div>
 <p class="m-0 c-soft fs-15">From the first slice with user-facing decisions, alternate bundles of related decisions matched by complexity, and score missed rules as a share of a checklist drawn from the spec before the review, not from the view.</p>
 <div class="hp-two">
