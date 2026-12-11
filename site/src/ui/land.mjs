@@ -21,7 +21,8 @@ const CASES = [
 
 export const initial = CASES[0][2];
 
-const same = (a, b) => Object.keys(BASE).every((k) => String(a[k]) === String(b[k]));
+const key = (s) => ({ ...s, wrote: [...s.wrote].sort(), r2: s.risk === 'high' ? s.r2 : '' });
+const same = (a, b) => Object.keys(BASE).every((k) => String(key(a)[k]) === String(key(b)[k]));
 
 export const actions = {
   preset: (state, id) => CASES.find(([c]) => c === id)?.[2] ?? state,
@@ -67,10 +68,10 @@ function check(state, models) {
   checks.push({
     text: high ? 'Both passes name the exact commit being landed' : 'The pass names the exact commit being landed',
     holds: !state.moved,
-    why: 'The pass covers an earlier commit. The fix goes back to the reviewer first. This is the 82 of 204 case.',
+    why: high ? 'The passes cover an earlier commit. Both reviewers must check the fix first.' : 'The pass covers an earlier commit. The fix goes back to the reviewer first. This is the 82 of 204 case.',
   });
   checks.push({ text: 'CI is green on that commit', holds: state.ci, why: 'CI is not green on this exact commit. No review overrides a failed check.' });
-  checks.push({ text: 'Main is not broken', holds: !state.broken, why: 'A main-broken bead is open. Nothing else lands until its fix does.' });
+  checks.push({ text: 'Main is not broken', holds: !state.broken, why: 'A main-broken bead is open. Until its fix lands, nothing else does, and this change is not that fix.' });
   return checks;
 }
 
@@ -112,12 +113,18 @@ ${group('Main', 'broken', [
   { arg: 'yes', label: 'Broken', on: state.broken },
 ])}
 </div>
-<div class="fx-1-1-340 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-14 as-start" aria-live="polite">
+<div class="fx-1-1-340 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-14 as-start">
 <div class="d-iflex ai-center gap-6 mono fs-13 c-mist">${icon('shield', 14, failed ? 'c-paper' : 'c-teal-bright')}Landing gate result</div>
-<div class="mono fs-52 lh-1 fw-600 ${failed ? 'c-paper' : 'c-teal-bright'}">${failed ? 'Refused' : 'Eligible'}</div>
-<div class="fs-16">${e(failed ? failed.why : 'Every check shown here holds. scripts/land would run its remaining checks, then move main to this commit.')}</div>
+<div data-verdict class="mono fs-52 lh-1 fw-600 ${failed ? 'c-paper' : 'c-teal-bright'}">${failed ? 'Refused' : 'Eligible'}</div>
+<div data-why class="fs-16">${e(failed ? failed.why : 'Every check shown here holds. scripts/land would run its remaining checks, then move main to this commit.')}</div>
 <div class="d-flex col gap-8 bt-night-line pt-14">
 ${checks.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline fs-15"><span>${e(c.text)}</span><span class="mono fs-13 fw-600 nowrap ${c.holds ? 'c-teal-bright' : 'c-paper fails'}">${c.holds ? 'Holds' : 'Fails'}</span></div>`).join('\n')}
 </div>
 </div>`;
+}
+
+// The result card is repainted on every change, so the verdict is announced from a region outside it.
+export function after(act, root) {
+  const live = root.parentElement?.querySelector('[data-live="land"]');
+  if (live) live.textContent = `${root.querySelector('[data-verdict]').textContent}. ${root.querySelector('[data-why]').textContent}`;
 }
