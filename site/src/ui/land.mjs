@@ -6,9 +6,24 @@ import { icon } from './icons.mjs';
 // A simulation of the written landing rules (docs/sdlc.md, .agents/seats.json "rules").
 // `props.models` is [{ id, label, provider }], taken from .agents/seats.json when the site is built.
 
-export const initial = { risk: 'std', wrote: ['mai-code-2'], r1: 'claude-opus-5.5', r2: 'gemini-4-neon', moved: true, ci: true };
+const BASE = { risk: 'std', wrote: ['mai-code-2'], r1: 'claude-opus-5.5', r2: 'gemini-4-neon', moved: false, ci: true, broken: false };
+
+// [id, label, the state it sets]
+const CASES = [
+  ['fix', 'A fix after review', { moved: true }],
+  ['same', 'Same provider', { wrote: ['claude-sonnet-5.5'] }],
+  ['alt', 'Alternate builder', { wrote: ['mai-code-2', 'claude-opus-5.5'] }],
+  ['high', 'High-risk change', { risk: 'high', wrote: ['gpt-6.2-sol'] }],
+  ['ci', 'Failed CI', { ci: false }],
+  ['main', 'Broken main', { broken: true }],
+].map(([id, label, set]) => [id, label, { ...BASE, ...set }]);
+
+export const initial = CASES[0][2];
+
+const same = (a, b) => Object.keys(BASE).every((k) => String(a[k]) === String(b[k]));
 
 export const actions = {
+  preset: (state, id) => CASES.find(([c]) => c === id)?.[2] ?? state,
   risk: (state, risk) => ({ ...state, risk }),
   // More than one model can have written commits; the last one cannot be deselected.
   wrote: (state, id) => {
@@ -20,6 +35,7 @@ export const actions = {
   r2: (state, id) => ({ ...state, r2: id }),
   moved: (state, value) => ({ ...state, moved: value === 'yes' }),
   ci: (state, value) => ({ ...state, ci: value === 'green' }),
+  broken: (state, value) => ({ ...state, broken: value === 'yes' }),
 };
 
 function check(state, models) {
@@ -52,7 +68,8 @@ function check(state, models) {
     holds: !state.moved,
     why: 'The pass covers an earlier commit. The fix goes back to the reviewer first. This is the 82 of 204 case.',
   });
-  checks.push({ text: 'CI is green on that commit', holds: state.ci, why: 'CI is not green on this exact commit.' });
+  checks.push({ text: 'CI is green on that commit', holds: state.ci, why: 'CI is not green on this exact commit. No review overrides a failed check.' });
+  checks.push({ text: 'Main is not broken', holds: !state.broken, why: 'A main-broken bead is open. Nothing else lands until its fix does.' });
   return checks;
 }
 
@@ -72,6 +89,8 @@ export function render(state, props) {
   const checks = check(state, models);
   const failed = checks.find((c) => !c.holds);
   return `<div class="fx-1_4-1-440 minw-0 bg-white b-line r-14 p-22 d-flex col gap-14">
+${group('Start from a case', 'preset', CASES.map(([id, label, set]) => ({ arg: id, label, on: same(state, set) })))}
+<div class="bt-line"></div>
 ${group('Kind of change', 'risk', [
   { arg: 'std', label: 'Ordinary code', on: !high },
   { arg: 'high', label: 'High-risk code', on: high },
@@ -87,11 +106,15 @@ ${group('CI on that commit', 'ci', [
   { arg: 'green', label: 'Green', on: state.ci },
   { arg: 'red', label: 'Red', on: !state.ci },
 ])}
+${group('Main', 'broken', [
+  { arg: 'no', label: 'Green', on: !state.broken },
+  { arg: 'yes', label: 'Broken', on: state.broken },
+])}
 </div>
 <div class="fx-1-1-340 minw-0 bg-ink c-mist-3 r-14 p-24 d-flex col gap-14 as-start" aria-live="polite">
 <div class="d-iflex ai-center gap-6 mono fs-13 c-mist">${icon('shield', 14, failed ? 'c-paper' : 'c-teal-bright')}Landing gate result</div>
-<div class="mono fs-64 lh-1 fw-600 ${failed ? 'c-paper' : 'c-teal-bright'}">${failed ? 'Refused' : 'Lands'}</div>
-<div class="fs-16">${e(failed ? failed.why : 'Every check holds. The main branch moves to this commit and the bead closes.')}</div>
+<div class="mono fs-52 lh-1 fw-600 ${failed ? 'c-paper' : 'c-teal-bright'}">${failed ? 'Refused' : 'Eligible'}</div>
+<div class="fs-16">${e(failed ? failed.why : 'Every check shown here holds. scripts/land would run its remaining checks, then move main to this commit.')}</div>
 <div class="d-flex col gap-8 bt-night-line pt-14">
 ${checks.map((c) => `<div class="d-flex gap-12 jc-between ai-baseline fs-15"><span>${e(c.text)}</span><span class="mono fs-13 fw-600 nowrap ${c.holds ? 'c-teal-bright' : 'c-paper fails'}">${c.holds ? 'Holds' : 'Fails'}</span></div>`).join('\n')}
 </div>

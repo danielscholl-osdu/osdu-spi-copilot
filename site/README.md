@@ -38,7 +38,7 @@ The build fails on a broken internal link or anchor.
 
 ## Where the facts come from
 
-- The seats table and the models in "Try to land a change" are read from `.agents/seats.json`
+- The seats table and the models in the landing gate simulation are read from `.agents/seats.json`
   at build time.
 - `src/data/findings.mjs` mirrors `docs/findings.md`. Keep them in step, but in separate
   commits: `docs/findings.md` is not a site path, so its change follows the factory rules.
