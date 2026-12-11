@@ -1,7 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { FINDINGS, OPEN_COUNT, ROADMAP } from '../data/findings.mjs';
-import { cite, f, tag } from '../ui/evidence.mjs';
+import { cite, f, note, tag } from '../ui/evidence.mjs';
 import { count, initial, render } from '../ui/findings.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
@@ -19,9 +19,9 @@ const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">$
 const tagged = (k) => FINDINGS.filter((x) => x.ev.includes(k)).length;
 
 const VERDICT = [
-  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'The foundation works', text: 'A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app.', ev: `${tag('obs')}${cite('F1', 'F13', 'F16')}`, link: ['Works', `The ${count('Works')} that work`] },
-  { kind: 'fv-limit', label: 'Constrained', ic: 'stop', title: 'The host controls the lifecycle', text: 'SPI Watch lives in one conversation’s process. A reload replaced that process, and the extension could not start a helper process of its own.', ev: `${tag('obs')}${cite('F2', 'F4', 'F6')}`, link: ['Limit', `The ${count('Limit')} limits`] },
-  { kind: 'fv-open', label: 'Unresolved', ic: 'alert', title: 'Key behaviors are still unproven', text: 'Whether a question and its evidence arrive intact in the chat, and whether long data collection survives a cleared conversation.', ev: `${tag('unv')}${cite('F17', 'F25', 'F5')}`, link: ['Unproven', `The ${count('Unproven')} unproven`], open: true },
+  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'The foundation works', text: 'A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app.', ev: `${tag('obs')}${cite('F1', 'F13', 'F16')}`, link: ['Works', `Explore ${count('Works')} working capabilities`] },
+  { kind: 'fv-limit', label: 'Constrained', ic: 'stop', title: 'The host controls the lifecycle', text: 'SPI Watch lives in one conversation’s process. A reload replaced that process, and the extension could not start a helper daemon of its own.', ev: `${tag('obs')}${cite('F2', 'F4', 'F6')}`, link: ['Limit', `Explore ${count('Limit')} platform constraints`] },
+  { kind: 'fv-open', label: 'Unresolved', ic: 'alert', title: 'Key behaviors are still unproven', text: 'Whether a question and its evidence arrive intact in the chat, and whether long data collection survives a cleared conversation.', ev: `${tag('unv')}${cite('F17', 'F25', 'F5')}`, link: ['Unproven', `Explore ${count('Unproven')} unresolved findings`], open: true },
 ];
 
 const METHODS = [
@@ -47,7 +47,7 @@ const FEATURED = [
     note: 'Twelve host theme variables tested, light mode only.' },
   { id: 'F4',
     viz: `<div class="xp-life" aria-hidden="true"><span class="xp-conv">One conversation</span><div class="xp-procs"><span class="xp-proc">Process 1</span><span class="xp-cut">${icon('refresh', 14)}reload</span><span class="xp-proc">Process 2</span></div></div>`,
-    note: 'Seen twice. The old process sees its input end, and the new one starts empty.' },
+    note: 'Seen twice. The old process sees its input end, and the new one starts with fresh memory.' },
   { id: 'F17',
     viz: `<ol class="xp-steps" role="list"><li class="ok">${icon('check', 13)}Accepted by the host</li>${['Shown in the chat', 'Evidence arrives intact', 'Used by the model'].map((x) => `<li><span aria-hidden="true">?</span><span class="sr-only">Not yet known: </span><span>${x}</span></li>`).join('')}</ol>`,
     note: 'One plain message was accepted. Where and how it appeared is unknown.' },
@@ -55,7 +55,7 @@ const FEATURED = [
 
 const featured = (x) => featuredCard({ ...FINDINGS.find((d) => d.id === x.id), ...x });
 const featuredCard = (x) => `<article class="xp xp-${x.stance.toLowerCase()}">
-<div class="fd-top"><span class="mono fs-12 c-muted">${local(f(x.id))} · ${e(x.stance)}</span><span class="ev-row">${x.ev.map(tag).join('')}</span></div>
+<div class="fd-top"><span class="mono fs-12 c-muted">${local(f(x.id))} · ${e(x.stance)}</span><span class="ev-row">${x.ev.map(tag).join('')}${x.qual ? note(x.qual) : ''}</span></div>
 <h3 class="m-0 fs-20 lh-1_25">${e(x.title)}</h3>
 ${x.viz}
 <p class="m-0 fs-14 c-muted">${e(x.note)}</p>
@@ -66,7 +66,7 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('terminal', 14)}Architecture &amp; Platform · Findings</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">From assumptions to evidence</h1>
-<p class="m-0 fs-19 c-soft">Before committing to an architecture, we tested how extensions behave in the GitHub Copilot app. This is the running record: what we observed, measured and read, what is still unproven, and what each finding means for SPI Watch.</p>
+<p class="m-0 fs-19 c-soft">Before committing to an architecture, we tested how extensions behave inside the GitHub Copilot app. This is the living record of what we learned, how we know it, what remains unproven, and how each finding shapes SPI Watch.</p>
 <div class="fh-stats">
 <a href="#every" class="fh-done"><b>${FINDINGS.length}</b><span>Recorded findings</span></a>
 <a href="#open" class="fh-open"><b>${OPEN_COUNT}</b><span>Open questions</span></a>
@@ -77,7 +77,7 @@ export function body() {
 <section class="mw-1120 mx-auto p-0-32-48 d-flex col gap-16">
 ${eyebrow('The research verdict', 'c-teal')}
 <div class="d-grid cols-fit-300 gap-16">
-${VERDICT.map((v) => `<div class="fv ${v.kind}"><div class="d-iflex ai-center gap-6 mono fs-13 fv-label">${icon(v.ic, 15)}${v.label}</div><h2 class="m-0 fs-22 lh-1_25">${v.title}</h2><p class="m-0 fs-15">${e(v.text)}</p><span class="ev-row">${local(v.ev)}</span><div class="fv-links mt-auto"><a href="#every" data-show="${v.link[0]}">${v.link[1]}</a>${v.open ? `<a href="#open">${OPEN_COUNT} open questions</a>` : ''}</div></div>`).join('\n')}
+${VERDICT.map((v) => `<div class="fv ${v.kind}"><div class="d-iflex ai-center gap-6 mono fs-13 fv-label">${icon(v.ic, 15)}${v.label}</div><h2 class="m-0 fs-22 lh-1_25">${v.title}</h2><p class="m-0 fs-15">${e(v.text)}</p><span class="ev-row">${local(v.ev)}</span><div class="fv-links mt-auto"><a href="#every" data-show="${v.link[0]}">${v.link[1]}</a>${v.open ? `<a href="#open">View the research roadmap</a>` : ''}</div></div>`).join('\n')}
 </div>
 </section>
 
@@ -91,7 +91,7 @@ ${eyebrow('The research approach', 'c-azure')}
 <ol class="fm m-0 p-0" role="list">
 ${METHODS.map(([k, what, how]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(how)}</span><small>${tagged(k)} findings</small></li>`).join('\n')}
 </ol>
-<p class="m-0 fs-14 c-muted">The probe scripts were throwaway. Raw runtime logs stay private because they can hold chat text.</p>
+<p class="m-0 fs-14 c-muted">A finding can carry more than one tag, so the counts overlap.</p>
 </div>
 </section>
 
@@ -127,7 +127,7 @@ ${eyebrow('The next checkpoint · Slice 0', 'c-amber-bright')}
 </div>
 </div>
 <ol class="rq m-0 p-0" role="list">
-${ROADMAP.map((g) => `<li${g.stop ? ' class="rq-stop"' : ''}><span class="mono fs-13 c-amber-bright">${e(g.when)}</span><h3>${e(g.title)}</h3><span class="d-flex wrap gap-6"><span class="rq-chip">${e(g.impact)}</span>${g.stop ? '<span class="rq-chip rq-chip-stop">Stop-rule check</span>' : ''}</span><ul role="list">${g.questions.map((q) => `<li>${e(q)}</li>`).join('')}</ul></li>`).join('\n')}
+${ROADMAP.map((g) => `<li${g.stop ? ' class="rq-stop"' : ''}><span class="mono fs-13 c-amber-bright">${e(g.when)}</span><h3>${e(g.title)}</h3><span class="d-flex wrap gap-6"><span class="rq-chip">${e(g.impact)}</span>${g.stop ? '<span class="rq-chip rq-chip-stop">Stop-rule check</span>' : ''}</span>${g.why ? `<p class="rq-why"><b>Why it matters:</b> ${e(g.why)}</p>` : ''}<ul role="list">${g.questions.map((q) => `<li>${e(q)}</li>`).join('')}</ul></li>`).join('\n')}
 </ol>
 <a href="design.html" class="as-start fs-16 fw-600 d-iflex ai-center gap-6 td-none c-teal-bright">The architecture these findings shaped ${icon('arrowRight', 14)}</a>
 </div>

@@ -11,5 +11,7 @@ export const EV = {
 };
 
 export const tag = (k) => `<span class="ev ev-${k}" title="${e(EV[k][1])}">${EV[k][0]}</span>`;
+// A short qualifier beside the tags, such as where a measurement was taken.
+export const note = (text) => `<span class="ev ev-note">${e(text)}</span>`;
 export const f = (id) => `<a class="ev-f" href="findings.html#${id.toLowerCase()}" aria-label="Finding ${id}">${id}</a>`;
 export const cite = (...ids) => ids.map(f).join(' ');

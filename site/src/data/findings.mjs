@@ -3,7 +3,8 @@
 
 // The site's rendering of docs/findings.md. That log is the record; when it changes, change this with it.
 // `fact` is what the host did when tested and stays as found; `so` follows the current design and may change.
-// `ev` is how the fact is known (keys of EV in ui/evidence.mjs), `how` qualifies it, `src` names the source.
+// `ev` is how the fact is known (keys of EV in ui/evidence.mjs), `qual` an optional chip beside the tags,
+// `how` qualifies it, `src` names the source.
 export const AREAS = ['Extension model', 'Canvas', 'Runtime and data', 'Agent and conversation'];
 
 const NOTES = 'https://github.com/danielscholl-osdu/osdu-spi-copilot/blob/main/docs/research.md';
@@ -25,7 +26,7 @@ export const FINDINGS = [
     so: "This is the tier SPI Watch uses.",
     how: "" },
   { id: "F8", stance: "Works", area: "Canvas", ev: ["obs", "insp"], src: ["probe", "bundle"],
-    title: "The canvas can wear the host’s theme",
+    title: "The canvas can inherit the host’s theme",
     fact: "The app’s theme variables reach the page only if it allows inline styles: 12 of 12 with, 0 of 12 without. A bundled skill lists all 305 variables.",
     so: "Keep the inline-style allowance. Dark mode is checked in build slice 3.",
     how: "Light mode only" },
@@ -50,8 +51,8 @@ export const FINDINGS = [
     so: "Sweeps use the engineer’s own sign-in.",
     how: "One machine" },
   { id: "F18", stance: "Works", area: "Agent and conversation", ev: ["obs"], src: ["probe"],
-    title: "Chat events reach the extension",
-    fact: "An extension can receive user and assistant message events.",
+    title: "Chat event names reach the extension",
+    fact: "User and assistant message events reached the extension. Only their names were checked, not their content.",
     so: "It subscribes to none and stores no chat.",
     how: "Event names only" },
   { id: "F19", stance: "Works", area: "Agent and conversation", ev: ["obs"], src: ["probe"],
@@ -80,8 +81,8 @@ export const FINDINGS = [
     so: "Save state at once and checkpoint sweeps area by area. Slice 0 checks this in the app.",
     how: "Documented for the CLI" },
   { id: "F6", stance: "Limit", area: "Extension model", ev: ["obs"], src: ["probe"],
-    title: "No background helper process",
-    fact: "An extension cannot start a standalone helper process with its own runtime.",
+    title: "No standalone helper daemon",
+    fact: "The app’s runtime refuses to run scripts directly, so an extension cannot start its own helper daemon.",
     so: "No daemon and no unattended collection. Short gh and glab calls are fine.",
     how: "" },
   { id: "F20", stance: "Limit", area: "Agent and conversation", ev: ["obs"], src: ["cli"],
@@ -111,11 +112,11 @@ export const FINDINGS = [
     how: "Two runs" },
   { id: "F9", stance: "Measured", area: "Canvas", ev: ["obs"], src: ["probe"],
     title: "The narrowest panel width is unknown",
-    fact: "Panel widths of 791 to 924 px were seen. The narrowest the app allows is unknown.",
+    fact: "Panel widths of 791 to 924 CSS px were seen at 1.5× display scale. The narrowest the app allows is unknown.",
     so: "Design for 372 px docked, with 360 px as the floor.",
-    how: "At 1.5× scale" },
+    how: "" },
   { id: "F10", stance: "Measured", area: "Canvas", ev: ["obs", "doc"], src: ["probe", "sdk"],
-    title: "Agent actions on the canvas can take a minute",
+    title: "Agent canvas actions took 3 to 60 seconds",
     fact: "Agent actions on the canvas returned after 3, 8, 31 and 60 s. The SDK documents tighter limits when the host isolates canvas failures: 30 s to open, 5 s per action.",
     so: "SPI Watch keeps its own ceilings: 1 s to open, 2 s per action.",
     how: "One build" },
@@ -124,12 +125,12 @@ export const FINDINGS = [
     fact: "Validating a 2.4 MB snapshot took 235 to 294 ms.",
     so: "Validate once per sweep, not on every read.",
     how: "" },
-  { id: "F15", stance: "Measured", area: "Runtime and data", ev: ["unv"], src: ["bench"],
+  { id: "F15", stance: "Measured", area: "Runtime and data", ev: ["unv"], qual: "Measured off-host", src: ["bench"],
     title: "Loading a snapshot was fast off-host",
     fact: "Reading and parsing a 2.5 MB snapshot took 15 to 25 ms.",
     so: "Load stored snapshots on the main thread, and measure again inside the app.",
     how: "Measured outside the app on Node 26; the app runs Node 24" },
-  { id: "F24", stance: "Measured", area: "Runtime and data", ev: ["unv"], src: ["spicode"],
+  { id: "F24", stance: "Measured", area: "Runtime and data", ev: ["unv"], qual: "Measured off-host", src: ["spicode"],
     title: "Sweeps took 43 seconds to 12 minutes",
     fact: "Thirteen sweeps in SPI Code, the earlier desktop tool, took 43 to 718 s, with a median of about 110 s.",
     so: "A sweep is a recoverable job with checkpoints, not one request.",
@@ -141,7 +142,7 @@ export const FINDINGS = [
     how: "Accepted only" },
   { id: "F25", stance: "Unproven", area: "Agent and conversation", ev: ["insp", "unv"], src: ["types", "bundle"],
     title: "Attachments can be staged for the next message",
-    fact: "The runtime can stage attachments for the user’s next message. First-party Excel does this.",
+    fact: "The SDK defines a call that stages attachments for the user’s next message, and first-party Excel uses it. We have not run it ourselves.",
     so: "It is one of the three ways of sending tried at slice 6; the host may reject another.",
     how: "In the SDK types and the app bundle" },
 ];
@@ -159,7 +160,8 @@ export const ROADMAP = [
     "How long a sweep takes inside the host, and how much GraphQL budget it uses",
     "Dark mode and the narrowest panel width",
   ] },
-  { when: "Slice 6", title: "Sending into the chat", impact: "Core experience", stop: true, questions: [
+  { when: "Slice 6", title: "Sending into the chat", impact: "Core experience", stop: true,
+    why: "Bringing evidence into the chat is the heart of SPI Watch. If no way of sending works, and copying fails too, the build stops.", questions: [
     "How each way of sending appears, and whether the model uses the evidence",
   ] },
   { when: "Slice 9", title: "Extra agent features", impact: "Added capability", questions: [

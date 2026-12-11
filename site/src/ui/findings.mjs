@@ -1,7 +1,7 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { AREAS, FINDINGS, SOURCES } from '../data/findings.mjs';
-import { tag } from './evidence.mjs';
+import { note, tag } from './evidence.mjs';
 import { e } from './html.mjs';
 
 // The four things a finding can mean for someone building on the host.
@@ -69,7 +69,7 @@ const source = (key) => {
 
 function card(f) {
   return `<article id="${f.id.toLowerCase()}" class="finding finding-${f.stance.toLowerCase()}">
-<div class="fd-top"><span class="mono fs-12 c-muted">${e(f.id)} · ${e(f.area)}</span><span class="ev-row">${f.ev.map(tag).join('')}</span></div>
+<div class="fd-top"><span class="mono fs-12 c-muted">${e(f.id)} · ${e(f.area)}</span><span class="ev-row">${f.ev.map(tag).join('')}${f.qual ? note(f.qual) : ''}</span></div>
 <h4 class="fd-title">${e(f.title)}</h4>
 <p class="fd-fact">${e(f.fact)}</p>
 <p class="fd-so"><b>For SPI Watch:</b> ${e(f.so)}</p>
