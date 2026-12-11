@@ -334,7 +334,7 @@ What the tests aim at. A failing check is a bug or a finding, not a release gate
 | C2 | A missing or failed source never produces `0`, green or "No action needed". | L1, L3 | Planned |
 | C3 | A killed sweep loses at most the area in flight, never publishes a partial snapshot, and leaves the last reading intact. | L2 | Planned |
 | C4 | Only one process collects per profile; a process that lost its lease cannot write. | L2 | Planned |
-| C5 | On a steady reading (and after the canvas refreshes following a new publish), tool results and the canvas header show the same `SnapshotKey`; before refresh, follow-up reads against the prior key return `snapshot_changed`. | L2, L5 | Planned |
+| C5 | On a steady reading (and after the canvas refreshes following a new publish), tool results and the canvas show the same `SnapshotKey`; before refresh, follow-up reads against the prior key return `snapshot_changed`. | L2, L5 | Planned |
 | C6 | Reads against a different revision return `snapshot_changed`. | L2 | Planned |
 | C7 | Opening a card never sends; Ask Copilot is not an agent canvas action. | L2, L3 | Planned |
 | C8 | A context record carries its `SnapshotKey` and each source's observation time, and is never re-packed silently. | L2 | Planned |
