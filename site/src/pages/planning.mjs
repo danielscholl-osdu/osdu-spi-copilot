@@ -42,7 +42,7 @@ export function body() {
 <span class="ev-for c-copilot-deep">${icon('code', 13)}For agents · <a href="${REPO}/blob/main/docs/architecture.md#evidence-and-count-rules-carried-over-unchanged">architecture §5</a> and <a href="${REPO}/blob/main/docs/architecture.md#13-goal-1-scenarios-and-stop-rule">§13</a></span>
 <blockquote class="pl-quote">Show <code>0</code> only for an exact, supported zero, <code>1+</code> for a proven lower bound, <code>?</code> otherwise.</blockquote>
 <blockquote class="pl-quote">A missing source never becomes zero, green or reassurance.</blockquote>
-<div class="pl-quote"><b>Scenario S5, Missing source.</b> GitLab sign-in expired. Passes when Today shows <code>?</code> and the auth gap, never green or zero.</div>
+<div class="pl-quote"><b>Scenario S5, Missing source.</b> GitLab sign-in expired. Passes when the rail shows an amber <code>?</code> and Sources shows the auth gap, never green or zero.</div>
 <span class="c-soft fs-14">Rules and an acceptance scenario to test against.</span>
 </div>
 </div>

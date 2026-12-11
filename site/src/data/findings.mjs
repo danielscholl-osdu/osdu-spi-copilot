@@ -98,7 +98,7 @@ export const FINDINGS = [
   { id: "F22", stance: "Limit", area: "Extension model", ev: ["doc", "unv"], src: ["sdk"],
     title: "An unknown manifest field forces an eager start",
     fact: "An unknown field in the extension’s manifest produces a diagnostic and forces an eager start.",
-    so: "Keep the manifest to known fields. A diagnostic fails the slice 0 lazy-start probe.",
+    so: "Keep the manifest to known fields. A diagnostic fails the slice 0 defer probe.",
     how: "" },
   { id: "F23", stance: "Limit", area: "Extension model", ev: ["doc", "unv"], src: ["sdk"],
     title: "The host strips GITHUB_TOKEN",
@@ -138,12 +138,12 @@ export const FINDINGS = [
   { id: "F17", stance: "Unproven", area: "Agent and conversation", ev: ["obs", "unv"], src: ["probe"],
     title: "The host accepted one send request",
     fact: "The host accepted one plain message. Whether and how it appeared in the chat is unknown.",
-    so: "A slice 3 test tries three ways of sending; slice 6 builds the one that works.",
+    so: "A slice 0 test tries three ways of sending; slice 6 builds the one that works.",
     how: "Accepted only" },
   { id: "F25", stance: "Unproven", area: "Agent and conversation", ev: ["insp", "unv"], src: ["types", "bundle"],
     title: "Attachments can be staged for the next message",
     fact: "The SDK defines a call that stages attachments for the user’s next message, and first-party Excel uses it. We have not run it ourselves.",
-    so: "It is one of the three ways of sending tried at slice 3; the host may reject another.",
+    so: "It is one of the three ways of sending tried at slice 0; the host may reject another.",
     how: "In the SDK types and the app bundle" },
 ];
 
@@ -153,17 +153,17 @@ export const ROADMAP = [
   { when: "Slice 0", title: "Process lifecycle", impact: "Feasibility", stop: true, questions: [
     "Whether clearing a conversation changes its session ID, and how many saved areas of a sweep survive",
     "What happens to a background conversation’s process, and whether two conversations run two processes",
-    "Whether the manifest accepts a lazy-start hint without a diagnostic",
+    "Whether the manifest accepts a per-tool defer setting without a diagnostic",
     "What the tool definitions cost per conversation",
     "What a restart does to a GitHub read in progress",
+  ] },
+  { when: "Slices 0 and 6", title: "Sending into the chat", impact: "Core experience", stop: true,
+    why: "Bringing evidence into the chat is the heart of SPI Watch. If no way of sending works, and copying fails too, the build stops.", questions: [
+    "How each way of sending appears, and whether the model uses the evidence",
   ] },
   { when: "Slices 2 and 3", title: "Runtime and fit", impact: "Performance and design", questions: [
     "How long a sweep takes inside the host, and how much GraphQL budget it uses",
     "Dark mode and the narrowest panel width",
-  ] },
-  { when: "Slices 3 and 6", title: "Sending into the chat", impact: "Core experience", stop: true,
-    why: "Bringing evidence into the chat is the heart of SPI Watch. If no way of sending works, and copying fails too, the build stops.", questions: [
-    "How each way of sending appears, and whether the model uses the evidence",
   ] },
   { when: "Slice 9", title: "Extra agent features", impact: "Added capability", questions: [
     "Whether session-start context reaches the model",

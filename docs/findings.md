@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. Living log; IDs F1 onward are stable |
-| Last verified | 7 December 2026 |
+| Last verified | 10 December 2026 |
 | Process-governing | No |
 | Read when | You need evidence for a host behavior, or you have a new one to record |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -59,7 +59,7 @@ Start with the tables below for what is already known (distilled from our pre-im
 
 | # | Finding | How established | Source | Consequence |
 |---|---|---|---|---|
-| F17 | One plain `session.send` was admitted; where and how it appeared is unknown | Observed (admission only) | Host probe ([research.md](research.md)) | The slice 3 handoff spike tries three Send variants |
+| F17 | One plain `session.send` was admitted; where and how it appeared is unknown | Observed (admission only) | Host probe ([research.md](research.md)) | The slice 0 handoff spike tries three Send variants |
 | F25 | `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, which the runtime stamps through `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`); that call stages attachments for the next user message (used by first-party Excel) | Inspected in SDK types and the app bundle; not yet observed | SDK types + bundle ([research.md](research.md)) | Send variant C; variant B may be rejected |
 | F18 | The extension receives `user.message` and `assistant.message` events | Observed (names only) | Host probe ([research.md](research.md)) | Product code subscribes to no events; never store chat content |
 | F19 | Canvas context `sessionId` equals the joined session's ID | Observed | Host probe ([research.md](research.md)) | "This conversation" is well defined for Send |
@@ -69,7 +69,7 @@ Start with the tables below for what is already known (distilled from our pre-im
 
 | Question | Planned in |
 |---|---|
-| How each Send variant appears, and whether the model uses the evidence | Slice 3 handoff spike; confirmed at slice 6 |
+| How each Send variant appears, and whether the model uses the evidence | Slice 0 handoff spike; confirmed at slice 6 |
 | What a kill does to a `gh` read in progress | Slice 0 checkpoint |
 | Whether `/clear` changes `sessionId`, and how many sweep checkpoints survive it | Slice 0 checkpoint |
 | What happens to a background conversation's process; whether two conversations run two processes | Slice 0 checkpoint |
@@ -77,7 +77,7 @@ Start with the tables below for what is already known (distilled from our pre-im
 | Whether `extension.json` accepts `defer` with no diagnostic | Slice 0 checkpoint |
 | Whether slash commands and `defineWorkflow` work from a user-scoped extension | Slice 9 |
 | What the tool definitions cost per conversation | Slice 0 checkpoint |
-| Sweep duration and GraphQL cost inside the host | Slices 2 and 3 |
+| Sweep duration and GraphQL cost inside the host | Slices 2 and 3 (GitHub areas only until slice 7) |
 | Dark mode and narrowest width | Slice 3 |
 | macOS host parity for Windows-observed behaviors | Follow-up after Windows host checks |
 | Private-marketplace plugin install and `strictPluginOnlyCustomization` | Optional distribution follow-up |

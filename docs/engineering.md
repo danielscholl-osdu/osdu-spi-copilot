@@ -44,7 +44,7 @@ Additions to `docs/architecture.md` §8.
 |---|---|---|
 | E14 | Routes are one declared table: method, path, class (shell, exchange, authenticated read, authenticated write), body schema, handler. No `if` chain, no per-route opt-out flags. Counter-example: `ado:canvas-server.mjs:4921-5370` | L2 gate table is generated from the route table; a route with no row cannot exist |
 | E15 | The gate runs first, before routing, on every request including the shell and static files | L2 gate table |
-| E16 | No route returns a secret. The capability arrives only in the URL fragment. Counter-example: `GET /api/config` returning the nonce, `ado:canvas-server.mjs:4923-4936` | L2 |
+| E16 | No route returns the canvas capability. It arrives only in the URL fragment; the token exchange checks it and returns an in-memory bearer, which no other route returns. Counter-example: `GET /api/config` returning the nonce, `ado:canvas-server.mjs:4923-4936` | L2 |
 | E17 | No secret in a query string | L0 scan; review |
 | E18 | Secrets compare with `crypto.timingSafeEqual`, through one helper in `packages/extension` | L0 scan for `===`/`!==` on token variables; review |
 | E19 | Read the body with a running byte count; over the cap answer 413 and destroy the socket. Pattern: `ac:extensions/sentry-triage/server.mjs:11-40` | L2 gate table (oversize row) |
@@ -68,6 +68,7 @@ One error class with a stable `code`. The HTTP layer maps code to status in one 
 | `payload_too_large` | 413 |
 | `unsupported_media_type` | 415 |
 | `extension_busy` | 503 |
+| `store_busy` | 503 |
 | `internal` | 500 |
 
 Tool handlers return `{ textResultForLlm, resultType: "failure" }` with the code; they never throw (`docs/research.md` §4.1).
@@ -81,8 +82,8 @@ React, built by Vite (architecture, Decisions).
 | E25 | Remote text reaches the DOM as text. `dangerouslySetInnerHTML` and `innerHTML` are banned in `packages/renderer` | L0 scan |
 | E26 | Components never call `fetch`. One wrapper adds the bearer, parses, and maps error codes to UI states. Pattern: `ado:ui/app.mjs:161-185` | L0 scan for `fetch(` outside the wrapper |
 | E27 | The reading and failure states in `docs/visual-design.md` §7 are members of one reducer's state union, each rendered with `role="status"` or a live region | L1 reducer tests; L3 axe |
-| E28 | Every color is a host token. Fallbacks are defined once, in one `:where(:root)` block, for light and dark. No hex value outside that block. Counter-example: a light-only fallback repeated 344 times in `ado:ui/styles.css` | L0 scan for hex outside the token block |
-| E29 | Use only token names in the host theme contract (`testkit` theme fixtures carry the list). Never chain two token families. Counter-example: `ado:ui/styles.css:22` | L0 scan against the fixture list |
+| E28 | Every neutral color is a host token; status colors are SPI-owned tokens ([visual design §4](visual-design.md#semantic-color)). Fallbacks and status tokens are defined once, in one `:where(:root)` block, for light and dark. No hex value outside that block. Counter-example: a light-only fallback repeated 344 times in `ado:ui/styles.css` | L0 scan for hex outside the token block |
+| E29 | Use only token names in the host theme contract (`testkit` theme fixtures carry the list), plus the SPI status tokens declared in the E28 block. Never chain two token families. Counter-example: `ado:ui/styles.css:22` | L0 scan against the fixture list |
 | E30 | Container queries for layout, `prefers-reduced-motion` on every animation, `:focus-visible` on every control | L3 |
 | E31 | The build id is visible in Sources | L3 |
 | E32 | No in-canvas log panel. `spi_watch_diagnostics` is the one evidence channel | Review |
@@ -141,7 +142,7 @@ Every workflow file:
 - No secrets in `check.yml`. A job that needs one is a separate workflow with its own review.
 - No pull-request comment bots: the factory lands without pull requests, and bead evidence is the run id.
 
-A runtime canary (Copilot CLI in CI under an isolated `COPILOT_HOME`) is not planned until a slice 0 spike shows the CLI loads an extension with no sign-in and no premium request. Until then L4 stays local.
+A runtime canary (Copilot CLI in CI under an isolated `COPILOT_HOME`) is not planned until a spike (not yet scheduled) shows the CLI loads an extension with no sign-in and no premium request. Until then L4 stays local.
 
 ## 6. Package AGENTS.md
 

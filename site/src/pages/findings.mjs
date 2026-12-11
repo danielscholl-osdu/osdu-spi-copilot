@@ -1,6 +1,8 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { FINDINGS, OPEN_COUNT, ROADMAP } from '../data/findings.mjs';
+
+const FOLLOW_UPS = ROADMAP.filter((g) => g.when === 'Follow-up').reduce((n, g) => n + g.questions.length, 0);
 import { cite, f, note, tag } from '../ui/evidence.mjs';
 import { count, initial, render } from '../ui/findings.mjs';
 import { e } from '../ui/html.mjs';
@@ -9,7 +11,7 @@ import { icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'findings',
   title: 'Findings',
-  description: 'The engineering evidence behind SPI Watch: 25 findings on how extensions behave in the GitHub Copilot app, how each one is known, the experiments that shaped the design, and the eleven questions still to test.',
+  description: 'The engineering evidence behind SPI Watch: 25 findings on how extensions behave in the GitHub Copilot app, how each one is known, the experiments that shaped the design, and the questions still to test.',
   demos: ['findings'],
 };
 
@@ -115,7 +117,7 @@ ${render(initial)}
 <div class="d-flex col gap-10">
 ${eyebrow(`The research roadmap · ${OPEN_COUNT} open questions`, 'c-teal-bright')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">What we still need to establish</h2>
-<p class="m-0 c-mist-2">SPI Watch is built in slices 0 to 10. Nine questions are tested in the slice that first depends on them; two are follow-ups.</p>
+<p class="m-0 c-mist-2">SPI Watch is built in slices 0 to 10. ${OPEN_COUNT - FOLLOW_UPS} questions are tested in the slice that first depends on them; ${FOLLOW_UPS} are follow-ups.</p>
 </div>
 <div class="rq-gate">
 ${eyebrow('The next checkpoint · Slice 0', 'c-amber-bright')}

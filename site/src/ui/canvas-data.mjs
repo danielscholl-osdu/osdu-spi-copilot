@@ -255,7 +255,7 @@ const calm = {
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '3', 'open', ''], ['Dependabot', '4', 'open', ''], ['Other PRs', '0', 'open', '']] },
   },
   env: {
-    version: 'v0.35.10', state: 'Ready', tone: 'ok', line: 'Hold cleared Sat 10:20 · 7 runs since', nowMin: 9 * 60 + 58,
+    version: 'v0.35.10', state: 'Idle', tone: 'ok', line: 'Hold cleared Sat 10:20 · 7 runs since', nowMin: 9 * 60 + 58,
     lanes: [
       ['Hold', [['y09:58', 'y10:20', 'hold', 'Held for Refresh v0.35.10']]],
       ['Refresh', [['y10:02', 'y10:20', '', 'Refresh v0.35.10, green']]],
@@ -315,7 +315,7 @@ const partial = {
   gap: 'GitLab and Dependabot PRs not read', gapCount: 2,
   missed: ['Upstream MRs', 'Upstream commits', 'Dependabot PRs'],
   missedWhy: { GitLab: 'Timed out after 30s.', GitHub: 'Dependabot PRs hit the rate limit.' },
-  flow: { ...calm.flow, up: ['?', 'not read', 'ok'], main: ['?', 'passing, one count not read', 'ok'] },
+  flow: { ...calm.flow, up: ['?', 'not read', ''], main: ['?', 'passing, one count not read', 'ok'] },
   readout: {
     ...calm.readout,
     up: { cells: [['Open', '?', 'not read', 'warn'], ['Queued', '?', 'not read', 'warn'], ['Synced', '5', '14 days', '']] },

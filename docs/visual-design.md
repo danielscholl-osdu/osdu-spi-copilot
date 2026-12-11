@@ -127,7 +127,7 @@ The canvas never says *sweep*. It says **Refresh**, **read** and **Sources**. St
 
 ### Rail
 
-- A tile's color is its station's state. A badge appears only when there is something to count. **Env** shows `!` when held. A station with an unread source keeps its last known color and shows an amber `?`.
+- A tile's color is its station's state. A badge appears only when there is something to count. **Env** shows `!` when held. A station with an unread source turns neutral and shows an amber `?`, never green (C2); its last known state stays in the readout. A station whose areas are not in this build is neutral with no `?`.
 - Pressing a tile opens a readout under the tiles, joined to its tile by a notch. Pressing it again closes it. There is no close button.
 - Readouts are short:
 
@@ -167,7 +167,7 @@ Upstream is the one station whose items are not decisions, so they do not belong
 ### Inbox
 
 - Three groups, in this order: **Blocked** (red edge), **To do** (amber edge), **Later** (grey edge). They look and fold the same, and all start open. A group with nothing in it is absent.
-- There is no headline, no summary count and no "all clear" line. An empty Inbox under five green tiles is the calm state.
+- There is no headline, no summary count and no "all clear" line. An Inbox with only **Later** under green tiles is the calm state.
 - **One card is one decision.** A card shows where, what, one line of detail, a status word and an age.
 - **The same cause across forks stacks into one card.** A closed stack names its cause. Opened, it lists each fork with its own ask.
 - Every card opens in place to show one sentence, its evidence lines, its pull request links and **Ask Copilot**. A stack offers **Ask Copilot about all N**.
@@ -185,7 +185,7 @@ An event log, newest first, grouped **Today** and **Yesterday**. One line per ev
 
 ### Sources
 
-Opened from the time chip. It lists each source (GitHub, Environment, GitLab) with the areas read from it, one mark per area: read, not read, reading or waiting. A source that failed says why in one line. **Refresh** lives here and nowhere else. If Q8 adds timed reads, the heading also shows when the next one is due.
+Opened from the time chip. It lists each source (GitHub, Environment, GitLab) with the areas read from it, one mark per area: read, not read, reading or waiting. A source that failed says why in one line. An area whose collector is not in this build is listed as *not in this build*, never as missed. **Refresh** lives here and nowhere else. If Q8 adds timed reads, the heading also shows when the next one is due.
 
 ### Links
 
@@ -196,8 +196,8 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 **Ask Copilot** turns a card into a grounded question in the adjacent chat. It carries the Copilot mark and sits at the bottom right of an opened card.
 
 1. **Press.** The canvas packs the card's evidence against the current reading and writes the question for that card. A stack asks about one fork or about all of them.
-2. **Hand off.** The question and its evidence go to the conversation that owns this canvas, always as a normal user message, never `source: "system"`. Whether that is a direct send or a staged composer is settled by the slice 3 handoff spike.
-3. **Report.** The button shows **Accepted** once the host admits the message. Admission is not proof the message appears in the chat, so the button says **In the chat** only if the slice 3 spike or the slice 6 checkpoint finds a host signal that confirms it. A timeout shows **Delivery unknown** with no automatic retry.
+2. **Hand off.** The question and its evidence go to the conversation that owns this canvas, always as a normal user message, never `source: "system"`. Whether that is a direct send or a staged composer is settled by the slice 0 handoff spike.
+3. **Report.** The button shows **Accepted** once the host admits the message. Admission is not proof the message appears in the chat, so the button says **In the chat** only if the slice 0 spike or the slice 6 checkpoint finds a host signal that confirms it. A timeout shows **Delivery unknown** with no automatic retry.
 
 - **Human-only trigger.** Opening a card never sends anything. Ask Copilot is a human button, never an agent canvas action.
 - **Editing happens in the chat.** The canvas has no question editor and keeps no drafts.
@@ -214,7 +214,7 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 | ST2 | **First read** | Sources is shown by default with per-area progress. The tiles are grey with no numbers, the tabs are greyed, and one line says the Inbox opens when the read finishes. |
 | ST3 | **Reading (with a prior reading)** | The last reading stays visible and usable. The chip shows progress (*5 of 11*). Nothing updates until the whole read commits. |
 | ST4 | **Partly read** | One amber line at the top of the Inbox names what was missed and opens Sources. The chip is amber with ⚠. Every unread value shows `?`. A card that rests on an unread source stays, marked **Unknown**, with the count last seen. Blocked stays exact when its facts come from a source that was read. |
-| ST5 | **Calm** | Five green tiles, no badges, and only **Later** in the Inbox. Green requires every needed source read and current. |
+| ST5 | **Calm** | Green tiles, no badges, and only **Later** in the Inbox. Green requires every needed source read and current. Tiles whose areas are not in this build stay neutral and do not block calm. |
 | ST6 | **Stale** | The chip shows the real age of the reading; age never resets on rerender. |
 | ST7 | **Offline** | Keep the saved reading visible and disable **Refresh**. Disconnection never clears a `?` or turns an unknown into a number. |
 | ST8 | **Source auth gap** | Sources names the failing CLI or host (for example an expired `glab` sign-in). Healthy sources are unaffected. |
