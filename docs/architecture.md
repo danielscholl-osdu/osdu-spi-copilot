@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Partly stale. Sections with a **Stale** note still describe the earlier five-view canvas with drafts. The current canvas spec is [visual design](visual-design.md) and wins on any conflict. Everything else is current. No product code yet |
-| Last verified | 7 December 2026 |
+| Status | Current. The canvas spec is [visual design](visual-design.md) and wins on any conflict about the canvas. No product code yet |
+| Last verified | 10 December 2026 |
 | Process-governing | No |
 | Read when | Building or reviewing the extension, collector, store, tools, loopback server or Send |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -38,8 +38,8 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | D5 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | D6 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
 | D7 | Renderer | **React, built by Vite, written fresh for the canvas in [visual design](visual-design.md)**. From spi-code's views only `store/watch.ts` is copied | Snapshots arrive while the operator reads, and React redraws from state without losing focus or scroll. Text reaches the DOM as text by default. It is the UI code the factory's builders and reviewers know best. Hand-built DOM (the public Azure DevOps plugin) grows into one large file with module state; an HTML string redrawn on each update (the site's canvas study) resets focus and needs hand escaping. The rail and tabs replaced the views a copy would bring |
-| D8 | Hand-off | **Native Send**, with the variant chosen at the slice 6 checkpoint, plus Copy as fallback. Never `source: "system"` | A question the operator reviewed is a user message |
-| D9 | Drafts (**stale**: the canvas keeps no drafts, [visual design §6](visual-design.md#6-ask-copilot)) | **One draft per (profile, subject)**, not per conversation | Extensions reload on `/clear` and when the foreground session changes. The ADO extension and the official samples key state by object, not conversation |
+| D8 | Hand-off | **Ask Copilot** sends through native Send, with the variant chosen at the slice 6 checkpoint, and Copy as the fallback. Never `source: "system"` | The operator pressed the button, so the question is a user message |
+| D9 | Question editing | **In the chat.** The canvas has no question editor and keeps no drafts | One conversation, not two. Extensions reload on `/clear` and when the foreground session changes, so canvas-side text would need its own durability for no gain |
 | D10 | Writes to programs | **None.** Read-only commands from an exact allowlist (§3) | Writes are out of scope for the experiment |
 | D11 | Distribution | Install script to `~/.copilot/extensions/`. A plugin package is optional, later | The experiment runs on developer machines |
 
@@ -98,7 +98,7 @@ flowchart TB
 |---|---|---|
 | `domain` | Copied and pruned from spi-code `contracts` and `core`: schemas, model, readings, brief, inspect, evidence, count rules | No |
 | `collect` | Copied collectors, sweep, GraphQL budget, exec redaction. No `act` | No |
-| `store` | SQLite access, migrations, leases, sweep checkpoints, snapshots, drafts | No |
+| `store` | SQLite access, migrations, leases, sweep checkpoints, snapshots, context records | No |
 | `extension` | `joinSession`, tools, canvas, commands, Send, loopback server | Yes |
 | `renderer` | The canvas and the copied watch store, React, built by Vite | Browser only |
 | `testkit` | Fake SDK, dev host, recorded exec replay, theme fixtures (tests only, never bundled in `extension.mjs`) | Fake only |
@@ -137,10 +137,9 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 
 ### Sweeps
 
-> **Stale:** the **When** bullet. Whether reads run on a timer is open (Q8). The canvas never says *sweep*: its one control is **Refresh** in Sources ([visual design §5](visual-design.md#sources)). Code and tool names are undecided.
-
 - **What runs.** The copied collectors cover spi-code's 11 areas: `fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `upstream`, `radar`, `template`, `auth`, `security`. Release notes are a separate cache with their own cadence, not an area.
-- **When.** On request (canvas button, `/spi sweep`, or the `spi_sweep` tool), and while an SPI Watch canvas is open. The interval is 5 minutes or twice the last full sweep's duration, whichever is longer. A sweep never starts while one is running. GitLab and security keep spi-code's 30-minute cadence; release notes keep 60 minutes.
+- **When.** On request: **Refresh** in the canvas's Sources ([visual design §5](visual-design.md#sources)), `/spi sweep`, or the `spi_sweep` tool. A sweep never starts while one is running. Whether reads also run on a timer while a canvas is open is open (Q8). If they do, start from spi-code's cadence: 5 minutes or twice the last full sweep's duration, whichever is longer; GitLab and security every 30 minutes; release notes every 60 minutes.
+- **Names.** The canvas never says *sweep*; it says *read*. Whether code and tool names follow is open (Q10).
 - **Who.** One collector per profile, chosen by a lease in the store (copied `leases.ts`: owner, fence, expiry), renewed during the sweep. A process that loses its lease cannot write.
 - **Job, not call.** A sweep cannot fit a 2 s tool budget. `spi_sweep` and the button return a receipt at once; progress streams to the canvas.
 - **Checkpoint, then publish.**
@@ -177,8 +176,6 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 
 ## 4. Store
 
-> **Stale:** the `drafts` row. The canvas keeps no drafts ([visual design §6](visual-design.md#6-ask-copilot)).
-
 One SQLite database per user: `<copilot-home>/extension-data/spi-watch/spi-watch.db`.
 
 - **Connection:** copied `connect` plus the SHM retry. WAL, `synchronous = FULL`, `BEGIN IMMEDIATE` for every write, `busy_timeout` 250 ms on every connection. A host call that meets a busy store returns `store_busy` inside its budget. A collector checkpoint that meets a busy store retries with backoff outside the transaction, under its lease.
@@ -192,7 +189,6 @@ One SQLite database per user: `<copilot-home>/extension-data/spi-watch/spi-watch
 | `sweeps` | `sweepId` | `profileId`, fence, start, end, outcome, cost, calls |
 | `area_cache` | `profileId`, area | Last valid observation, last attempt, `sweepId` that wrote it |
 | `leases` | `profileId` | Collector owner, fence, expiry |
-| `drafts` | `profileId`, `subjectId` | `draftId`, `version`, question text, context record, `originSessionId`, `updatedAt` |
 | `context_records` | `id` | Immutable packed evidence with its `SnapshotKey` |
 | `conversations` | `sessionId` | Active profile, `lastActiveAt` |
 | `send_attempts` | request ID | Send receipt or uncertain outcome |
@@ -210,7 +206,7 @@ type SnapshotKey = {
 - Every tool result, canvas fetch and context record carries the `SnapshotKey`.
 - **Reconciling agent and canvas reads.** Top-level read tools such as `spi_brief` read the latest committed snapshot and return its `SnapshotKey`. Follow-up tools (`spi_inspect`, `spi_evidence`, `spi_pack_context`) take an `expectedKey` and return `snapshot_changed` on a mismatch, never answering silently from another revision. Because the extension process polls the store every 5 s and announces new keys over SSE, the canvas can trail a new publish by up to one 5 s poll; on mismatch (or when the canvas fetches the newer key), both sides reconcile explicitly by key rather than mixing two revisions.
 - **Renderer cursor.** The copied `store/watch.ts` installs a snapshot only if its cursor is higher than the last one (`watch.ts:253` in spi-code). The cursor is the store revision, so every process agrees on it. The renderer store resets on a profile or epoch change.
-- **No acknowledgement from agent reads.** Do not serve `view.acknowledge` to tools. Only a visible human action marks Today as seen. **Stale:** there is no Today view; the seen marker is the Activity dot ([visual design §5](visual-design.md#activity)).
+- **No acknowledgement from agent reads.** Do not serve `view.acknowledge` to tools. Only a visible human action clears the Activity dot ([visual design §5](visual-design.md#activity)).
 - **Change detection.** While a canvas is open its process polls the store every 5 s for the profile's latest revision. On change it fetches the full snapshot. There is no cross-process event bus.
 - **No event subscriptions.** Product code subscribes to no session events. A probe may subscribe to a named event and record its name and timing only.
 
@@ -227,7 +223,7 @@ A `subjectId` is the subject's kind plus its natural key, never a list position 
 | Upstream merge request | GitLab host + project path + IID |
 | Finding | its stable finding ID from the domain model |
 
-A draft whose subject is missing from the latest reading stays, marked "Not in the latest reading". **Stale:** the canvas keeps no drafts.
+A context record whose subject is missing from the latest reading keeps its own `SnapshotKey`, so the chat can tell which reading it came from.
 
 ### Evidence and count rules (carried over unchanged)
 
@@ -252,17 +248,15 @@ Native tools, declared in `extension.json` so they are listed before the process
 
 ### Boundary features to push
 
-> **Stale:** `/spi today` (no Today view), "prepares drafts" (no drafts) and "Ask about this" (now **Ask Copilot**, [visual design §6](visual-design.md#6-ask-copilot)). The Send variants table is current.
-
 Each starts as a probe in the slice that needs it. What works becomes a feature; what fails goes in the findings log.
 
 | Feature | SDK surface | SPI Watch use |
 |---|---|---|
-| Native Send | Three variants, below | "Ask about this" puts the reviewed question and its evidence into the conversation |
+| Native Send | Three variants, below | **Ask Copilot** puts the card's question and its evidence into the conversation |
 | Session-start brief | `onSessionStart` returning additional context. **Needs eager start** | New conversations start knowing today's SPI state. A separate, opt-in build; default off. Measure token cost and process cost |
-| Slash commands | `CommandDefinition` | `/spi today`, `/spi sweep`, `/spi ask <subject>` |
+| Slash commands | `CommandDefinition` | `/spi sweep`, `/spi ask <subject>` |
 | Dynamic Workflows | `defineWorkflow` | A multi-step investigation of one service across sources |
-| Canvas actions | `createCanvas` actions | The agent selects, expands and prepares drafts in the canvas (proven in host probe) |
+| Canvas actions | `createCanvas` actions | The agent selects and opens cards in the canvas (proven in host probe). Never Ask Copilot |
 
 **Send variants** (all with the default user source; never `source: "system"`):
 
@@ -274,28 +268,16 @@ Each starts as a probe in the slice that needs it. What works becomes a feature;
 
 The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever wins.
 
-## 7. Ask about this
+## 7. Ask Copilot
 
-> **Stale:** steps 2 and 4 and all of **Drafts**. Ask Copilot is one press, with no question editor, no drafts, no **Send as is** and no **Re-pack** ([visual design §6](visual-design.md#6-ask-copilot)). Still current: `spi_pack_context`, Send goes to the conversation whose canvas pressed it, a receipt means admitted, a timeout is unknown and never resent, Copy is the fallback, and Send is never an agent canvas action.
+The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This section is the system side.
 
-1. The operator (or the agent, through a canvas action) prepares a subject. `spi_pack_context` checks the key, captures bounded evidence and stores an immutable context record.
-2. The canvas shows scope, evidence age, omissions and the editable question.
-3. The operator chooses **Send** or **Copy**.
-   - **Send** goes to the conversation whose canvas the button is in, using the chosen variant. A draft created in conversation A and sent from B's canvas goes to B; `originSessionId` only records A. A receipt means admitted, not answered. A timeout is unknown, not failed, and is never resent automatically.
-   - **Copy** puts the exact visible text on the clipboard and claims nothing about delivery.
-4. **Stale context.** If a newer reading exists than the one in the context record, Send shows "Evidence from {swept time}; a newer reading is available" and offers **Send as is** or **Re-pack**. Re-pack replaces the evidence and leaves the question text alone. Nothing is re-packed silently.
-5. Nothing is sent because a row was opened or because the agent asked. Send is a human control, not a canvas action.
-
-### Drafts
-
-> **Stale:** the whole subsection.
-
-- One draft per (profile, subject). The canvas lists open drafts.
-- Prepare never replaces text the operator has edited. A newer reading shows "Another reading is available (swept …)" and leaves the draft alone.
-- Every save is a write conditional on `draftId` and `version`. A mismatch returns `draft_changed` and shows both versions.
-- Saves happen 500 ms after typing stops and on blur, Copy and Send. The editor shows **Saving…**, **Saved** or **Not saved: retry**. Only text shown as Saved survives a reload.
-- `originSessionId` records where a draft was created. It is provenance, not ownership.
-- The operator deletes a draft by hand. There is no automatic cleanup in the experiment.
+1. **Press.** The operator presses **Ask Copilot** on an opened card. `spi_pack_context` checks the key, captures bounded evidence for the subject and stores an immutable context record: the subject ID, the `SnapshotKey`, each source's observation time, the evidence rows, what is missing or failed, and the question for that card.
+2. **Hand off.** Send goes to the conversation whose canvas the button is in, using the chosen variant (§6), as a user message.
+3. **Report.** A receipt means admitted: the button shows **Accepted**, which is not proof the message appears in the chat or that the model used it. **In the chat** is shown only if the slice 6 checkpoint finds a host signal that confirms it. A timeout is unknown, not failed: the button shows **Delivery unknown**, and nothing is resent automatically.
+4. **Fallback.** If the host cannot accept the message, the card offers **Copy**, which puts the exact text on the clipboard and claims nothing about delivery.
+5. **Human only.** Nothing is sent because a card was opened or because the agent asked. Ask Copilot is a human control, never a canvas action.
+6. **Older evidence.** The context record names its reading. If a newer reading exists, the evidence still says which one it came from; nothing is re-packed silently.
 
 ## 8. Canvas and transport
 
@@ -330,7 +312,7 @@ The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever w
 - MCP, other clients, unattended collection, a helper process.
 - Any runtime, build or data link to spi-code.
 - Marketplace rollout and enterprise policy, beyond a note in the findings log.
-- Store recovery, schema changes under a running process, automatic draft cleanup.
+- Store recovery, schema changes under a running process.
 
 ## 11. Recovery
 
@@ -339,7 +321,6 @@ The slice 6 checkpoint picks the variant. Copy stays as the fallback whichever w
 | Extension reload or app restart | New process opens the store and serves the latest published reading. The canvas reopens and fetches in full |
 | Process killed mid-sweep | Checkpointed areas kept. The lease expires; the next holder resumes the sweep if it's under 15 minutes old |
 | Area fails during a sweep | Last valid observation kept, failed attempt recorded, shown at that source |
-| Two writers on one draft (**stale**: no drafts) | `draft_changed`; both versions shown |
 | Newer or damaged store | Refused with the file path. No reset |
 | Loopback stream drops | Two retries over about 3 s, then "Connection to SPI Watch lost: reopen SPI Watch". Copy still works from what is on screen |
 
@@ -355,9 +336,9 @@ What the tests aim at. A failing check is a bug or a finding, not a release gate
 | C4 | Only one process collects per profile; a process that lost its lease cannot write. | L2 | Planned |
 | C5 | On a steady reading (and after the canvas refreshes following a new publish), tool results and the canvas header show the same `SnapshotKey`; before refresh, follow-up reads against the prior key return `snapshot_changed`. | L2, L5 | Planned |
 | C6 | Reads against a different revision return `snapshot_changed`. | L2 | Planned |
-| C7 | An edited draft survives reload and app restart, and a concurrent writer gets `draft_changed`, never a silent overwrite. **Stale:** no drafts and no Re-pack ([visual design §6](visual-design.md#6-ask-copilot)) | L2 | Planned |
-| C8 | Prepare never overwrites edited text; Send never re-packs silently. **Stale:** no drafts and no Re-pack ([visual design §6](visual-design.md#6-ask-copilot)) | L2, L3 | Planned |
-| C9 | A Send receipt means admitted; an uncertain Send is not repeated. | L2, L5 | Planned |
+| C7 | Opening a card never sends; Ask Copilot is not an agent canvas action. | L2, L3 | Planned |
+| C8 | A context record carries its `SnapshotKey` and each source's observation time, and is never re-packed silently. | L2 | Planned |
+| C9 | A Send receipt shows **Accepted**, never **In the chat**, unless the host confirms delivery; an uncertain Send is not repeated. | L2, L5 | Planned |
 | C10 | Malformed or unauthorized loopback calls fail before any data access. | L2 | Planned |
 | C11 | Every exec call matches an allowlist pattern; GraphQL mutations are refused for both CLIs. | L0, L1 | Planned |
 | C12 | No token, chat content or canvas URL appears in the store, logs, diagnostics or tool results. | L2 | Planned |
@@ -366,17 +347,15 @@ What the tests aim at. A failing check is a bug or a finding, not a release gate
 
 ## 13. Goal 1: scenarios and stop rule
 
-> **Stale:** S1 and S5 say *Today*. Read it as the Inbox and the rail ([visual design §2](visual-design.md#2-information-architecture)).
-
 Each scenario runs on a live reading in the app. Record **works**, **works with friction** or **fails**, the time taken, and whether Copilot used the evidence.
 
 | # | Scenario | Passes when |
 |---|---|---|
-| S1 | **Morning check.** Open SPI Watch | Today shows the stored reading within 1 s; the operator names the top item and its evidence age |
-| S2 | **Failing service.** From a red row: inspect → evidence → ask Copilot why | The question arrives with its evidence; Copilot's answer is grounded in it |
+| S1 | **Morning check.** Open SPI Watch | The rail and Inbox show the stored reading within 1 s; the operator names the top card and its evidence age |
+| S2 | **Failing service.** From a Blocked card: open it → read its evidence → Ask Copilot | The question arrives with its evidence; Copilot's answer is grounded in it |
 | S3 | **Upstream or ours?** A service waiting on an upstream change | Upstream shows stage and owner; the operator can say where the fix belongs |
 | S4 | **Agent first.** In a plain conversation, ask "what's blocked in SPI today?" | The agent calls `spi_brief`; its answer and the canvas cite the same `SnapshotKey` |
-| S5 | **Missing source.** GitLab sign-in expired | Today shows `?` and the auth gap, never green or zero |
+| S5 | **Missing source.** GitLab sign-in expired | The rail shows an amber `?` and Sources shows the auth gap, never green or zero |
 
 **Stop rule.** Stop building and go straight to the findings write-up when any of these hold. A stop is a result, not a failure.
 
@@ -417,4 +396,4 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 
 ---
 
-**Next:** [Visual and interaction design](visual-design.md) (screens, responsive breakpoints, host theming, **Ask about this**, failure states, and accessibility).
+**Next:** [Visual and interaction design](visual-design.md) (screens, responsive breakpoints, host theming, **Ask Copilot**, failure states, and accessibility).

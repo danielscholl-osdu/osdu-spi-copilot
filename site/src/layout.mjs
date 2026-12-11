@@ -10,7 +10,7 @@ export const ROADMAP = [
   { name: 'Plan & design', tag: 'Before the build', state: 'now', link: ['planning.html', 'How we plan'], detail: 'Define the product and plan the build. Our experiment: this site for people, specs for agents.' },
   { name: 'Test the platform', tag: 'Phase 1 · Slice 0', link: ['factory.html', 'How we build'], detail: 'Test whether a sweep-length job can resume after clearing or switching chats, then build the factory scripts.' },
   { name: 'Build the foundation', tag: 'Phase 2 · Slices 1–3', detail: 'Bring over the evidence model and take the first live reading.' },
-  { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'Today, Evidence, Service, Environment, Upstream, and the Copilot handoff.' },
+  { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'The rail and Inbox, Forks and Activity, Upstream, and the Copilot handoff.' },
   { name: 'Evaluate & publish', tag: 'Phase 4 · Slices 9–10', detail: "Try the remaining host features and publish what the app can and can't do." },
 ];
 const NOW = ROADMAP.find((p) => p.state === 'now');

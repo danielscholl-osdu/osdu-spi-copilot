@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Partly stale. The big picture item 3 and slices 4 to 8 in §5 still plan the earlier five-view canvas with drafts. The current canvas spec is [visual design](visual-design.md) and wins on any conflict. Everything else is current. Work is tracked in a private bead database ([§4](#4-work-tracking)). No product code yet |
-| Last verified | 7 December 2026 |
+| Status | Current. The canvas spec is [visual design](visual-design.md) and wins on any conflict about the canvas. Work is tracked in a private bead database ([§4](#4-work-tracking)). No product code yet |
+| Last verified | 10 December 2026 |
 | Process-governing | No |
 | Read when | Choosing a test layer, setting up the dev loop, pinning a version, or planning a slice |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -15,7 +15,7 @@
 **Build order at a glance ([§5](#5-slices)):**
 1. **Prove the host won't break the design first (Slice 0):** build the repo skeleton, fake-SDK dev host, CI, and a standalone process-model probe to verify whether multi-minute checkpointed sweeps survive `/clear` and session switches.
 2. **Port the core & take a live reading (Slices 1–3):** copy and prune the `spi-code` domain/collectors, wire up SQLite + per-area sweep checkpoints, run the first live sweep, and verify light/dark/narrow layout in the real Copilot app.
-3. **Build the operator experience (Slices 4–8, stale: see §5):** Today, Evidence, Service, Environment, **Ask about this** (settling the native **Send** variant at Slice 6), durable drafts, and Upstream/GitLab.
+3. **Build the operator experience (Slices 4–8):** the rail and Inbox, Forks and Activity, **Ask Copilot** (settling the native **Send** variant at Slice 6), the GitLab collector with the Upstream lists, and the remaining areas.
 4. **Push the host boundaries & write up the verdict (Slices 9–10):** probe session-start hooks, `/spi` commands, and Dynamic Workflows, then complete [findings.md](findings.md).
 
 **Weight.** This is an experiment, not a production release: one CI platform (`windows-latest`), no soak runs, no pixel-diff baselines, and no release gates. Architecture [§12](architecture.md#12-checks) guides the tests; [§13](architecture.md#13-goal-1-scenarios-and-stop-rule) (scenarios and stop rule) decides whether to keep going.
@@ -42,7 +42,7 @@ Verified on one Windows machine (Copilot CLI 1.0.120, app runtime 1.0.119-3). Ch
 |---|---|---|---|
 | **L0 static** | Biome, `tsc -b`, source scans, manifest check | Every change | Any `session.on` in product code; `child_process` outside the exec adapter; a command outside the allowlist patterns; `extension.json` drifting from registered tools; SDK bundled by mistake; an import of anything outside this repository |
 | **L1 unit** | vitest (`node`; `happy-dom` for components) | Every change | Golden fixtures, count rules, packing, key comparison, `subjectId` derivation, allowlist matching, GraphQL query-only check, typed errors, renderer reducers |
-| **L2 integration** | vitest driving the **built** `extension.mjs` under the fake SDK; real `node:sqlite` files; child processes; **recorded exec** replaying captured `gh`/`glab` output | Every change | Collectors against recorded output, per-area checkpoints, kill mid-sweep and resume, lease fencing, two-process store contention, conditional draft writes and stale-context Send (both stale: no drafts, no Re-pack), loopback authorization, budgets, event privacy |
+| **L2 integration** | vitest driving the **built** `extension.mjs` under the fake SDK; real `node:sqlite` files; child processes; **recorded exec** replaying captured `gh`/`glab` output | Every change | Collectors against recorded output, per-area checkpoints, kill mid-sweep and resume, lease fencing, two-process store contention, context records and Send outcomes, loopback authorization, budgets, event privacy |
 | **L3 browser** | Playwright on system Edge and WebKit, `@axe-core/playwright` | Every change | Layout at 360 px, 372 px and full screen ([visual design §3](visual-design.md#3-layout-and-responsive-behavior)), both themes, 200% zoom, keyboard paths, live regions, disconnect banner, clipboard payload, CSP violations. Screenshots are saved for a person to look at, not compared to baselines |
 | **L4 headless runtime** | `copilot -p` with JSONL output | On runtime upgrades; at most 3 prompts | Bundle loads, tools answer with the published key, `node:sqlite` opens the store, `spi_sweep` returns a receipt |
 | **L5 in-host agent** | The Copilot app's agent: `extensions_reload`, `open_canvas`, `invoke_canvas_action`, `spi_watch_diagnostics` | While changing host-facing code | Real theme and width, real `sessionId`, canvas actions, Send, commands, budgets in the host |
@@ -60,7 +60,7 @@ Verified on one Windows machine (Copilot CLI 1.0.120, app runtime 1.0.119-3). Ch
 packages/
   domain/       copied schemas, model, readings, brief, inspect, evidence
   collect/      copied collectors, sweep, GraphQL budget, exec port and redaction
-  store/        SQLite, migrations, leases, sweep checkpoints, snapshots, drafts
+  store/        SQLite, migrations, leases, sweep checkpoints, snapshots, context records
   extension/    joinSession, tools, canvas, commands, Send, loopback server
   renderer/     canvas and copied watch store; React; Vite
   testkit/      fake SDK, dev host, recorded exec, theme fixtures
@@ -176,7 +176,7 @@ The fake records what the extension registers. Nothing it shows is evidence abou
 - store path, schema version, epoch, each profile's latest `SnapshotKey`, lease holder;
 - last sweep: start, end, duration, GraphQL cost, calls, per-area outcome and time, whether it resumed;
 - per conversation: `sessionId`, first and last seen, process IDs;
-- draft metadata only (never text);
+- Send attempts: request ID and outcome only (never text);
 - the last 50 typed errors, timing percentiles against the architecture §8 budgets, subscribed event types (expected: none), child-process count (expected: zero outside a sweep);
 - the latest `run_self_check` result: theme attributes, resolved host variables, width, overflow, CSP violations.
 
@@ -207,8 +207,6 @@ Work moves through a small, bead-driven workflow scaled to a one-machine experim
 
 ## 5. Slices
 
-> **Stale:** slices 4 to 8 still plan Today, Evidence, Service, Environment, a review panel and durable drafts. The canvas is now a rail over Inbox, Forks and Activity, with one-press Ask Copilot and no drafts ([visual design](visual-design.md)). Slices 0 to 3, 9 and 10 are current.
-
 Each slice is an epic. It ends with a demonstration, green tests at the named layers, and new rows in the findings log.
 
 | # | Slice | Delivers | Proven at | Demonstration |
@@ -217,11 +215,11 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 | 1 | **Copied domain and store** | `domain` and `store` packages, the ADE replacements (architecture §2), golden fixtures, migrations, snapshot publish and read, read tools answering from a fixture snapshot | L1, L2 | A tool and the canvas header report the same key; golden tests green |
 | 2 | **First live reading** | Exec adapter and allowlist, consent screen, profile setup, GitHub collectors (`fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `template`, `security`, `auth`), lease, per-area checkpoints and resume, sweep job with progress, cadence from measured duration, recorded-exec tests | L0, L1, L2, live | `pnpm sweep:live` publishes a real reading. A sweep killed mid-run resumes. Duration, GraphQL cost and projection time recorded |
 | 3 | **Host walking skeleton** | `run_self_check` (reports the canvas webview engine and version on each OS, for the host contract table in §3), the L5 prompt file, first host run sheet | L4, L5, L6 | Light, dark and narrowest width recorded; a live sweep inside the host, timed |
-| 4 | **Today** | Today (Yours and Forks), inline rows, footer with sweep time and **Sweep now**, all reading states | L1, L3, axe | S1 runs live in the app; S5 runs against a missing-source fixture (and GitHub auth gap) until live GitLab lands in slice 8 |
-| 5 | **Evidence, Service, Environment** | Evidence page with its return contract; Service overview; Environment | L1, L3 | Notice → inspect → evidence → back, on a live reading |
-| 6 | **Ask about this** | `spi_pack_context`, review panel, **Send** with a switch between the three variants, **Copy**, stale-context Send, Send receipts and uncertain outcomes | L2, L3, L5 | Checkpoint: the Send variant chosen; S2 and S4 run in the app; stop rule checked |
-| 7 | **Durable drafts** | Per-subject drafts, conditional writes, save states, drafts list, delete by hand | L2 (kill and two-process), L3, L6 | A draft survives a kill and an app restart |
-| 8 | **Upstream and the rest** | GitLab collector (`upstream`), `radar`, release notes, security cadence; Upstream view | L1, L2, L3, live | S3 and live GitLab S5 run in the app |
+| 4 | **Rail and Inbox** | The rail and its readouts, the tab line with the read-time chip, Inbox groups and cards that open in place, Sources with **Refresh**, all reading states ([visual design §2, §5, §7](visual-design.md)) | L1, L3, axe | S1 runs live in the app; S5 runs against a missing-source fixture (and GitHub auth gap) until live GitLab lands in slice 7 |
+| 5 | **Forks and Activity** | The fork matrix, the Activity log and its seen dot, links out to GitHub and GitLab | L1, L3 | Spot a Blocked card, open it, follow its links, on a live reading; the Activity dot clears only on a visible human action |
+| 6 | **Ask Copilot** | `spi_pack_context` and context records, **Ask Copilot** with a switch between the three Send variants, **Copy** as the fallback, the **Accepted** and **Delivery unknown** outcomes | L2, L3, L5 | Checkpoint: the Send variant chosen, and whether the host can confirm **In the chat**; S2 and S4 run in the app; stop rule checked |
+| 7 | **GitLab and Upstream** | GitLab collector (`upstream`), the Upstream readout and its Open, Queued and Synced lists, stacked cards, the folded Backlog | L1, L2, L3, live | S3 and live GitLab S5 run in the app |
+| 8 | **The remaining areas** | `radar`, release notes, security cadence, the Env readout and its 24-hour timeline | L1, L2, L3, live | Every rail tile and Sources show a live reading; the §8 budgets hold during a full sweep (C14) |
 | 9 | **Boundary features** | Session-start hook (opt-in eager build), `/spi` commands, investigation workflow: each probed first as a spike bead | L2, L5 | Each feature demonstrated, or its limit recorded |
 | 10 | **Findings write-up** | `docs/findings.md` complete, with the §13 scenario results: what the Copilot app can and can't do for a product like this | Review | Read by you; decision on what's next |
 

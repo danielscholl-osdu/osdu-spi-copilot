@@ -31,7 +31,7 @@ Sources: a study of `microsoft/azure-devops-copilot-plugin` (commit `c7cefbb`) a
 | E7 | Identifiers that choose a target come from the route path and are validated there. A body never retargets a request. Pattern: `ado:canvas-server.mjs:4884-4900` | L2 gate table |
 | E8 | Build an outbound command from validated parts, never pass a caller's string through. For SPI Watch: exec argv is assembled from allowlist pieces | L1 allowlist tests |
 | E9 | Fan-out and caches are bounded. No unbounded `Promise.all` over forge data. Pattern: `ado:canvas-server.mjs:52-56` | Review |
-| E10 | Every write carries a revision; a conflict is a typed outcome (`draft_changed`, `snapshot_changed`) | L2 |
+| E10 | Every write carries a revision; a conflict is a typed outcome (`snapshot_changed`) | L2 |
 | E11 | `domain` imports nothing from Node, the DOM or the SDK | Boundary check (§6) |
 | E12 | No feature-flag constants, dead preview branches or post-build code stripping. Unfinished work stays on its branch. Counter-example: `ado:common.mjs:1-9` | Review |
 | E13 | Comments say why, at the line that makes a decision. No history or change narration | Review (`rules.md`, Commits) |
@@ -64,7 +64,7 @@ One error class with a stable `code`. The HTTP layer maps code to status in one 
 | `unauthorized` (missing or wrong bearer, bad exchange token) | 401 |
 | `forbidden` (wrong `Host`, foreign `Origin`) | 403 |
 | `not_found` | 404 |
-| `snapshot_changed`, `draft_changed` | 409 |
+| `snapshot_changed` | 409 |
 | `payload_too_large` | 413 |
 | `unsupported_media_type` | 415 |
 | `extension_busy` | 503 |

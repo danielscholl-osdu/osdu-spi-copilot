@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Current. The canvas spec, and it wins over any other document on the canvas. Drawn from the [canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html). The canvas is a status rail over three tabs; the earlier places, Service view, Evidence page and draft panel are gone. §11 lists what other documents still describe from the earlier design |
-| Last verified | 7 December 2026 |
+| Status | Current. The canvas spec, and it wins over any other document on the canvas. Drawn from the [canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html). The canvas is a status rail over three tabs; the earlier places, Service view, Evidence page and draft panel are gone. §11 lists the canvas questions still open |
+| Last verified | 10 December 2026 |
 | Process-governing | No |
 | Read when | Building or reviewing anything in `packages/renderer`, or a tool or route whose result the canvas shows |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -197,7 +197,7 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 
 1. **Press.** The canvas packs the card's evidence against the current reading and writes the question for that card. A stack asks about one fork or about all of them.
 2. **Hand off.** The question and its evidence go to the conversation that owns this canvas, always as a normal user message, never `source: "system"`. Whether that is a direct send or a staged composer is settled at the slice 6 checkpoint.
-3. **Report.** The button shows **In the chat** once the host admits the message. A timeout shows **Delivery unknown** with no automatic retry.
+3. **Report.** The button shows **Accepted** once the host admits the message. Admission is not proof the message appears in the chat, so the button says **In the chat** only if the slice 6 checkpoint finds a host signal that confirms it. A timeout shows **Delivery unknown** with no automatic retry.
 
 - **Human-only trigger.** Opening a card never sends anything. Ask Copilot is a human button, never an agent canvas action.
 - **Editing happens in the chat.** The canvas has no question editor and keeps no drafts.
@@ -264,9 +264,8 @@ It predates this design in almost every respect: it has places, a Service view, 
 
 ## 11. Open against the other documents
 
-This spec moved ahead of its companions. Until they are revised, this document is right about the canvas.
+[Architecture](architecture.md) and the [development plan](development-plan.md) follow this design. The renderer is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)). [Product description](product-description.md) still describes the earlier canvas in its walkthrough. These canvas questions are open:
 
-- **[Architecture](architecture.md)** and the **[development plan](development-plan.md)** still name Today, Service, Environment and Evidence views and durable drafts, in sections marked **Stale**. The renderer itself is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)).
 - **Profile and snapshot key (architecture Q9).** The earlier design showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
 - **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code and tool names change is not decided here.
 - **Upstream at fleet scale (architecture Q11).** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
