@@ -11,9 +11,10 @@ const BASE = { risk: 'std', wrote: ['mai-code-2'], r1: 'claude-opus-5.5', r2: 'g
 // [id, label, the state it sets]
 const CASES = [
   ['fix', 'A fix after review', { moved: true }],
-  ['same', 'Same provider', { wrote: ['claude-sonnet-5.5'] }],
+  ['same', 'Builder’s provider reviews', { wrote: ['claude-sonnet-5.5'] }],
   ['alt', 'Alternate builder', { wrote: ['mai-code-2', 'claude-opus-5.5'] }],
   ['high', 'High-risk change', { risk: 'high', wrote: ['gpt-6.2-sol'] }],
+  ['pair', 'Two reviewers, one provider', { risk: 'high', wrote: ['gpt-6.2-sol'], r2: 'claude-sonnet-5.5' }],
   ['ci', 'Failed CI', { ci: false }],
   ['main', 'Broken main', { broken: true }],
 ].map(([id, label, set]) => [id, label, { ...BASE, ...set }]);

@@ -72,7 +72,7 @@ ${link('approves the plan · rules on what agents can’t decide')}
 <div class="fb-row3">
 ${node('book', 'Specs', 'docs/: the intent, written for agents', 'fb-rec')}
 ${node('sparkle', 'Orchestrator', 'Breaks down the slice, dispatches seats, lands. Writes no product code', 'fb-agent fb-orch')}
-${node('database', 'Bead database', 'Scope, acceptance, evidence, verdicts, rulings. Sessions end; the record stays', 'fb-rec')}
+${node('database', 'Bead database', 'The durable record: scope, acceptance, evidence, verdicts, rulings', 'fb-rec')}
 </div>
 ${link('one bead per seat, each builder in its own git worktree')}
 <div class="fb-zone fb-seats">
@@ -96,7 +96,8 @@ ${node('user', 'Accept', 'The maintainer judges the result in the real app', 'fb
 </div>
 <figcaption class="fb-cap">
 <ul class="fb-key m-0 p-0" role="list"><li class="fb-k-human">Human gate</li><li class="fb-k-agent">Agent</li><li class="fb-k-rec">Durable record</li><li class="fb-k-plan">Planned, not built</li></ul>
-<p class="m-0">Factory work reaches main only through the gate. This site is the exception: it is made outside the factory, and its commits go straight to main.</p>
+<p class="m-0 fs-16 fw-700 c-ink">Agent sessions end. The engineering record remains.</p>
+<p class="m-0">Factory work reaches main only through the gate. This site is made outside the factory, under its own narrower rule: <a href="${REPO}/blob/main/AGENTS.md">AGENTS.md, rule 1</a>.</p>
 </figcaption>
 </figure>`;
 
@@ -118,7 +119,7 @@ const VERDICTS = [
 ];
 
 // The worked example from How we plan, carried through the factory.
-const TILES = [['0', ''], ['3', ''], ['2+', 'hp-partial'], ['?', 'hp-partial']];
+const TILES = [['0', 'All read, none', ''], ['3', 'All read, three', ''], ['2+', 'Unread, two', 'hp-partial'], ['?', 'Unread, none', 'hp-partial']];
 // [who, what they add, the fields it leaves on the bead]
 const RECORD = [
   ['code', 'Builder', 'A test for each acceptance line', 'build.model · build.base · head'],
@@ -130,8 +131,8 @@ const RECORD = [
 // [wave, beads] in an illustrative epic. `needs` names what must land first.
 const WAVES = [
   ['Wave 1', [['A', 'Domain rule', ''], ['B', 'Store table', '']]],
-  ['Wave 2', [['C', 'Collector step', 'needs B'], ['D', 'Canvas tile', 'needs A']]],
-  ['Checkpoint', [['', 'Maintainer checks the result', 'needs C and D', 'is-gate']]],
+  ['Wave 2', [['C', 'Collector step', 'after B passes review'], ['D', 'Canvas tile', 'after A passes review']]],
+  ['Checkpoint', [['', 'Maintainer checks the result', 'after C and D land', 'is-gate']]],
   ['Wave 3', [['E', 'Next behavior', 'waits for the answer', 'is-wait']]],
 ];
 
@@ -149,7 +150,7 @@ const LAYERS = [
 // [axis, model, value, share of the larger value]
 const EVIDENCE = [
   ['Median time on large UI updates', 'min', [['MAI Code 2', 146], ['Claude Opus', 64]]],
-  ['Fix rounds on high-risk beads, four beads each', 'rounds', [['MAI Code 2', 2.25], ['GPT-6.2 Sol', 1.33]]],
+  ['Average fix rounds on high-risk beads, four beads each', 'rounds', [['MAI Code 2', 2.25], ['GPT-6.2 Sol', 1.33]]],
 ];
 
 // [group, measures]
@@ -187,7 +188,7 @@ export function body(context) {
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-copilot-deep">${icon('shield', 14)}Engineering &amp; Delivery · How We Build</span><span class="mono fs-12 r-pill p-3-10 bg-amber-tint c-amber-deep">Rules written · scripts arrive in Slice 0</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02"><span class="nowrap">Human-directed.</span> <span class="nowrap">Agent-executed.</span> <span class="nowrap">Evidence-validated.</span></h1>
-<p class="m-0 fs-19 c-soft">SPI Watch is built by a small AI software factory inside GitHub Copilot. The maintainer decides what to build and accepts the result. Agents build and review the work in between, and a change reaches main only with evidence on its exact commit.</p>
+<p class="m-0 fs-19 c-soft">SPI Watch is built by a small AI software factory inside GitHub Copilot. The maintainer sets the direction and accepts the outcome. Agents build and independently review the approved work, and a change reaches main only with evidence on its exact commit.</p>
 <nav class="fl-layers" aria-label="The factory by layer">
 <a href="#methodology"><b>Methodology</b><span>Who decides what</span></a>
 <a href="#loop"><b>Loop</b><span>How one bead gets done</span></a>
@@ -246,7 +247,7 @@ ${VERDICTS.map(([v, means, next, cls]) => `<li class="${cls}"><span class="mono 
 <div class="hp-zoom d-flex col gap-16">
 <div class="d-flex wrap gap-8-16 ai-center"><h3 class="m-0 fs-22">The bead remembers</h3><span class="hp-lbl hp-lbl-ill mono">Illustrative · not a real record</span></div>
 <div class="fl-bead">
-<div class="d-flex col gap-8"><b class="fs-18 lh-1_3">Unread sources give a lower bound or unknown, never zero</b><span class="c-soft fs-15">The bead from the <a href="planning.html">how we plan</a> example. In: the domain count rules and their tests.</span><ul class="hp-tiles m-0 p-0" role="list" aria-label="The four results its acceptance requires">${TILES.map(([t, c]) => `<li class="hp-tile"><b class="${c}">${t}</b></li>`).join('')}</ul></div>
+<div class="d-flex col gap-8"><b class="fs-18 lh-1_3">Unread sources give a lower bound or unknown, never zero</b><span class="c-soft fs-15">The bead from the <a href="planning.html">how we plan</a> example. In: the domain count rules and their tests.</span><ul class="hp-tiles m-0 p-0" role="list" aria-label="The four results its acceptance requires">${TILES.map(([t, l, c]) => `<li class="hp-tile"><b class="${c}">${t}</b><small>${l}</small></li>`).join('')}</ul></div>
 <ol class="fl-rec m-0 p-0" role="list">
 ${RECORD.map(([ic, who, adds, fields]) => `<li><b class="d-iflex ai-center gap-6">${icon(ic, 14)}${who}</b><span>${adds}</span><span class="mono fs-12">${fields}</span></li>`).join('\n')}
 </ol>
@@ -262,7 +263,7 @@ ${head('Layer 3 · Graph', 'c-teal', 'Parallel where possible. Sequential where 
 ${WAVES.map(([wave, beads]) => `<li><span class="mono fs-12 c-muted">${wave}</span>${beads.map(([id, name, needs, cls = '']) => `<div class="fl-wb ${cls}">${id ? `<span class="mono fw-600">${id}</span>` : icon('user', 14)}<b>${name}</b>${needs ? `<small>${needs}</small>` : ''}</div>`).join('')}</li>`).join('\n')}
 </ol>
 <div class="d-grid cols-fit-280 gap-16">
-<div class="bt-2-ink pt-10"><b>Building is parallel</b><div class="c-soft fs-15">Beads in a wave share no dependency, so each builder works at once in its own worktree.</div></div>
+<div class="bt-2-ink pt-10"><b>Building is parallel</b><div class="c-soft fs-15">Beads in a wave share no dependency, so builders work at once in their own worktrees. A bead can start once the one it needs has passed review, built on that reviewed commit.</div></div>
 <div class="bt-2-ink pt-10"><b>Landing is serial</b><div class="c-soft fs-15">One landing at a time, so agents never race each other onto main.</div></div>
 <div class="bt-2-amber pt-10"><b>Checkpoints hold</b><div class="c-soft fs-15">Work behind a checkpoint waits for the maintainer’s answer. Each wave is sent from an attended session, never run unattended.</div></div>
 </div>
@@ -278,15 +279,15 @@ ${WAVES.map(([wave, beads]) => `<li><span class="mono fs-12 c-muted">${wave}</sp
 <section id="harness" class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 ${head('Layer 4 · Harness', 'c-copilot-deep', 'A check belongs to the lowest layer that can prove it.', specLink(`${DOCS}/development-plan.md#2-test-layers`, 'Spec: development plan §2'), PLANNED)}
 <ol class="fl-tl m-0 p-0" role="list">
-${LAYERS.map(([id, name, proves, runs], i) => `<li class="${i < 4 ? 'is-ci' : i < 6 ? 'is-host' : 'is-hand'}"><span class="mono fw-600">${id}</span><b>${name}</b><span>${proves}</span><small class="mono">${runs}</small></li>`).join('\n')}
+${LAYERS.map(([id, name, proves, runs], i) => `<li class="${['is-ci', 'is-ci', 'is-ci', 'is-ci', 'is-cli', 'is-host', 'is-hand'][i]}"><span class="mono fw-600">${id}</span><b>${name}</b><span>${proves}</span><small class="mono">${runs}</small></li>`).join('\n')}
 </ol>
-<ul class="fb-key m-0 p-0" role="list"><li class="fl-k-ci">CI, outside the app</li><li class="fl-k-host">Inside the Copilot app</li><li class="fl-k-hand">A person</li></ul>
-<p class="m-0 c-soft">A unit test can’t show the canvas feels native, and a person can’t check every count rule. Most checks run without the Copilot app; only what needs the host runs inside it.</p>
+<ul class="fb-key m-0 p-0" role="list"><li class="fl-k-ci">CI, outside the Copilot host</li><li class="fl-k-cli">Headless Copilot CLI</li><li class="fl-k-host">The Copilot app</li><li class="fl-k-hand">A person or computer use</li></ul>
+<p class="m-0 c-soft">A unit test can’t show the canvas feels native, and a person can’t check every count rule. A CLI pass isn’t an app pass either. Most checks run outside the host; only what needs the app runs inside it.</p>
 </section>
 
 <section id="land" class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-20">
-${head('Try it', 'c-azure', 'Would this change be allowed to land?', '', '<span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Simulation of five landing checks</span>')}
+${head('Try it', 'c-azure', 'Would this change be allowed to land?', '', '<span class="mono fs-12 r-pill p-3-10 b-dash-muted c-soft">Simulation of five landing checks · assumes each reviewer recorded a pass</span>')}
 <p class="m-0 c-soft">Pick a case, or set the models, the commit and CI yourself. It starts on the gap SPI Code hit 82 times: a fix pushed after the review passed.</p>
 <div class="d-flex wrap gap-20 ai-stretch" data-ui="land" data-props="${e(JSON.stringify(v.land))}">
 ${render(initial, v.land)}
@@ -301,7 +302,7 @@ ${head('Model seats', 'c-copilot-deep', 'Review effort follows risk', `<a href="
 <div class="d-grid cols-fit-280 gap-16">
 <div class="bt-2-ink pt-10"><b>Ordinary work: one reviewer</b><div class="c-soft fs-15">From a provider that wrote none of the bead’s commits.</div></div>
 <div class="bt-2-ink pt-10"><b>High-risk work: two reviewers</b><div class="c-soft fs-15">Two providers, different from each other and from every builder, on the same commit.</div></div>
-<div class="bt-2-ink pt-10"><b>Process rules: council, then two passes</b><div class="c-soft fs-15">Changes to review, landing or authority rules. Other Markdown the maintainer approves may skip review.</div></div>
+<div class="bt-2-ink pt-10"><b>Process rules: council, then two passes</b><div class="c-soft fs-15">Changes to review, landing or authority rules. Other Markdown skips review only with the maintainer’s approval of its exact commit, outside high-risk paths.</div></div>
 </div>
 <div class="ofx-auto bg-white b-line r-12">
 <table class="collapse w-full minw-640 fs-15">
@@ -351,7 +352,7 @@ ${CHOICES.map(([not, chose, why]) => `<li class="nb b-night-line bg-night-2 r-12
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 ${head('Bringing it together', 'c-azure', 'From human intent to accepted software')}
-<p class="m-0 c-soft fs-18">The disciplines of software engineering stay. What changes is who does what: people set the intent and judge the outcome, agents build and check, and evidence connects the two.</p>
+<p class="m-0 c-soft fs-18">The disciplines of software engineering remain. What changes is the division of responsibility: people set the intent and judge the outcome, agents build and check, and evidence connects the two.</p>
 <ol class="fl-journey m-0 p-0" role="list">
 ${JOURNEY.map(([what, where], i) => `<li><span class="mono fs-12 c-muted">0${i + 1}</span><b>${what}</b><span class="mono fs-12">${where}</span></li>`).join('\n')}
 </ol>
