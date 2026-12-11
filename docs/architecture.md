@@ -58,7 +58,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | SDK docs | Extensions attach to the foreground session and reload on `/clear` or foreground-session replacement. Windows stops them with no grace period | Documented for the CLI; app behavior assumed the same until the slice 0 checkpoint |
 | SDK docs | Hooks, background observers and workflows must not depend on request-driven activation. An unknown `extension.json` field produces a diagnostic and forces eager start | Documented |
 | SDK docs | The host strips `GITHUB_TOKEN` from extension processes | Documented |
-| SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`), which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented; `sendAttachmentsToMessage` observed in first-party Excel |
+| SDK types | Tools take `defer` and `exposure`. `session.send` takes `source`, `mode`, and attachments. `ExtensionContextAttachment` needs `extensionId` and `capturedAt`, stamped by `session.rpc.extensions.sendAttachmentsToMessage` (RPC `session.extensions.sendAttachmentsToMessage`), which stages attachments for the next user message. `CommandDefinition` gives slash commands. `onSessionStart` returns additional context. `defineWorkflow` gives Dynamic Workflows | Documented; `sendAttachmentsToMessage` inspected in the first-party Excel bundle (F25), not run |
 | spi-code sweep log | 13 sweeps on one machine: 43–718 s (median about 110 s; the first, cold sweep was the longest). GraphQL cost 45–114 points, 15–71 calls, nothing deferred | Measured in the ADE, not in this host |
 | Measured | Reading, hashing and parsing a 2.5 MB snapshot takes 15–25 ms | Measured off-host on Node 26; the host runs Node 24 |
 | Unknown | Whether two conversations' processes run at once; whether `/clear` changes `sessionId`; how Send variants appear; whether `onSessionStart` context reaches the model; dark mode; narrowest panel width; sweep duration inside the host | Slice checkpoints (§14, Q1–Q7) |
@@ -289,7 +289,7 @@ The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This sec
   1. **Inert shell (`GET` HTML and static assets):** served with no token, holds no operational data, and checks `Host`.
   2. **Token exchange (`POST`):** carries the fragment token, checks `Host`, exact loopback `Origin`, and `Content-Type: application/json`, and returns an in-memory authorization bearer token.
   3. **Authenticated routes:** `GET` data routes and the SSE stream check `Host`, exchanged `Authorization: Bearer`, and reject any foreign `Origin` if present; state-changing `POST` routes check `Host`, exact loopback `Origin`, `Content-Type: application/json`, and exchanged `Authorization: Bearer`.
-  A reload, or a second webview for the same canvas, gets a fresh token from the host's next `open()` call (rehydration); the old authorization stays valid until its process exits. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
+  A reload, or a second webview for the same canvas, gets a fresh token from the host's next `open()` call (rehydration); the old authorization stays valid until its process exits. Whether a plain webview reload calls `open()` again is unverified (slice 0 checkpoint); if it doesn't, the canvas asks the operator to reopen SPI Watch. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. Inline styles are allowed only because host theme variables need them.
 - Change notifications use SSE framing over authenticated `fetch`. Subscribe, fetch the full snapshot, fetch again when a newer key is announced.
 - Budgets (self-imposed ceilings kept well below the host's documented `canvas_failure_isolation` limits of 30 s open, 5 s action/close, 8 calls in flight, and 1 GiB memory; see [research.md §4.4](research.md#44-agent-surface-and-getting-context-into-chat)): `canvas.open` under 1 s and never waiting on the store; actions and tools under 2 s; at most 4 host calls in flight per process, the fifth refused with `extension_busy`.
@@ -363,10 +363,10 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 **Stop rule.** Stop building and go straight to the findings write-up when any of these hold. A stop is a result, not a failure.
 
 1. The slice 0 stop-rule checkpoint shows the host kills or restarts extensions so often in normal use that sweep-length jobs rarely complete, even with checkpoints.
-2. No Send variant puts a question and its evidence into the conversation, **and** Copy fails too: at the slice 0 checkpoint, the copied payload pasted into a conversation is not usable; at slice 6, S2 fails with Copy.
+2. No Send variant puts a question and its evidence into the conversation, **and** Copy fails too: at the slice 0 checkpoint, the copied payload pasted into a conversation is not usable; at slice 6, S2 fails with Copy. If no Send variant is kept but Copy works, slice 6 builds Copy alone and S2 counts as **works with friction**, which is not a stop.
+3. After slice 6, S1, S2 or S4 **fails**, and the cause is the host, not SPI Watch.
 
-If no Send variant is kept but Copy works, slice 6 builds Copy alone and S2 counts as **works with friction**.
-3. After slice 6, S1, S2 and S4 don't all work, and the cause is the host, not SPI Watch.
+**On any stop:** close every open build bead and the open slice 1 to 9 epics with the stop as the reason, remove slice 10's dependencies on them, and start slice 10.
 
 ## 14. Open questions
 

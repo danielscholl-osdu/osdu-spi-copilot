@@ -315,7 +315,7 @@ const partial = {
   gap: 'GitLab and Dependabot PRs not read', gapCount: 2,
   missed: ['Upstream MRs', 'Upstream commits', 'Dependabot PRs'],
   missedWhy: { GitLab: 'Timed out after 30s.', GitHub: 'Dependabot PRs hit the rate limit.' },
-  flow: { ...calm.flow, up: ['?', 'not read', ''], main: ['?', 'passing, one count not read', 'ok'] },
+  flow: { ...calm.flow, up: ['?', 'not read', ''], main: ['?', 'passing, one count not read', ''] },
   readout: {
     ...calm.readout,
     up: { cells: [['Open', '?', 'not read', 'warn'], ['Queued', '?', 'not read', 'warn'], ['Synced', '5', '14 days', '']] },

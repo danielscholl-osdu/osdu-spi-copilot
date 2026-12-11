@@ -28,7 +28,7 @@ export const FINDINGS = [
   { id: "F8", stance: "Works", area: "Canvas", ev: ["obs", "insp"], src: ["probe", "bundle"],
     title: "The canvas can inherit the host’s theme",
     fact: "The app’s theme variables reach the page only if it allows inline styles: 12 of 12 with, 0 of 12 without. A bundled skill lists all 305 variables.",
-    so: "Keep the inline-style allowance. Dark mode is checked in build slice 3.",
+    so: "Keep the inline-style allowance. Dark mode is first checked at the slice 0 checkpoint.",
     how: "Light mode only" },
   { id: "F11", stance: "Works", area: "Canvas", ev: ["obs"], src: ["probe"],
     title: "The canvas loads as a secure local page",

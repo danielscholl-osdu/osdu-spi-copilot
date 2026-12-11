@@ -32,7 +32,7 @@ const CHAT = {
 
 // What to look at, per reading. Short on purpose.
 const LOOK = {
-  partial: ['Nothing unread is shown as zero.', ['One amber line names what was missed and opens Sources.', 'Every value that was not read shows a question mark. Its tile keeps the last known color.', 'The Dependabot card stays, marked Unknown, with the count last seen.']],
+  partial: ['Nothing unread is shown as zero.', ['One amber line names what was missed and opens Sources.', 'Every value that was not read shows a question mark, and its tile turns neutral, never green.', 'The Dependabot card stays, marked Unknown, with the count last seen.']],
   calm: ['Calm is quiet, not empty.', ['Five green tiles, and no badge, because there is nothing to count.', 'Blocked and To do are absent. Later holds what can wait.', 'The dot on Activity says something happened since you last looked.']],
   busy: ['Only decisions are on screen.', ['One card is one decision. The same cause across forks stacks into one card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap Upstream, then Open, to see what is coming from GitLab.']],
 };

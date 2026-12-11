@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. Rule IDs E1 onward are stable; new rules append |
-| Last verified | 7 December 2026 |
+| Last verified | 10 December 2026 |
 | Process-governing | No |
 | Read when | Before writing or reviewing code, tests or a workflow in any bead |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -27,12 +27,12 @@ Sources: a study of `microsoft/azure-devops-copilot-plugin` (commit `c7cefbb`) a
 | E3 | Pure mappers take forge JSON and return our shape, with no I/O, in their own module. Pattern: `ado:pull-request.mjs` | L1 tests on plain objects |
 | E4 | Normalize at the boundary, once. Callers never re-check a shape. Pattern: `ado:common.mjs:22-32` | Review |
 | E5 | No module-level mutable state in product code. State lives in the store, or in an object made by a factory and passed in. Counter-example: `ado:canvas-server.mjs:104-120` | L0 scan: top-level `let` or mutated top-level collections in `packages/extension`, `collect`, `store` |
-| E6 | I/O enters through ports passed as arguments: exec, clock, paths, random. Logic modules never import `node:child_process`, call `os.homedir()`, `Date.now()` or `Math.random()` directly | L0 scan (already planned for `child_process`); boundary check (§6) |
+| E6 | I/O enters through ports passed as arguments: exec, clock, paths, random. Logic modules never import `node:child_process`, call `os.homedir()`, `Date.now()` or `Math.random()` directly | L0 scan (already planned for `child_process`); boundary check (§5) |
 | E7 | Identifiers that choose a target come from the route path and are validated there. A body never retargets a request. Pattern: `ado:canvas-server.mjs:4884-4900` | L2 gate table |
 | E8 | Build an outbound command from validated parts, never pass a caller's string through. For SPI Watch: exec argv is assembled from allowlist pieces | L1 allowlist tests |
 | E9 | Fan-out and caches are bounded. No unbounded `Promise.all` over forge data. Pattern: `ado:canvas-server.mjs:52-56` | Review |
 | E10 | Every write carries a revision; a conflict is a typed outcome (`snapshot_changed`) | L2 |
-| E11 | `domain` imports nothing from Node, the DOM or the SDK | Boundary check (§6) |
+| E11 | `domain` imports nothing from Node, the DOM or the SDK | Boundary check (§5) |
 | E12 | No feature-flag constants, dead preview branches or post-build code stripping. Unfinished work stays on its branch. Counter-example: `ado:common.mjs:1-9` | Review |
 | E13 | Comments say why, at the line that makes a decision. No history or change narration | Review (`rules.md`, Commits) |
 
@@ -151,7 +151,7 @@ A runtime canary (Copilot CLI in CI under an isolated `COPILOT_HOME`) is not pla
 | Section | Says |
 |---|---|
 | Module map | File, one line, what it may import |
-| Never | Package-specific bans from §1 to §3 (for `extension`: write to `stdout`; throw from a tool handler; call `session.on`; send with `source: "system"`; import `child_process` outside the exec adapter; module state; a secret in a URL) |
+| Never | Package-specific bans from §1 to §3 (for `extension`: write to `stdout`; throw from a tool handler; call `session.on`; send with `source: "system"`; import `child_process` outside the exec adapter; module state; a secret in a URL other than the canvas capability in the fragment, E16) |
 | Adding a route | Add a row to the route table with class and schema; the gate table picks it up |
 | Adding a tool | Declare it in `extension.json` and register it; the manifest check compares them; result under 12,000 bytes with the `SnapshotKey` |
 | Errors | The codes this package raises and the UI state each becomes |

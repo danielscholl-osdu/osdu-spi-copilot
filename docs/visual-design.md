@@ -110,7 +110,9 @@ Map neutral surfaces, text and borders to these host tokens. Keep SPI's semantic
 | Meaning | Treatment |
 |---|---|
 | Blocked, failed, halted | Red tile, red card edge, red word |
-| To do, held, not read | Amber tile or edge; `?` and ⚠ are amber |
+| To do, held | Amber tile or edge |
+| Not read | Neutral tile; `?` and ⚠ are amber |
+| Not in this build | Neutral tile, no mark |
 | Reading in progress | Blue mark and a count such as *4 of 11* |
 | Good | Green tile or word, **never** inferred from missing data |
 | Can wait, no reading | Grey |
