@@ -1246,5 +1246,7 @@ a.pl-view:hover { border-color: var(--teal); }
   .sh-arrow { text-align: left; transform: rotate(90deg); width: 22px; }
 }
 
+.pc-verdict { display: flex; flex-direction: column; gap: 8px; margin-top: 32px; padding: 22px 24px; border: 1px solid var(--teal-line); border-top: 4px solid var(--teal); border-radius: 12px; background: var(--white); box-shadow: 0 10px 28px rgba(11,30,43,0.08); }
+
 .finding { scroll-margin-top: 16px; }
 .finding:target { outline: 2px solid var(--azure); outline-offset: 2px; }
