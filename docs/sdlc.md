@@ -132,8 +132,12 @@ The factory itself is an engineering system, measured from the bead record and c
 - **Model cost** per seat (tokens and credits summarized from `--usage-output-file`, never prompt content; missing usage files record `unknown`, never zero)
 - **Diff size** in product lines (`git diff --stat` at landing)
 - **CI runs and failures** (from GitHub Actions)
+- **Maintainer attention** per slice, logged across five categories (`Direction`, `Supervision`, `Correction`, `Acceptance`, and `Waiting` reported outside active minutes): log active minutes once even during parallel waves, separate Slice 0 setup from Slices 1 to 10, and publish aggregates only
+- **Unassisted completion rate** per slice: the share of assigned build beads that reach landing without unscheduled maintainer rescue (rewriting task instructions mid-flight or steering a fix counts as intervention, planned gates do not, and stopped beads remain in the denominator)
+- **Blocking-defect attribution and dismissed objections:** count each confirmed blocking defect once with both its earliest detecting layer (`L0` to `L6` or reviewer seat) and every layer that detected it so unique cross-vendor catches remain measurable, report zero-defect slices separately, and count dismissed reviewer objections separately
+- **Source-level corrections:** from the post-worker audit lines' `Would have prevented it` field, note how many `Correction` interventions led to a spec, rule or skill update versus a one-off patch
 
-At the close of each epic, the orchestrator posts one metrics summary: bead count, median claim-to-land time, fix rounds by builder seat, audit label counts by seat, and blockers caught by each reviewer seat that CI or the other reviewer missed. Seat assignments or rules change only when those numbers support it.
+At the close of each epic, the orchestrator posts one metrics summary: bead count (completed and stopped), unassisted completion rate, median claim-to-land time, fix rounds by builder seat, audit label counts by seat, maintainer attention totals by category, confirmed blocking defects by earliest and all detecting layers, blockers caught uniquely by each reviewer seat, and dismissed objections. Seat assignments or rules change only when those numbers support it.
 
 ## 8. What we are deliberately not doing
 
