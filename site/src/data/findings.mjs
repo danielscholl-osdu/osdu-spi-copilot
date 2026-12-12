@@ -27,7 +27,7 @@ export const PROBE = {
   kills: 13, exits: 0, readsOver: '2,000', orphans: 0,
   trial: { duration: 720, interval: 60, stopped: 300, finished: 800 },
 };
-export const recoveryResult = `${PROBE.finished} of ${PROBE.interrupted} interrupted test jobs finished. Another process took over ${PROBE.earliest} to ${PROBE.latest} seconds after the last heartbeat.`;
+export const recoveryResult = `${PROBE.finished} of ${PROBE.interrupted} interrupted stand-in jobs finished. Another process took over ${PROBE.earliest} to ${PROBE.latest} seconds after the last heartbeat.`;
 
 export const FINDINGS = [
   { id: "F1", stance: "Works", area: "Extension model", ev: ["obs"], src: ["probe"],
@@ -106,9 +106,9 @@ export const FINDINGS = [
     so: "An open canvas is no proof that a process is running.",
     how: "Cause unknown" },
   { id: "F6", stance: "Limit", area: "Extension model", ev: ["obs"], src: ["probe"],
-    title: "No standalone helper daemon",
-    fact: "The app’s runtime refuses to run scripts directly, so an extension cannot start its own helper daemon.",
-    so: "No daemon and no unattended collection. Short gh and glab calls are fine.",
+    title: "The embedded runtime refused a direct script launch",
+    fact: "On Windows, the extension’s executable was copilot.exe. It refused to run a standalone script when we invoked it directly.",
+    so: "We chose to collect inside the extension and use short gh and glab calls.",
     how: "" },
   { id: "F20", stance: "Limit", area: "Agent and conversation", ev: ["obs"], src: ["cli"],
     title: "CLI prompt mode offers no canvas",
@@ -133,15 +133,15 @@ export const FINDINGS = [
   { id: "F26", stance: "Works", area: "Extension model", ev: ["obs"], src: ["checkpoint"],
     title: "Each conversation has its own process",
     fact: "Every conversation runs its own extension process, several at once, sharing one store. Switching away or closing the canvas leaves the process running.",
-    so: "An existing read can continue after you switch chats. Only one process at a time collects for the fleet.",
+    so: "A requested read can continue when you switch chats. Only one process collects for a given profile at a time.",
     how: "Switch and side-by-side trials" },
   { id: "F30", stance: "Works", area: "Runtime and data", ev: ["obs"], src: ["checkpoint"],
-    title: "GitHub reads end with their process",
-    fact: `On Windows, GitHub CLI reads stopped with the extension. Over ${PROBE.readsOver} reads ran without a failure. ${PROBE.orphans} were left running after termination.`,
-    so: "No cleanup of stray reads on Windows. macOS is not checked yet.",
+    title: "No GitHub CLI process was left behind",
+    fact: `On Windows, every GitHub CLI read in progress stopped when we terminated its extension process. Across the full experiment, over ${PROBE.readsOver} rate-limit reads ran without a reported failure.`,
+    so: "We saw no need for extra cleanup on Windows. We still need to check macOS.",
     how: "" },
   { id: "F29", stance: "Works", area: "Runtime and data", ev: ["measure", "obs"], src: ["checkpoint"],
-    title: "Checkpointed jobs survive a killed process",
+    title: "Checkpointed test jobs survived process termination",
     fact: `${recoveryResult} Each finished within twice its planned duration. Most resumed in another conversation. Measured loss reached 9.1 s with 15 s checkpoints and 46 s with 60 s checkpoints.`,
     so: "We can proceed. Save each area as it finishes and let another process take over when the lease expires.",
     how: "Windows, app 1.7.0" },

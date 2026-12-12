@@ -46,19 +46,14 @@ const ASSUMED = [
   ['PDF preview is a reusable extension.', 'Some features are native to the host.', 'PDF preview is built into the app shell and not exposed to extensions.'],
 ];
 
-const PATTERNS = [
-  { from: 'From Excel', title: 'Keep the user in control', text: 'A selected range lands in the chat composer as a chip the user reviews and sends.', so: ['Staging is one of three ways of sending that slice 0 tests', 'F25'] },
-  { from: 'From Word', title: 'Connect the agent and the canvas', text: 'A tool call opens or refreshes the panel, so the chat and the canvas agree.', so: ['The agent can select and open cards on the canvas', 'F10'] },
-  { from: 'From the bundled Azure DevOps', title: 'Secure the local connection', text: 'Bound to this machine, with strict checks on every request.', note: 'Bundled build only. The public plugin lacks most of these checks.', so: ['Our security baseline follows the bundled build'] },
-  { from: 'From the host', title: 'Feel native to the host', text: 'The host offers 305 theme variables, if the canvas allows inline styles.', note: '12 of 12 tested arrived with inline styles allowed, none without. Light mode only.', so: ['Host fonts and colors. Dark mode is first checked in slice 0', 'F8'] },
-];
-
-// [platform reality, its evidence parts, our response, the response's evidence]
+// The evidence belongs to the observation. The right column describes the proposed product.
 const SHAPES = [
-  ['The host can restart your process at any time.', [['Reload', ['obs', 'F4']], ['Clearing or deleting a chat', ['obs', 'F27']], ['One process per conversation', ['obs', 'F26']]], 'Save state at once and checkpoint long jobs.', ['obs', 'F29']],
-  ['The host allows no persistent background service. Short CLI calls work.', [['Direct script launch refused', ['obs', 'F6']], ['CLI calls', ['obs', 'F16']]], 'Start a read on request. A running job can continue when you switch chats.', []],
-  ['The host gives session extensions no sign-in, and strips GITHUB_TOKEN.', [['No sign-in', ['insp']], ['Stripping', ['doc', 'unv', 'F23']]], 'Reuse the engineer’s existing gh and glab sign-in.', ['obs', 'F16']],
-  ['Extensions run as the operating-system user, and can subscribe to chat events.', [['Event names seen', ['obs', 'F18']], ['User privileges', ['insp']]], 'Stay read-only, ask for the least access, store no chat.', []],
+  ['Clearing a chat stopped its process immediately on Windows.', [['', ['obs', 'F27']]], 'Save each area as it finishes. Never wait for shutdown to save progress.'],
+  ['Switching chats left the original process running.', [['', ['obs', 'F26']]], 'Let a requested read continue when the engineer switches chats.'],
+  ['Some processes stopped unexpectedly. Another process could resume a saved test job.', [['Unexpected stops', ['obs', 'F28']], ['Stand-in jobs', ['measure', 'F29']]], 'Let one collector at a time claim the work. Test recovery with the live collector in slice 2.'],
+  ['The embedded runtime refused to launch a standalone script directly.', [['', ['obs', 'F6']]], 'Run collection inside the extension, without a separate background service.'],
+  ['Session extensions get no host sign-in. Our existing gh and glab sign-in checks passed.', [['Host access', ['insp']], ['CLI checks', ['obs', 'F16']]], 'Use the engineer’s signed-in tools. SPI Watch never needs to handle their tokens.'],
+  ['Extensions run with the user’s privileges and can receive chat events.', [['User privileges', ['insp']], ['Event names', ['obs', 'F18']]], 'Allow only approved read commands. Subscribe to no chat events and store no conversation history.'],
 ];
 const evParts = (parts) => parts.map(([label, ev]) => `<span class="ev-row">${label ? `<span class="ev-lbl">${e(label)}</span>` : ''}${evCell(ev)}</span>`).join('');
 
@@ -90,7 +85,7 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}Architecture &amp; Platform · Capabilities</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Building on the GitHub Copilot app</h1>
-<p class="m-0 fs-19 c-soft">Word, Excel and PowerPoint use the same kind of extension we can build. Explore six panels to see what an extension can do and where the desktop app takes over.</p>
+<p class="m-0 fs-19 c-soft">The GitHub Copilot app supports more than a conversation. Explore six experiences to see what external developers can build, which features need special access and where the desktop app takes over.</p>
 <div class="ex" data-ui="explorer">${explorer.render(explorer.initial)}</div>
 <div class="sr-only" id="ex-status" aria-live="polite"></div>
 <details class="lab-more"><summary>How we checked the app and what the tags mean</summary>
@@ -155,16 +150,21 @@ ${MODELS.map(([row, s, a]) => `<tr role="row"><th scope="row" role="rowheader">$
 <div class="an-box an-canvas"><span class="an-h">${icon('panel', 15, 'c-azure')}Canvas</span><span class="an-sub">Your web page, shown in the app</span></div>
 <div class="an-down"><span class="an-uses">Your extension can use, for example</span><div class="an-box"><span class="an-h">${icon('database', 15, 'c-teal')}Local storage</span><span class="an-sub">SQLite and files</span></div><div class="an-box"><span class="an-h">${icon('fork', 15, 'c-teal')}Outside systems</span><span class="an-sub">gh and glab, already signed in</span></div></div>
 </figure>
-</section>
-
-<section class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
-<div class="d-flex col gap-10">
-<div class="d-flex wrap gap-12 ai-center">${eyebrow('Learning from first-party code', 'c-azure')}<span class="ev ev-insp">Inspected</span></div>
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">Patterns worth adopting</h2>
+<details class="lab-more">
+<summary>Patterns worth adopting for local connections and themes</summary>
+<div class="d-grid cols-fit-300 gap-16">
+<div class="bg-white b-line r-12 p-20 d-flex col gap-8">
+<div class="ev-row">${tag('insp')} Bundled Azure DevOps</div>
+<h3 class="m-0 fs-18">Check every local request</h3>
+<p class="m-0 fs-15 c-soft">The bundled extension checks which host and origin a request came from and limits its size. The public plugin omits several of those checks. SPI Watch follows the bundled design.</p>
 </div>
-<div class="d-grid cols-fit-240 gap-16">
-${PATTERNS.map((p) => `<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><div class="mono fs-13 c-azure">${e(p.from)}</div><h3 class="m-0 fw-700 fs-18 lh-1_25">${e(p.title)}</h3><div class="c-soft fs-15">${e(p.text)}</div>${p.note ? `<div class="mono fs-12 c-muted">${e(p.note)}</div>` : ''}<div class="mt-auto pt-10 bt-line-soft fs-14"><b class="c-teal-deep">For SPI Watch:</b> ${e(p.so[0])}${p.so[1] ? ` · ${f(p.so[1])}` : ''}</div></div>`).join('\n')}
+<div class="bg-white b-line r-12 p-20 d-flex col gap-8">
+<div class="ev-row">${tag('obs')} Light mode ${f('F8')}</div>
+<h3 class="m-0 fs-18">Let the app supply the theme</h3>
+<p class="m-0 fs-15 c-soft">The app supplies colors and fonts through inline styles. All 12 theme variables we tested reached the canvas with inline styles allowed. Blocking them left us with none. Dark mode still needs a test.</p>
 </div>
+</div>
+</details>
 </section>
 
 <section class="bg-white bt-line bb-line">
@@ -172,20 +172,13 @@ ${PATTERNS.map((p) => `<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><
 <div class="d-flex col gap-10">
 ${eyebrow('From platform to architecture', 'c-teal')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">How the platform shapes our architecture</h2>
-<p class="m-0 c-soft">Each host reality became a rule in SPI Watch. The codes open the finding behind it.</p>
+<p class="m-0 c-soft">The findings describe the host we tested. The design shows how we plan to collect and protect evidence in SPI Watch.</p>
 </div>
 <div>
-<div class="sh-head" aria-hidden="true"><span>Platform reality</span><span></span><span>Our design response</span></div>
+<div class="sh-head" aria-hidden="true"><span>Platform behavior</span><span></span><span>Planned response</span></div>
 <ul class="sh m-0 p-0" role="list">
-${SHAPES.map(([fact, ev, so, soEv]) => `<li><div class="sh-fact"><span>${e(fact)}</span><span class="sh-ev">${evParts(ev)}</span></div><span class="sh-arrow" aria-hidden="true">→</span><div class="sh-so"><span class="sr-only">Our response: </span>${e(so)}${soEv.length ? ` <span class="ev-row">${evCell(soEv)}</span>` : ''}</div></li>`).join('\n')}
+${SHAPES.map(([fact, ev, so]) => `<li><div class="sh-fact"><span>${e(fact)}</span><span class="sh-ev">${evParts(ev)}</span></div><span class="sh-arrow" aria-hidden="true">→</span><div class="sh-so"><span class="sr-only">Our response: </span>${e(so)}</div></li>`).join('\n')}
 </ul>
-</div>
-<div class="pc-verdict">
-${eyebrow('The platform assessment', 'c-teal-deep')}
-<h3 class="m-0 fs-24 lh-1_25">A viable foundation for SPI Watch</h3>
-<p class="m-0 c-soft">A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app. <span class="ev-row">${tag('obs')}${cite('F1', 'F13', 'F16')}</span></p>
-<p class="m-0 c-soft">A full read can take minutes. What happens if Copilot stops the process halfway through?</p>
-<a href="findings.html#lifecycle" class="as-start fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the interruption experiment ${icon('arrowRight', 14)}</a>
 </div>
 </div>
 </section>
@@ -200,5 +193,12 @@ ${eyebrow('The platform assessment', 'c-teal-deep')}
 ${TRAIL.map((s) => `<div class="tr-step"><span class="tr-n">${e(s.step)}</span><h3 class="m-0 fw-700 fs-18">${e(s.title)}</h3><div class="c-soft fs-15">${e(s.text)}</div><div class="tr-src">${s.src.map(([label, href]) => `<a href="${e(href)}">${e(label)}</a>`).join('')}</div></div>`).join('')}
 </div>
 <div class="tr-gap"><span class="fw-600">Not in the public docs we reviewed</span>${MISSING.map((m) => `<span class="tr-miss">${e(m)}</span>`).join('')}<span class="c-soft fs-15">We pieced together theme variables, loopback rules and time limits from the app and the SDK source. Our <a href="${REPO}/blob/main/docs/research.md#4-blueprint-for-building-a-third-party-canvas-extension-today">research notes</a> cover them.</span></div>
+<div class="pc-verdict">
+${eyebrow('The platform assessment', 'c-teal-deep')}
+<h3 class="m-0 fs-24 lh-1_25">A viable foundation for SPI Watch</h3>
+<p class="m-0 c-soft">A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app. <span class="ev-row">${tag('obs')}${cite('F1', 'F13', 'F16')}</span></p>
+<p class="m-0 c-soft">A full read can take minutes. Could the work survive if Copilot stopped the process halfway through?</p>
+<a href="findings.html#lifecycle" class="as-start fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the interruption experiment ${icon('arrowRight', 14)}</a>
+</div>
 </section>`;
 }

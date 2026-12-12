@@ -4,8 +4,8 @@ import { cite } from './evidence.mjs';
 
 const cases = [
   {
-    action: 'Clear the chat', label: 'Process stopped', outcome: 'Another process takes over',
-    detail: 'Clearing the chat ended its process immediately. The last save stayed on disk. Only one process can collect at a time. Once its 30-second claim (the lease) expired, another process could resume the job.',
+    action: 'Clear the chat', label: 'Process stopped', outcome: 'Another process can resume the job',
+    detail: 'Clearing the chat ended its process immediately. The last save stayed on disk. When the 30-second lease expired, another process could claim the saved work.',
     ids: ['F27', 'F29'],
   },
   {
@@ -14,7 +14,7 @@ const cases = [
     ids: ['F26'],
   },
   {
-    action: 'Leave it running', label: 'Unexpected stop', outcome: 'Some processes stopped on their own',
+    action: 'Unexpected stop', label: 'Unexpected stop', outcome: 'The cause is still unknown',
     detail: 'Four background processes stopped after about 5 to 59 minutes. We saw no action in those chats that explained why. We’ll watch for this at every checkpoint.',
     ids: ['F28'],
   },
@@ -29,7 +29,7 @@ export function render({ index }) {
   const interrupted = index === 0;
   const saved = switched ? 'Job completed' : 'Saved progress remains';
   return `<div class="d-flex wrap gap-8" role="group" aria-label="Compare the host experiments">
-${cases.map((x,i)=>`<button class="pill" type="button" data-act="trial" data-arg="${i}" aria-pressed="${index === i}">${x.action}</button>`).join('')}
+${cases.map((x, i) => `<button class="pill" type="button" data-act="trial" data-arg="${i}" aria-pressed="${index === i}">${x.action}</button>`).join('')}
 </div>
 <div class="life-chart">
 <div class="life-plot" aria-hidden="true">

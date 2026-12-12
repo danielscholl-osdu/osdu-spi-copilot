@@ -20,8 +20,8 @@ const SECURITY = AREAS.length - 1;
 const scenarios = [
   ['clear', 'Clear chat', 'Clearing the chat stops the process immediately. Its six completed areas are safe on disk.'],
   ['switch', 'Switch chats', 'The original process keeps collecting. Switching chats leaves the job and its lease intact.'],
-  ['stop', 'Process stops', 'The process disappears without warning. It never gets a chance to save the area in flight.'],
-  ['expire', 'Return after 15 min', 'The process stops. No other canvas or tool checks for unfinished work before the last checkpoint turns 15 minutes old.'],
+  ['stop', 'Unexpected stop', 'The process disappears without warning. It never gets a chance to save the area in flight.'],
+  ['expire', 'Checkpoint expires', 'The process stops. By the time you reopen the canvas, 15 minutes have passed since the last saved checkpoint.'],
 ];
 
 export const initial = { step: 0, scenario: 'clear', fail: true };
@@ -47,7 +47,7 @@ function stages({ scenario, fail }) {
       sees: 'Revision 42 remains the latest reading. The six saved areas have yet to publish.' },
     { label: switching ? 'Continue' : expired ? 'Restart' : 'Resume',
       title: switching ? 'The original collector finishes' : expired ? 'A new collector starts from scratch' : 'Another process takes over',
-      text: (switching ? 'The same collector finishes the five remaining areas. ' : expired ? 'The saved work is too old to resume. A fresh request runs all eleven areas. ' : 'After the 30-second lease expires, another active process claims the job and runs the five unsaved areas. ') + failure,
+      text: (switching ? 'The same collector finishes the five remaining areas. ' : expired ? 'The last saved checkpoint is now 15 minutes old. A fresh request runs all eleven areas. ' : 'After the 30-second lease expires, another active process claims the job and runs the five unsaved areas. ') + failure,
       kind: i => fail && i === SECURITY ? 'failed' : i < 6 && !expired ? 'saved' : 'fresh',
       saved: '11 / 11', rev: 42, sees: 'All areas have outcomes. Until they publish together, the canvas and tools still read revision 42.' },
     { label: 'Publish', title: 'One reading, published in one step',

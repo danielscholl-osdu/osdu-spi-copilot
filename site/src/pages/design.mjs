@@ -54,13 +54,13 @@ ${box('terminal', 'Exec adapter', 'An exact command allowlist and consented host
 <figcaption class="sa-cap">
 <ul class="sa-key m-0 p-0" role="list"><li class="sa-k-host">Owned by the host</li><li class="sa-k-ours">SPI Watch code</li><li class="sa-k-disk">Durable state</li><li class="sa-k-out">Outside systems</li></ul>
 <p class="m-0"><b class="c-ink">The snapshot service gives one interpretation of the evidence.</b> The host adapter and the canvas server both read through it, so the canvas and Copilot never rebuild the facts on their own.</p>
-<p class="m-0">The planned logical view. Each conversation runs its own process against the one store, and several run at once. A request starts a read. A running job can continue when you switch chats. No separate service starts new reads in the background.</p>
+<p class="m-0">Each conversation can run its own extension process. They share one store. When you request a read, the collector can keep working if you switch chats. SPI Watch starts no separate background service.</p>
 </figcaption>
 </figure>`;
 
 const TERMS = [
   ['Reading', 'One published picture of every Azure SPI Service. Each source keeps its own time and failures.'],
-  ['Sweep', 'One collection pass across GitHub and GitLab, minutes long, that builds the next reading.'],
+  ['Sweep', 'The work behind a read. One pass across GitHub and GitLab builds the next reading.'],
   ['Checkpoint', 'An area’s result saved the moment it finishes, so a stopped process loses little.'],
   ['Lease', 'A time-limited claim: one collector per profile. A process that loses it cannot write.'],
 ];
@@ -68,7 +68,7 @@ const TERMS = [
 // [decision id, the road not taken, the choice, why, what drove it, findings]
 const DECISIONS = [
   ['D4', 'An app extension with a sidebar entry', 'A session extension', 'The app tier is closed to outside packages on our account. The session tier is open.', 'Platform constraint', ['F1', 'F2']],
-  ['D3', 'One long collection held in memory', 'Saved, resumable collection', 'A sweep took 43 seconds to 12 minutes in SPI Code. Clearing or deleting a chat kills the process at once. In the slice 0 test, saved jobs resumed every time.', 'Platform constraint', ['F24', 'F27', 'F29']],
+  ['D3', 'One long collection held in memory', 'Saved, resumable collection', 'A sweep took 43 seconds to 12 minutes in SPI Code. Clearing or deleting a chat kills the process at once. In the Windows probe, every interrupted stand-in job resumed.', 'Platform constraint', ['F24', 'F27', 'F29']],
   ['D7', 'SPI Code’s existing views', 'A React canvas, written fresh', 'Readings arrive while the engineer works. React’s state-driven rendering makes it easier to update in place while keeping focus, scroll and open cards.', 'Product need', []],
   ['D6', 'A separate MCP server', 'Native extension tools', 'Everything stays inside the Copilot app, and the agent can drive the canvas it shares.', 'Engineering principle', ['F1', 'F10']],
   ['D1', 'A dependency on SPI Code', 'An independent application', 'Proven code is copied and owned, with its source recorded. SPI Code need not be installed.', 'Engineering principle', []],
@@ -170,12 +170,12 @@ ${head('01 · Evidence consistency', 'c-teal', 'What if the facts change between
 <section id="recovery" class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-22">
 ${head('02 · Resilient collection', 'c-azure', 'What survives when Copilot stops the process?', `<span class="d-flex wrap gap-4-16">${specLink('sweeps', 'Spec: architecture §3')}<a href="${SPEC}#11-recovery" class="mono fs-13" aria-label="Spec: architecture §11">§11</a></span>`, `<span class="ev-row"><span class="ev-lbl">Simulation · sample data</span></span>`)}
-<p class="m-0 c-soft">A sweep builds a new reading in eleven parts. Switch chats, interrupt the read or wait fifteen minutes before returning. Watch what happens to the six saved parts and the reading you can still use.</p>
+<p class="m-0 c-soft">Six of eleven areas are saved. Switch chats, interrupt the sweep or return 15 minutes after the last checkpoint. Watch which areas the collector has to read again and which reading stays visible.</p>
 <div class="rc" data-ui="recovery">${render(initial).replaceAll('<button type="button"', '<button type="button" disabled')}</div>
 <noscript><p class="m-0 c-soft">If the host stops the process, the area in flight is lost. A new process runs the five unsaved areas and publishes rev 43 with Security marked failed.</p></noscript>
 <p id="rc-status" class="sr-only" aria-live="polite">${e(status(initial))}</p>
-<p class="m-0 fs-15 c-soft"><b>When work resumes.</b> After the lease expires, opening a canvas, calling a tool or polling from an open canvas can pick up the job. A checkpoint must be less than 15 minutes old. That window is a design choice.</p>
-<p class="m-0 fs-15 c-soft"><span class="ev-row">${tag('measure')} ${f('F29')}</span> ${recoveryResult} The <a href="findings.html#lifecycle">Windows experiment</a> used stand-in jobs. Slice 2 tests recovery with real data.</p>
+<p class="m-0 fs-15 c-soft"><b>When work resumes.</b> After the lease expires, opening the canvas, calling a tool or polling from an open canvas can trigger recovery. SPI Watch measures the 15-minute window from the last saved checkpoint. At 15 minutes or later, the next read starts from scratch.</p>
+<p class="m-0 fs-15 c-soft"><span class="ev-row">${tag('measure')} ${f('F29')}</span> ${recoveryResult} See the <a href="findings.html#lifecycle">Windows experiment</a>. Slice 2 will test the live collector.</p>
 </div>
 </section>
 
@@ -265,7 +265,7 @@ ${head('From architecture to delivery', 'c-amber', 'What is still open', specLin
 <div class="od-host"><h3 class="m-0 fs-18">Behaviors only the host can answer</h3>
 <p class="m-0 fs-15 c-soft">The interruption test cleared the first stop rule. Can a reopened chat recover on its own? Will Copilot use the evidence we send? How long does a live read take? Follow the <a href="findings.html#open">research roadmap</a>.</p></div>
 </div>
-<a href="planning.html" class="as-start fs-15 fw-600 d-iflex ai-center gap-6 td-none">How we turn the design into a plan ${icon('arrowRight', 14)}</a>
+<a href="planning.html" class="as-start fs-15 fw-600 d-iflex ai-center gap-6 td-none">How do we turn the design into work we can verify? ${icon('arrowRight', 14)}</a>
 </div>
 </section>`;
 }

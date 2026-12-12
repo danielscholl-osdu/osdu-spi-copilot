@@ -21,7 +21,7 @@ const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">$
 const tagged = (k) => FINDINGS.filter((x) => x.ev.includes(k)).length;
 
 const VERDICT = [
-  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'The work can survive a restart', text: 'The canvas, agent tools and local storage worked. Saving progress let a second process finish an interrupted job.', ev: `${tag('obs')}${cite('F1', 'F13', 'F29')}`, link: ['Works', `Explore ${count('Works')} working capabilities`] },
+  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'Test jobs survived a process stop', text: 'The canvas, agent tools and local storage worked. Saving progress let a second process finish an interrupted job.', ev: `${tag('obs')}${cite('F1', 'F13', 'F29')}`, link: ['Works', `Explore ${count('Works')} working capabilities`] },
   { kind: 'fv-limit', label: 'Constrained', ic: 'stop', title: 'Copilot decides when to stop', text: 'Switching chats left the process running. Clearing a chat stopped it immediately. A few processes stopped without an obvious cause.', ev: `${tag('obs')}${cite('F26', 'F27', 'F28')}`, link: ['Limit', `Explore ${count('Limit')} platform constraints`] },
   { kind: 'fv-open', label: 'Unresolved', ic: 'alert', title: 'Will Copilot use the evidence?', text: 'The host accepted one plain message. We still need to see where a question appears and whether the answer uses the evidence we send.', ev: `${tag('unv')}${cite('F17', 'F25')}`, link: ['Unproven', `Explore ${count('Unproven')} unproven findings`] },
 ];
@@ -68,10 +68,10 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('terminal', 14)}Architecture &amp; Platform · Findings</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">From assumptions to evidence</h1>
-<p class="m-0 fs-19 c-soft">Could we build a dependable tool inside a conversation that can disappear at any time? We tested small extensions in the GitHub Copilot app before committing to the design.</p>
+<p class="m-0 fs-19 c-soft">Can an extension do dependable work when Copilot controls how long its process runs? We tested small extensions in the GitHub Copilot app before committing to the design.</p>
 <div class="fh-stats">
-<a href="#every" class="fh-done"><b>${FINDINGS.length}</b><span>Recorded findings</span></a>
-<a href="#open" class="fh-open"><b>${OPEN_COUNT}</b><span>Open questions</span></a>
+<a href="#every" class="fh-done" data-show="All"><b>${FINDINGS.length}</b><span>All findings ↓</span></a>
+<a href="#open" class="fh-open"><b>${OPEN_COUNT}</b><span>Open questions ↓</span></a>
 <span class="fh-meta">Last verified ${VERIFIED}<br>Latest experiment · ${PROBE.host}</span>
 </div>
 </section>
@@ -87,23 +87,23 @@ ${VERDICT.map((v) => `<div class="fv ${v.kind}"><div class="d-iflex ai-center ga
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
 <div class="d-flex col gap-10" id="lifecycle">
 <div class="d-flex wrap gap-8-16 ai-center">${eyebrow('The interruption experiment · Slice 0', 'c-teal')}<span class="ev-row">${tag('measure')} ${local(cite('F26','F27','F28','F29','F30'))}</span></div>
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">Can a job outlive the conversation that started it?</h2>
-<p class="m-0 c-soft">A full collection run took up to twelve minutes in SPI Code, our earlier desktop tool. We gave a test extension jobs of similar length and had it save progress at regular intervals. Then we switched chats, cleared them and watched what happened.</p>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Can a job survive the process that started it?</h2>
+<p class="m-0 c-soft">A full collection run took up to twelve minutes in SPI Code, our earlier desktop tool. On one Windows machine, we ran stand-in jobs of similar length in a test extension. It saved progress at regular intervals while we switched and cleared chats.</p>
 </div>
 <div class="life-stats">
 ${[
   [`${PROBE.finished} of ${PROBE.interrupted}`, 'Interrupted jobs finished'],
   [`${PROBE.earliest}–${PROBE.latest} s`, 'Last heartbeat to takeover'],
   [`${PROBE.exits} of ${PROBE.kills}`, 'Exit handlers ran'],
-  [PROBE.orphans, `Stray processes after over ${PROBE.readsOver} GitHub CLI reads`],
+  [PROBE.orphans, 'Orphaned GitHub CLI processes after tested terminations'],
 ].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}
 </div>
 <div class="d-flex col gap-16" data-ui="lifecycle">${lifecycle.render(lifecycle.initial)}</div>
 <div class="sr-only" aria-live="polite" id="life-status"></div>
 <p class="m-0 fs-15 c-soft"><b>One timed run.</b> A ${PROBE.trial.duration}-second job saved progress every ${PROBE.trial.interval} seconds. We stopped its process at ${PROBE.trial.stopped} seconds. The job finished at ${PROBE.trial.finished} seconds, including the interruption. ${local(f('F29'))}</p>
 <div class="life-result"><h3 class="m-0 fs-20">${icon('check',18)} We can keep building</h3>
-<p class="m-0">${recoveryResult} Most resumed in another conversation’s process. We would have stopped building if jobs rarely finished even with checkpoints.</p>
-<p class="m-0 fs-15 c-soft">These were stand-in jobs on one Windows machine. A live collection run and a restart with no other chat open still need testing.</p>
+<p class="m-0">${recoveryResult} Most resumed in another conversation’s process. That cleared the first stop rule.</p>
+<p class="m-0 fs-15 c-soft">The test used ${PROBE.host}. We still need to test the live collector and see whether a reopened chat can recover a job on its own.</p>
 <a class="fw-600" href="design.html#recovery">Try the recovery design ${icon('arrowRight',14)}</a></div>
 </div>
 </section>
@@ -145,5 +145,5 @@ ${METHODS.map(([k, what, how]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(how)}
 ${render(initial)}
 </div>
 
-<div class="mw-1120 mx-auto p-0-32-48"><a class="fw-600" href="design.html">See how SPI Watch puts these findings to work ${icon('arrowRight',14)}</a></div>`;
+<div class="mw-1120 mx-auto p-0-32-48"><a class="fw-600" href="design.html">How can the canvas and Copilot share one reliable reading? ${icon('arrowRight',14)}</a></div>`;
 }
