@@ -21,7 +21,10 @@ node site/build.mjs                                   # writes site/dist
 python3 -m http.server 8080 --directory site/dist     # the demos are ES modules, so serve it
 ```
 
-The build fails on a broken internal link or anchor.
+The build checks internal links and anchors. It also runs `node site/check-findings.mjs`
+to compare the finding IDs, open question count and verification date with `docs/findings.md`.
+Review the verdicts, experiments and demo copy by hand when the log changes. The check
+does not compare the meaning of the two texts.
 
 ## Layout
 
@@ -49,7 +52,7 @@ The build fails on a broken internal link or anchor.
 
 - **State the project phase once, and tag empirical claims accurately.** `ROADMAP` in
   `layout.mjs` is the one source: the top bar, the home roadmap, How we plan and the factory's build plan read it. The `now` entry names the active `slice`, which must sit inside its tag's range, or the build fails. Empirical findings and host capabilities carry explicit tags
-  (Observed, Inspected, Documented, Measured, Unverified, Unproven). Inspected means read from the installed app or SDK source, not public docs; Unverified is a status and can sit beside another tag; it means the same as Unproven on the Findings page. Simulations say so clearly.
+  (Observed, Inspected, Documented, Measured, Unverified, Unproven). Inspected means read from the installed app or SDK source, not public docs; Measured marks a timing or count. Unverified marks a claim still to test in the desktop app. A finding can carry several tags. Its outcome (Works, Limit or Unproven) describes what the result means for SPI Watch. Simulations say so clearly.
 - **Brand color bridge:** GitHub Primer neutrals for chrome, OSDU deep petrol and emerald for
   domain identity and verified states, Azure blue for links and primary actions, and Copilot
   violet sparingly for chat, agent tools, and AI model seats.

@@ -16,37 +16,50 @@ const CELL = {
 
 const SECURITY = AREAS.length - 1;
 
-// One collection, interrupted after six of eleven areas and finished by the next process.
-const STEPS = [
-  { id: 'collect', label: 'Collect', time: '09:24:10', title: 'Collecting the next reading',
-    text: 'Each area is saved to the store the moment it finishes.',
-    kind: (i) => (i < 6 ? 'saved' : i === 6 ? 'reading' : 'wait'), saved: '6 / 11', rev: 42,
-    sees: 'Rev 42 stays on screen while the next reading is assembled.' },
-  { id: 'interrupt', label: 'Interrupt', time: '09:24:52', title: 'The host stops the process',
-    text: 'The area in flight is lost. The six saved areas stay in the store. The CLI docs say Windows gives no grace period; the desktop app is untested.',
-    kind: (i) => (i < 6 ? 'saved' : i === 6 ? 'lost' : 'wait'), saved: '6 / 11', rev: 42,
-    sees: 'Rev 42 remains the latest published reading. A restarted extension can serve it without waiting for collection to finish.' },
-  { id: 'resume', label: 'Resume', time: '09:25:30 to 09:26:04', title: 'A new process resumes',
-    text: 'Once the old lease expires, the next process resumes the collection if it is under 15 minutes old. Only the five unsaved areas run. Security fails, so its last good result is kept and marked.',
-    kind: (i) => (i < 6 ? 'saved' : i === SECURITY ? 'failed' : 'fresh'), saved: '11 / 11', rev: 42,
-    sees: 'Still rev 42, served from the store. The new reading is not published yet.' },
-  { id: 'publish', label: 'Publish', time: '09:26:04', title: 'One reading, published in one step',
-    text: 'Rev 43 replaces rev 42 in one step. It shows Security as failed, with the age of the result it kept. Published means every area has an outcome, not that every source was read.',
-    kind: (i) => (i === SECURITY ? 'failed' : 'saved'), saved: '11 / 11', rev: 43,
-    sees: 'The canvas loads rev 43 after the next 5-second poll and a fetch.' },
+// A read can continue in its original process, resume elsewhere or start over.
+const scenarios = [
+  ['clear', 'Clear chat', 'Clearing the chat stops the process immediately. Its six completed areas are safe on disk.'],
+  ['switch', 'Switch chats', 'The original process keeps collecting. Switching chats leaves the job and its lease intact.'],
+  ['stop', 'Process stops', 'The process disappears without warning. It never gets a chance to save the area in flight.'],
+  ['expire', 'Return after 15 min', 'The process stops. No other canvas or tool checks for unfinished work before the last checkpoint turns 15 minutes old.'],
 ];
-const LAST = STEPS.length - 1;
 
-export const initial = { step: 0 };
-
+export const initial = { step: 0, scenario: 'clear', fail: true };
 export const actions = {
-  go: (state, i) => (Number(i) === state.step ? null : { step: Number(i) }),
-  next: (state) => ({ step: state.step === LAST ? 0 : state.step + 1 }),
+  go: (state, i) => ({ ...state, step: Number(i) }),
+  next: state => ({ ...state, step: (state.step + 1) % 4 }),
+  scenario: (state, scenario) => ({ ...state, scenario, step: 1 }),
+  fail: state => ({ ...state, fail: !state.fail }),
 };
 
-export const status = (state) => {
-  const s = STEPS[state.step];
-  return `Step ${state.step + 1} of ${STEPS.length}, ${s.label}: ${s.title}. ${s.text}`;
+function stages({ scenario, fail }) {
+  const switching = scenario === 'switch';
+  const expired = scenario === 'expire';
+  const progress = i => i < 6 ? 'saved' : i === 6 ? 'reading' : 'wait';
+  const failure = fail ? 'Security fails. We keep its last good result and record the failed attempt.' : 'Every source answers.';
+  return [
+    { label: 'Collect', title: 'Six areas saved, one in progress',
+      text: 'The collector saves each area as it finishes. Choose what happens while it reads Upstream.',
+      kind: progress, saved: '6 / 11', rev: 42, sees: 'The previous reading stays visible while a new one takes shape.' },
+    { label: switching ? 'Switch' : 'Interrupt', title: switching ? 'Same process, different foreground chat' : 'The host stops the process',
+      text: scenarios.find(([key]) => key === scenario)[2],
+      kind: switching ? progress : i => i < 6 ? 'saved' : i === 6 ? 'lost' : 'wait', saved: '6 / 11', rev: 42,
+      sees: 'Revision 42 remains the latest reading. The six saved areas have yet to publish.' },
+    { label: switching ? 'Continue' : expired ? 'Restart' : 'Resume',
+      title: switching ? 'The original collector finishes' : expired ? 'A new collector starts from scratch' : 'Another process takes over',
+      text: (switching ? 'The same collector finishes the five remaining areas. ' : expired ? 'The saved work is too old to resume. A fresh request runs all eleven areas. ' : 'After the 30-second lease expires, another active process claims the job and runs the five unsaved areas. ') + failure,
+      kind: i => fail && i === SECURITY ? 'failed' : i < 6 && !expired ? 'saved' : 'fresh',
+      saved: '11 / 11', rev: 42, sees: 'All areas have outcomes. Until they publish together, the canvas and tools still read revision 42.' },
+    { label: 'Publish', title: 'One reading, published in one step',
+      text: fail ? 'Revision 43 records the Security failure and preserves the time of the last good read. A published reading can still have gaps.' : 'Revision 43 includes all eleven outcomes. Each source keeps the time it was actually read.',
+      kind: i => fail && i === SECURITY ? 'failed' : 'saved', saved: '11 / 11', rev: 43,
+      sees: fail ? 'The canvas fetches revision 43 after its next poll. Security shows a failed attempt and the age of the saved result.' : 'The canvas loads revision 43 after its next poll and fetch.' },
+  ];
+}
+
+export const status = state => {
+  const s = stages(state)[state.step];
+  return `Step ${state.step + 1} of 4, ${s.label}. ${s.title}. ${s.text} Published revision ${s.rev}.`;
 };
 
 const cell = (name, kind) => {
@@ -55,14 +68,19 @@ const cell = (name, kind) => {
 };
 
 export function render(state) {
-  const s = STEPS[state.step];
-  return `<div class="rc-steps" role="group" aria-label="Recovery steps">
-${STEPS.map((x, i) => `<button type="button" class="rc-step${i === state.step ? ' is-on' : ''}" data-act="go" data-arg="${i}" aria-pressed="${i === state.step}"><span class="rc-n">${i + 1}</span> ${e(x.label)}</button>`).join('')}
-<button type="button" class="rc-next" data-act="next">${state.step === LAST ? 'Replay' : 'Next step'}</button>
+  const steps = stages(state);
+  const s = steps[state.step];
+  return `<div class="rc-events" role="group" aria-label="Choose a scenario">
+${scenarios.map(([key,label]) => `<button type="button" class="pill" data-act="scenario" data-arg="${key}" aria-pressed="${key === state.scenario}">${label}</button>`).join('')}
+<button type="button" data-act="fail" aria-pressed="${state.fail}">Security read · ${state.fail ? 'Fails' : 'Succeeds'}</button>
+</div>
+<div class="rc-steps" role="group" aria-label="Recovery steps">
+${steps.map((x, i) => `<button type="button" class="rc-step${i === state.step ? ' is-on' : ''}" data-act="go" data-arg="${i}" aria-pressed="${i === state.step}"><span class="rc-n">${i + 1}</span> ${e(x.label)}</button>`).join('')}
+<button type="button" class="rc-next" data-act="next">${state.step === steps.length - 1 ? 'Replay' : 'Next · ' + steps[state.step + 1].label}</button>
 </div>
 <div class="rc-body">
 <div class="rc-main">
-<div class="rc-head"><span class="mono fs-13 c-muted">${e(s.time)}</span><h3 class="m-0 fs-20">${e(s.title)}</h3></div>
+<div class="rc-head"><h3 class="m-0 fs-20">${e(s.title)}</h3></div>
 <p class="m-0 c-soft fs-15">${e(s.text)}</p>
 <ul class="rc-grid m-0 p-0" role="list" aria-label="The eleven collection areas">
 ${AREAS.map((name, i) => cell(name, s.kind(i))).join('')}

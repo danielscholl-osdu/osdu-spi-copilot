@@ -1,8 +1,8 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
-import { FINDINGS, OPEN_COUNT, ROADMAP } from '../data/findings.mjs';
+import * as lifecycle from '../ui/lifecycle.mjs';
+import { FINDINGS, OPEN_COUNT, PROBE, ROADMAP, VERIFIED, recoveryResult } from '../data/findings.mjs';
 
-const FOLLOW_UPS = ROADMAP.filter((g) => g.when === 'Follow-up').reduce((n, g) => n + g.questions.length, 0);
 import { cite, f, note, tag } from '../ui/evidence.mjs';
 import { count, initial, render } from '../ui/findings.mjs';
 import { e } from '../ui/html.mjs';
@@ -11,8 +11,8 @@ import { icon } from '../ui/icons.mjs';
 export const page = {
   slug: 'findings',
   title: 'Findings',
-  description: 'The engineering evidence behind SPI Watch: 25 findings on how extensions behave in the GitHub Copilot app, how each one is known, the experiments that shaped the design, and the questions still to test.',
-  demos: ['findings'],
+  description: `${FINDINGS.length} findings from our investigation of the GitHub Copilot app. See how interrupted jobs recovered and explore ${OPEN_COUNT} open research questions.`,
+  demos: ['lifecycle', 'findings'],
 };
 
 // Citations on this page stay in the page, so a link keeps the reader's filters.
@@ -21,16 +21,16 @@ const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">$
 const tagged = (k) => FINDINGS.filter((x) => x.ev.includes(k)).length;
 
 const VERDICT = [
-  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'The foundation works', text: 'A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app.', ev: `${tag('obs')}${cite('F1', 'F13', 'F16')}`, link: ['Works', `Explore ${count('Works')} working capabilities`] },
-  { kind: 'fv-limit', label: 'Constrained', ic: 'stop', title: 'The host controls the lifecycle', text: 'SPI Watch lives in one conversation’s process. A reload replaced that process, and the extension could not start a helper daemon of its own.', ev: `${tag('obs')}${cite('F2', 'F4', 'F6')}`, link: ['Limit', `Explore ${count('Limit')} platform constraints`] },
-  { kind: 'fv-open', label: 'Unresolved', ic: 'alert', title: 'Key behaviors are still unproven', text: 'Whether a question and its evidence arrive intact in the chat, and whether long data collection survives a cleared conversation.', ev: `${tag('unv')}${cite('F17', 'F25', 'F5')}`, link: ['Unproven', `Explore ${count('Unproven')} unresolved findings`], open: true },
+  { kind: 'fv-ok', label: 'Established', ic: 'check', title: 'The work can survive a restart', text: 'The canvas, agent tools and local storage worked. Saving progress let a second process finish an interrupted job.', ev: `${tag('obs')}${cite('F1', 'F13', 'F29')}`, link: ['Works', `Explore ${count('Works')} working capabilities`] },
+  { kind: 'fv-limit', label: 'Constrained', ic: 'stop', title: 'Copilot decides when to stop', text: 'Switching chats left the process running. Clearing a chat stopped it immediately. A few processes stopped without an obvious cause.', ev: `${tag('obs')}${cite('F26', 'F27', 'F28')}`, link: ['Limit', `Explore ${count('Limit')} platform constraints`] },
+  { kind: 'fv-open', label: 'Unresolved', ic: 'alert', title: 'Will Copilot use the evidence?', text: 'The host accepted one plain message. We still need to see where a question appears and whether the answer uses the evidence we send.', ev: `${tag('unv')}${cite('F17', 'F25')}`, link: ['Unproven', `Explore ${count('Unproven')} unproven findings`] },
 ];
 
 const METHODS = [
   ['obs', 'Run small experiments', 'Throwaway extensions, each testing one behavior, almost all in the Windows desktop app.'],
   ['insp', 'Inspect the app', 'Its bundled extensions, SDK typings and extension catalog.'],
   ['doc', 'Read the public sources', 'The SDK docs and GitHub’s docs.'],
-  ['unv', 'Mark what is unproven', 'A claim keeps this tag until it is shown in the app.'],
+  ['measure', 'Measure the behavior', 'Timings and counts, with off-host tests marked separately.'],
 ];
 
 // Sweep durations from F24, in seconds, on a 0 to 12 minute axis.
@@ -68,32 +68,43 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('terminal', 14)}Architecture &amp; Platform · Findings</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">From assumptions to evidence</h1>
-<p class="m-0 fs-19 c-soft">Before committing to an architecture, we tested how extensions behave inside the GitHub Copilot app. This is the living record of what we learned, how we know it, what remains unproven, and how each finding shapes SPI Watch.</p>
+<p class="m-0 fs-19 c-soft">Could we build a dependable tool inside a conversation that can disappear at any time? We tested small extensions in the GitHub Copilot app before committing to the design.</p>
 <div class="fh-stats">
 <a href="#every" class="fh-done"><b>${FINDINGS.length}</b><span>Recorded findings</span></a>
 <a href="#open" class="fh-open"><b>${OPEN_COUNT}</b><span>Open questions</span></a>
-<span class="fh-meta">Last verified 11 Dec 2026<br>Copilot desktop 1.7.0 on Windows</span>
+<span class="fh-meta">Last verified ${VERIFIED}<br>Latest experiment · ${PROBE.host}</span>
 </div>
 </section>
 
 <section class="mw-1120 mx-auto p-0-32-48 d-flex col gap-16">
 ${eyebrow('The research verdict', 'c-teal')}
 <div class="d-grid cols-fit-300 gap-16">
-${VERDICT.map((v) => `<div class="fv ${v.kind}"><div class="d-iflex ai-center gap-6 mono fs-13 fv-label">${icon(v.ic, 15)}${v.label}</div><h2 class="m-0 fs-22 lh-1_25">${v.title}</h2><p class="m-0 fs-15">${e(v.text)}</p><span class="ev-row">${local(v.ev)}</span><div class="fv-links mt-auto"><a href="#every" data-show="${v.link[0]}">${v.link[1]}</a>${v.open ? `<a href="#open">View the research roadmap</a>` : ''}</div></div>`).join('\n')}
+${VERDICT.map((v) => `<div class="fv ${v.kind}"><div class="d-iflex ai-center gap-6 mono fs-13 fv-label">${icon(v.ic, 15)}${v.label}</div><h2 class="m-0 fs-22 lh-1_25">${v.title}</h2><p class="m-0 fs-15">${e(v.text)}</p><span class="ev-row">${local(v.ev)}</span><div class="fv-links mt-auto"><a href="#every" data-show="${v.link[0]}">${v.link[1]}</a></div></div>`).join('\n')}
 </div>
 </section>
 
 <section class="bg-white bt-line bb-line">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-24">
-<div class="d-flex col gap-10">
-${eyebrow('The research approach', 'c-azure')}
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">Test the platform before building the product</h2>
-<p class="m-0 c-soft">Every finding carries a tag for how we know it, the same tags as <a href="platform.html">Capabilities</a>.</p>
+<div class="d-flex col gap-10" id="lifecycle">
+<div class="d-flex wrap gap-8-16 ai-center">${eyebrow('The interruption experiment · Slice 0', 'c-teal')}<span class="ev-row">${tag('measure')} ${local(cite('F26','F27','F28','F29','F30'))}</span></div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Can a job outlive the conversation that started it?</h2>
+<p class="m-0 c-soft">A full collection run took up to twelve minutes in SPI Code, our earlier desktop tool. We gave a test extension jobs of similar length and had it save progress at regular intervals. Then we switched chats, cleared them and watched what happened.</p>
 </div>
-<ol class="fm m-0 p-0" role="list">
-${METHODS.map(([k, what, how]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(how)}</span><small>${tagged(k)} findings</small></li>`).join('\n')}
-</ol>
-<p class="m-0 fs-14 c-muted">A finding can carry more than one tag, so the counts overlap.</p>
+<div class="life-stats">
+${[
+  [`${PROBE.finished} of ${PROBE.interrupted}`, 'Interrupted jobs finished'],
+  [`${PROBE.earliest}–${PROBE.latest} s`, 'Last heartbeat to takeover'],
+  [`${PROBE.exits} of ${PROBE.kills}`, 'Exit handlers ran'],
+  [PROBE.orphans, `Stray processes after over ${PROBE.readsOver} GitHub CLI reads`],
+].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('')}
+</div>
+<div class="d-flex col gap-16" data-ui="lifecycle">${lifecycle.render(lifecycle.initial)}</div>
+<div class="sr-only" aria-live="polite" id="life-status"></div>
+<p class="m-0 fs-15 c-soft"><b>One timed run.</b> A ${PROBE.trial.duration}-second job saved progress every ${PROBE.trial.interval} seconds. We stopped its process at ${PROBE.trial.stopped} seconds. The job finished at ${PROBE.trial.finished} seconds, including the interruption. ${local(f('F29'))}</p>
+<div class="life-result"><h3 class="m-0 fs-20">${icon('check',18)} We can keep building</h3>
+<p class="m-0">${recoveryResult} Most resumed in another conversation’s process. We would have stopped building if jobs rarely finished even with checkpoints.</p>
+<p class="m-0 fs-15 c-soft">These were stand-in jobs on one Windows machine. A live collection run and a restart with no other chat open still need testing.</p>
+<a class="fw-600" href="design.html#recovery">Try the recovery design ${icon('arrowRight',14)}</a></div>
 </div>
 </section>
 
@@ -107,31 +118,32 @@ ${FEATURED.map(featured).join('\n')}
 </div>
 </section>
 
-<div id="fd-status" class="sr-only" aria-live="polite"></div>
-<div data-ui="findings">
-${render(initial)}
-</div>
-
 <section id="open" class="bg-ink c-mist-3">
 <div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
 <div class="d-flex col gap-10">
 ${eyebrow(`The research roadmap · ${OPEN_COUNT} open questions`, 'c-teal-bright')}
 <h2 class="m-0 fs-34 lh-1_15 ls-n01">What we still need to establish</h2>
-<p class="m-0 c-mist-2">SPI Watch is built in slices 0 to 10. ${OPEN_COUNT - FOLLOW_UPS} questions are tested in the slice that first depends on them; ${FOLLOW_UPS} are follow-ups.</p>
-</div>
-<div class="rq-gate">
-${eyebrow('The next checkpoint · Slice 0', 'c-amber-bright')}
-<h3 class="m-0 fs-24 lh-1_25">Can the host sustain the work SPI Watch needs to do?</h3>
-<p class="m-0 c-mist-2">A sweep can take minutes, and the host decides when the extension’s process lives. Before any other slice 0 work, a probe runs sweep-length jobs with checkpoints across a cleared chat and a switched conversation.</p>
-<div class="rq-ways">
-<div><span class="mono fs-12 c-teal-bright">If the jobs complete</span><span>Build on the session tier, with checkpointed sweeps.</span></div>
-<div><span class="mono fs-12 c-amber-bright">If restarts mean they rarely complete, even with checkpoints</span><span>Stop building and write up the findings. A stop is a result, not a failure.</span></div>
-</div>
+<p class="m-0 c-mist-2">The next big test is Ask Copilot. We’ll try sending evidence inline, attaching it and staging it for the engineer to send. Copy remains the fallback. A successful test needs an answer grounded in the evidence.</p>
 </div>
 <ol class="rq m-0 p-0" role="list">
 ${ROADMAP.map((g) => `<li${g.stop ? ' class="rq-stop"' : ''}><span class="mono fs-13 c-amber-bright">${e(g.when)}</span><h3>${e(g.title)}</h3><span class="d-flex wrap gap-6"><span class="rq-chip">${e(g.impact)}</span>${g.stop ? '<span class="rq-chip rq-chip-stop">Stop-rule check</span>' : ''}</span>${g.why ? `<p class="rq-why"><b>Why it matters:</b> ${e(g.why)}</p>` : ''}<ul role="list">${g.questions.map((q) => `<li>${e(q)}</li>`).join('')}</ul></li>`).join('\n')}
 </ol>
 <a href="design.html" class="as-start fs-16 fw-600 d-iflex ai-center gap-6 td-none c-teal-bright">The architecture these findings shaped ${icon('arrowRight', 14)}</a>
 </div>
-</section>`;
+</section>
+
+<div class="mw-1120 mx-auto lab-method">
+<details class="lab-more"><summary>How to read the evidence tags</summary>
+<ol class="fm m-0 p-0" role="list">
+${METHODS.map(([k, what, how]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(how)}</span><small>${tagged(k)} findings</small></li>`).join('\n')}
+</ol>
+<p class="m-0 fs-14 c-muted">A finding can carry more than one tag, so the counts overlap.</p>
+<p class="m-0 fs-14 c-muted">${tag('unv')} marks a claim still to test in the desktop app. Open questions also include follow-up work on established findings.</p>
+</details></div>
+<div id="fd-status" class="sr-only" aria-live="polite"></div>
+<div data-ui="findings">
+${render(initial)}
+</div>
+
+<div class="mw-1120 mx-auto p-0-32-48"><a class="fw-600" href="design.html">See how SPI Watch puts these findings to work ${icon('arrowRight',14)}</a></div>`;
 }

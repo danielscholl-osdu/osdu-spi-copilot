@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // Builds the public site into site/dist. No dependencies: `node site/build.mjs`.
+import './check-findings.mjs';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';

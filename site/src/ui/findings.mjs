@@ -4,12 +4,11 @@ import { AREAS, FINDINGS, SOURCES } from '../data/findings.mjs';
 import { note, tag } from './evidence.mjs';
 import { e } from './html.mjs';
 
-// The four things a finding can mean for someone building on the host.
+// The three things a finding can mean for someone building on the host.
 export const STANCES = [
   { name: 'Works', note: 'Seen working.', tone: 'c-teal-deep' },
   { name: 'Limit', note: 'The host says no, or sets a condition.', tone: 'c-ink' },
-  { name: 'Measured', note: 'Numbers that shape the design.', tone: 'c-soft' },
-  { name: 'Unproven', note: 'What SPI Watch needs from it is still open.', tone: 'c-amber-deep' },
+  { name: 'Unproven', note: 'Still to verify in the desktop app.', tone: 'c-amber-deep' },
 ];
 
 export const count = (name) => FINDINGS.filter((f) => f.stance === name).length;
@@ -93,7 +92,7 @@ export function render(state) {
 <div class="d-flex col gap-10">
 <div class="mono fs-12 ls-08 upper c-azure">Explore the evidence</div>
 <h2 id="catalog-h" tabindex="-1" class="m-0 fs-34 lh-1_15 ls-n01">The findings catalog</h2>
-<p class="m-0 c-soft">The outcome is what a finding means for a builder. The tag is how we know it.</p>
+<p class="m-0 c-soft">Filter by outcome or area. A finding can include a measurement even when its behavior in the app is still unproven.</p>
 </div>
 <div class="d-flex col gap-10">
 ${pills('filter', 'Outcome', outcomes, state.filter)}

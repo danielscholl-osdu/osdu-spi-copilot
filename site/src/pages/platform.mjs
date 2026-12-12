@@ -4,8 +4,10 @@ import { REPO } from '../layout.mjs';
 import { EV, cite, f, tag } from '../ui/evidence.mjs';
 import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
+import * as explorer from '../ui/explorer.mjs';
 
 export const page = {
+  demos: ['explorer'],
   slug: 'platform',
   title: 'Platform capabilities',
   description: 'What an external developer can build in the GitHub Copilot app: the two extension models, what a session extension is made of, what first-party extensions taught us, how the host shapes SPI Watch, and where to start building a canvas extension.',
@@ -24,10 +26,10 @@ const SCOPE = [
 // App cells are Inspected unless they carry other evidence.
 const MODELS = [
   ['Who can build one', [['External developers', ['obs', 'F1']]], [['Today, the bundled Azure DevOps extension', []], ['Our external package was not scanned', ['obs', 'F2']]]],
-  ['Lives in', [['One conversation', ['insp']]], [['The whole app', []]]],
+  ['Lives in', [['One conversation', ['obs', 'F26']]], [['The whole app', []]]],
   ['Canvas', [['Yes, beside the chat', ['obs', 'F1']]], [['Yes, registered with the host', []]]],
   ['Agent tools', [['Yes, and the agent can drive the canvas', ['obs', 'F1', 'F10']]], [['Yes, declared in its manifest', []]]],
-  ['Process', [['Its own process, restarted on reload', ['obs', 'F4']]], [['A long-lived process, apart from any chat', []]]],
+  ['Process', [['A process per conversation. Switching chats leaves it running. Clearing a chat stops it.', ['obs', 'F26', 'F27']]], [['A long-lived process, apart from any chat', []]]],
   ['Sidebar entry, unread dot', [['No listing when closed, no unread dot', ['insp']]], [['Yes', []]]],
   ['Sign-in', [['None from the host', ['insp']], ['Your own, such as gh and glab', ['obs', 'F16']]], [['Host-issued tokens, for catalog-listed packages only', []]]],
   ['Install', [['Your user folder', ['obs', 'F1']], ['Plugin from a marketplace', ['doc', 'unv']]], [['Listed in the app’s internal catalog', []]]],
@@ -54,7 +56,7 @@ const PATTERNS = [
 // [platform reality, its evidence parts, our response, the response's evidence]
 const SHAPES = [
   ['The host can restart your process at any time.', [['Reload', ['obs', 'F4']], ['Clearing or deleting a chat', ['obs', 'F27']], ['One process per conversation', ['obs', 'F26']]], 'Save state at once and checkpoint long jobs.', ['obs', 'F29']],
-  ['The host allows no persistent background service. Short CLI calls work.', [['Direct script launch refused', ['obs', 'F6']], ['CLI calls', ['obs', 'F16']]], 'Collect only while the extension runs. No unattended polling.', []],
+  ['The host allows no persistent background service. Short CLI calls work.', [['Direct script launch refused', ['obs', 'F6']], ['CLI calls', ['obs', 'F16']]], 'Start a read on request. A running job can continue when you switch chats.', []],
   ['The host gives session extensions no sign-in, and strips GITHUB_TOKEN.', [['No sign-in', ['insp']], ['Stripping', ['doc', 'unv', 'F23']]], 'Reuse the engineer’s existing gh and glab sign-in.', ['obs', 'F16']],
   ['Extensions run as the operating-system user, and can subscribe to chat events.', [['Event names seen', ['obs', 'F18']], ['User privileges', ['insp']]], 'Stay read-only, ask for the least access, store no chat.', []],
 ];
@@ -88,11 +90,28 @@ export function body() {
   return `<section class="mw-1120 mx-auto p-56-32-40 d-flex col gap-16">
 <div class="d-flex wrap gap-12 ai-center"><span class="d-iflex ai-center gap-6 mono fs-13 ls-06 upper c-teal">${icon('layers', 14)}Architecture &amp; Platform · Capabilities</span></div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">Building on the GitHub Copilot app</h1>
-<p class="m-0 fs-19 c-soft">The GitHub Copilot app lets developers bring their own tools, data and interactive pages into the conversation. Before designing SPI Watch, we explored what the app offers outside developers, examined how first-party extensions are built, and tested what works in the desktop app. The research points to a clear path: session extensions give SPI Watch a viable foundation, without privileged access to the host.</p>
+<p class="m-0 fs-19 c-soft">Word, Excel and PowerPoint use the same kind of extension we can build. Explore six panels to see what an extension can do and where the desktop app takes over.</p>
+<div class="ex" data-ui="explorer">${explorer.render(explorer.initial)}</div>
+<div class="sr-only" id="ex-status" aria-live="polite"></div>
+<details class="lab-more"><summary>How we checked the app and what the tags mean</summary>
 <ul class="pc-scope m-0 p-0" role="list" aria-label="Research scope and how each claim is tagged">
 ${SCOPE.map(([k, what, where]) => `<li>${tag(k)}<b>${e(what)}</b><span>${e(where)}</span><small>${e(EV[k][1])}</small></li>`).join('\n')}
 </ul>
 <p class="m-0 fs-15 c-muted">A documented capability is not necessarily an observed one, and something present in the app is not necessarily a public interface.</p>
+</details>
+</section>
+
+<section class="bg-ink c-mist-3">
+<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
+<div class="d-flex col gap-10">
+<div class="d-flex wrap gap-12 ai-center">${eyebrow('What the research revealed', 'c-teal-bright')}<span class="ev ev-insp">Inspected</span></div>
+<h2 class="m-0 fs-34 lh-1_15 ls-n01">Three assumptions we got wrong</h2>
+</div>
+<ul class="nb-list d-grid cols-fit-280 gap-16 m-0 p-0" role="list">
+${ASSUMED.map(([was, is, why]) => `<li class="nb b-night-line bg-night-2 r-12 p-20"><p class="nb-not"><span class="sr-only">We assumed: </span><s>${e(was)}</s></p><p class="nb-yes">${e(is)}</p><p class="nb-why">${e(why)}</p></li>`).join('\n')}
+</ul>
+<p class="m-0 fs-18 c-mist-2">To put SPI Watch beside a conversation, we only need the session tier. A permanent place in the sidebar would take more access.</p>
+</div>
 </section>
 
 <section class="bg-white bt-line bb-line">
@@ -108,7 +127,7 @@ ${WINDOW}
 <div class="pm-key pm-key-session"><span class="fw-700 d-iflex ai-center gap-8">${icon('panel', 16, 'c-azure')}Session extension</span><span>One conversation: a canvas beside the chat and tools the agent can call.</span><span class="pm-yes">${icon('check', 14)}Open to external developers</span><span class="pm-chosen">${icon('check', 13)}SPI Watch uses this</span></div>
 </figcaption>
 </figure>
-<div class="d-flex col gap-8">
+<details class="lab-more"><summary>Compare access, sign-in and tool support</summary>
 <p class="m-0 fs-14 c-muted">App extension cells are ${tag('insp')} unless marked.</p>
 <table class="pc-cmp" role="table">
 <caption class="sr-only">Session and app extensions compared, with how each claim is known</caption>
@@ -117,7 +136,7 @@ ${WINDOW}
 ${MODELS.map(([row, s, a]) => `<tr role="row"><th scope="row" role="rowheader">${e(row)}</th><td role="cell" data-col="Session">${cell(s)}</td><td role="cell" data-col="App" class="pc-app">${cell(a)}</td></tr>`).join('\n')}
 </tbody>
 </table>
-</div>
+</details>
 <div class="pc-also"><div class="d-flex wrap gap-8 ai-center"><span class="fw-700">Also on the session tier</span><span class="ev-row">${tag('doc')}${tag('unv')}</span><span class="c-muted fs-14">In the SDK docs, not yet tried in the app</span></div><ul class="m-0">${ALSO.map((x) => `<li>${e(x)}</li>`).join('')}</ul></div>
 </div>
 </section>
@@ -136,19 +155,6 @@ ${MODELS.map(([row, s, a]) => `<tr role="row"><th scope="row" role="rowheader">$
 <div class="an-box an-canvas"><span class="an-h">${icon('panel', 15, 'c-azure')}Canvas</span><span class="an-sub">Your web page, shown in the app</span></div>
 <div class="an-down"><span class="an-uses">Your extension can use, for example</span><div class="an-box"><span class="an-h">${icon('database', 15, 'c-teal')}Local storage</span><span class="an-sub">SQLite and files</span></div><div class="an-box"><span class="an-h">${icon('fork', 15, 'c-teal')}Outside systems</span><span class="an-sub">gh and glab, already signed in</span></div></div>
 </figure>
-</section>
-
-<section class="bg-ink c-mist-3">
-<div class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
-<div class="d-flex col gap-10">
-<div class="d-flex wrap gap-12 ai-center">${eyebrow('What the research revealed', 'c-teal-bright')}<span class="ev ev-insp">Inspected</span></div>
-<h2 class="m-0 fs-34 lh-1_15 ls-n01">Three assumptions we got wrong</h2>
-</div>
-<ul class="nb-list d-grid cols-fit-280 gap-16 m-0 p-0" role="list">
-${ASSUMED.map(([was, is, why]) => `<li class="nb b-night-line bg-night-2 r-12 p-20"><p class="nb-not"><span class="sr-only">We assumed: </span><s>${e(was)}</s></p><p class="nb-yes">${e(is)}</p><p class="nb-why">${e(why)}</p></li>`).join('\n')}
-</ul>
-<p class="m-0 fs-18 c-mist-2">The same session tier Microsoft’s Office canvases use is open to outside developers, and it is where SPI Watch starts.</p>
-</div>
 </section>
 
 <section class="mw-1120 mx-auto p-56-32 d-flex col gap-28">
@@ -178,8 +184,8 @@ ${SHAPES.map(([fact, ev, so, soEv]) => `<li><div class="sh-fact"><span>${e(fact)
 ${eyebrow('The platform assessment', 'c-teal-deep')}
 <h3 class="m-0 fs-24 lh-1_25">A viable foundation for SPI Watch</h3>
 <p class="m-0 c-soft">A canvas, agent tools, local storage and checks of the engineer’s gh and glab sign-in all worked in the Windows desktop app. <span class="ev-row">${tag('obs')}${cite('F1', 'F13', 'F16')}</span></p>
-<p class="m-0 c-soft">Open questions include how evidence lands in the chat, how long a sweep takes inside the host, dark mode and macOS.</p>
-<a href="findings.html" class="as-start fs-15 fw-600 d-iflex ai-center gap-6 td-none">The findings and open questions ${icon('arrowRight', 14)}</a>
+<p class="m-0 c-soft">A full read can take minutes. What happens if Copilot stops the process halfway through?</p>
+<a href="findings.html#lifecycle" class="as-start fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the interruption experiment ${icon('arrowRight', 14)}</a>
 </div>
 </div>
 </section>

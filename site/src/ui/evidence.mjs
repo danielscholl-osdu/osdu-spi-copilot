@@ -4,6 +4,7 @@ import { e } from './html.mjs';
 
 // How a claim is known. Unverified is a validation status, so a claim can carry it beside another tag.
 export const EV = {
+  measure: ['Measured', 'Timed or counted in an experiment. The finding says where.'],
   obs: ['Observed', 'Shown in a live experiment, in the desktop app or the Copilot CLI'],
   insp: ['Inspected', 'Found in the installed app, its bundled extensions, or SDK source'],
   doc: ['Documented', 'Stated in public docs, including the SDK docs'],
