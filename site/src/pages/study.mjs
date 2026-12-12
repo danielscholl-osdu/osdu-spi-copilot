@@ -181,6 +181,5 @@ ${sheets.map(([topic, content], i) => `<div class="sheet">
 <div class="folio"><span>${topic}</span><span>${String(i + 1).padStart(2, '0')} / ${String(sheets.length).padStart(2, '0')}</span></div>
 </div>`).join('\n')}
 </article>
-</main>
-<nav class="tools" aria-label="End of paper"><a href="index.html">${icon('arrowRight', 16, 'back')} SPI Watch</a><a href="#top">Back to top ${icon('arrowUp', 16)}</a></nav>`;
+</main>`;
 }
