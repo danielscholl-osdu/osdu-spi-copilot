@@ -184,13 +184,13 @@ ${head('06 · The experiment', 'Does the second view improve judgment?', '<span 
 <div class="hp-arm"><span class="mono fs-12 c-muted">A · Baseline</span><b>Review the specification and prototype</b></div>
 <div class="hp-arm hp-arm-b"><span class="mono fs-12 c-teal-deep">B · With the brief</span><b>Review the specification, prototype and this site</b></div>
 </div>
-<p class="m-0 c-soft">Starting with the first user-facing decisions, we’ll pair groups of similar complexity and alternate which review gets the site. We’ll time each review and record the effort it takes to keep the site accurate.</p>
+<p class="m-0 c-soft">Starting with the first user-facing decisions, we’ll pair at least four groups of comparable complexity (matched by rule count and interaction surface) and alternate which review gets the site. We’ll time each review and record the amortized effort it takes to keep the site accurate.</p>
 <div class="hp-two">
 <div><h3>Did we miss a written rule?</h3><p>Before each review, make a checklist from the specification. Record the share of rules missed. Approving a reassuring zero when a source is unread would count as a miss.</p></div>
 <div><h3>Was a rule missing?</h3><p>Suppose the spec required a question mark but never said where to explain it. If seeing the tile led us to add that explanation, we’d record a new requirement.</p></div>
 </div>
-<p class="m-0 c-soft">In both groups, record which decisions changed, which assumptions proved wrong and which requirements we added or clarified before building. Count avoided rework only when there’s evidence for it.</p>
-<p class="m-0"><b>What would justify the upkeep?</b> Keep the site if it saves more review time than it costs to maintain without increasing the share of missed rules. Catching a costly gap early could also justify the effort.</p>
+<p class="m-0 c-soft">In both groups, record which decisions changed, which assumptions proved wrong and which requirements we added or clarified before building. Count avoided rework only when linked to a documented design revision or specification edit.</p>
+<p class="m-0"><b>What would justify the upkeep?</b> Keep the site if it saves more review time than it costs to maintain without increasing the share of missed rules, or exposes unstated requirements early enough to avoid documented post-implementation rework. Minor edits alone do not justify the maintenance cost.</p>
 <details class="fw-more"><summary>What this experiment can tell us</summary>
 <p>This is one maintainer reviewing a site they helped create. Familiarity can affect timing. We’ll track disagreements between the site and the spec, and fixes caused by gaps in the plan. These results won’t establish how other teams or tools would perform.</p>
 <p>A factory can run a wrong plan fast. We measure <a href="${DOCS}/sdlc.md#7-measuring-the-process">how well the factory works</a> separately.</p>
