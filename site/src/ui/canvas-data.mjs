@@ -43,10 +43,12 @@ const conflict = {
 
 const heldChecks = {
   id: 'sto', fresh: true, glyph: 'branch', where: '3 forks', what: 'Integration checks', detail: 'waiting on the environment', status: 'Failed', age: '2h',
-  say: 'One cause: the environment is held for Refresh v0.35.10, so none of these can re-run.',
+  say: 'All three retries need the environment. The hold began at 08:32, after storage failed. The original failures may have different causes.',
   members: [{ where: 'storage', detail: 'failed 07:38', age: '2h' }, { where: 'partition', detail: 'failed 08:55', age: '46m' }, { where: 'file', detail: 'failed 09:02', age: '39m' }],
-  evidence: [['Held by', 'Refresh v0.35.10, failed 08:49'], ['Next', 'all three re-run when the hold clears']],
-  ask: 'Why are integration checks failing on storage, partition and file?',
+  evidence: [['Held by', 'Refresh v0.35.10, failed 08:49'], ['Next', 'retry after the hold clears']],
+  shareEvidence: true,
+  askMember: (where) => `What is holding up the integration retry for ${where}?`,
+  ask: 'What is holding up integration retries for storage, partition and file?',
 };
 
 const TODO = [
@@ -55,6 +57,7 @@ const TODO = [
     say: 'Both carry last night’s upstream commits with green checks. They need a maintainer review.',
     members: [{ where: 'legal', detail: 'PR #61 · 4 commits', age: '1d' }, { where: 'schema', detail: 'PR #45 · 3 commits', age: '15h' }],
     evidence: [['Checks', 'green on both'], ['Source', 'nightly sync, Fri 18:00']],
+    askMember: (where) => `What changed in the ${where} sync PR?`,
     ask: 'What changed in the legal and schema sync PRs?',
   },
   {
@@ -82,6 +85,7 @@ const releases = (ages) => ({
   say: 'Release PRs that are ready whenever you want to ship. None is urgent.',
   members: [{ where: 'search', detail: 'PR #41', age: ages[0] }, { where: 'partition', detail: 'PR #12', age: ages[1] }, { where: 'entitlements', detail: 'PR #57', age: ages[2] }],
   evidence: [['Checks', 'green on all three']],
+  askMember: (where) => `What would the ${where} release PR ship?`,
   ask: 'What would the three open release PRs ship?',
 });
 
@@ -92,15 +96,17 @@ const dependabot = (members, age) => {
     say: 'Dependency updates opened by Dependabot. Checks are green on all of them.',
     members: members.map(([where, count, since]) => ({ where, detail: `${count} open`, age: since })),
     evidence: [['Checks', `green on all ${open}`]],
+    askMember: (where) => `What do the open Dependabot PRs update in ${where}?`,
     ask: 'What do the open Dependabot PRs update?',
   };
 };
 
 const alerts = (members, newest) => ({
   id: 'alr', glyph: 'shield', where: `${members.length} forks`, what: 'High alerts', detail: `${members.length} open, shipped code`, status: 'Fix', age: members[0][1],
-  say: 'High-severity code scanning alerts in code that ships. None is new.',
+  say: 'High-severity code scanning alerts in code that ships. Main checks can pass while alerts remain open.',
   members: members.map(([where, since]) => ({ where, detail: '1 open', age: since })),
   evidence: [['Newest', newest]],
+  askMember: (where) => `How should I address the open high alert in ${where}?`,
   ask: 'What are the open high alerts?',
 });
 
@@ -132,6 +138,7 @@ const OPEN_MRS = [
       say: 'The same library upgrade is open in two forks. Each must take it when its merge request arrives.',
       members: [{ where: 'storage', detail: 'MR !412 · mergeable', age: '2d' }, { where: 'file', detail: 'MR !97 · in review', age: '4d' }],
       evidence: [['Reaches us', 'with the first sync after each merges']],
+      askMember: (where) => `What does the os-core-common 10.0.1 upgrade change for ${where}?`,
       ask: 'What does the os-core-common 10.0.1 upgrade change for storage and file?',
     },
     mr('m388', 'indexer', 388, 'retry on 429 from search', 'Clean', '1d', 'GitLab reports it mergeable.', 'It touches no file the fork owns, so it arrives unchanged.'),
@@ -147,7 +154,7 @@ const OPEN_MRS = [
 ];
 
 const queuedRow = (id, where, n, status, age, detail, say, pr, split, from) => ({
-  id, glyph: 'down', where, what: `${n} commits`, detail, status, age, say,
+  id, count: n, glyph: 'down', where, what: `${n} commits`, detail, status, age, say,
   evidence: [...(pr ? [['GitHub PR', pr]] : []), ['Commits', split], ['GitLab MRs', from]],
   ask: `What do the ${n} queued upstream commits change in ${where}?`,
 });
@@ -168,11 +175,12 @@ const UP_NOTE = {
 const mainLine = '13 of 13 passing · direct to main:';
 
 const busy = {
-  label: 'Busy', at: 'Sat 09:41', now: '09:41', seen: 'Sat 08:00',
-  flow: { up: ['15', 'queued', ''], sync: ['1', 'conflict', 'bad'], int: ['3', 'failing', 'bad'], main: ['13', 'passing', 'ok'], env: ['!', 'held', 'warn'] },
+  label: 'Busy', revision: 41, observed: { GitHub: 'Sat 09:39', Environment: 'Sat 09:40', GitLab: 'Sat 09:41' },
+  at: 'Sat 09:41', now: '09:41', seen: 'Sat 08:00',
+  flow: { up: ['15', 'commits queued', ''], sync: ['1', 'conflict', 'bad'], int: ['3', 'failing', 'bad'], main: ['13', 'passing', 'ok'], env: ['!', 'held', 'warn'] },
   readout: {
-    up: { cells: [['Open', '9', '1 halts', ''], ['Queued', '15', 'in 4 forks', ''], ['Synced', '4', '14 days', '']] },
-    sync: { cells: [['Open', '3', 'oldest 1d', ''], ['Conflicts', '1', 'entitlements', 'bad'], ['Merged', '2', 'today', '']] },
+    up: { cells: [['Open', '9', '1 halts', ''], ['Queued', '15', 'commits', ''], ['Synced', '4', '14 days', '']] },
+    sync: { cells: [['Open', '3', 'oldest 1d', ''], ['Conflicts', '1', 'entitlements', 'bad'], ['Merged', '2', 'last night', '']] },
     int: { cells: [['Running', '0', 'held by env', 'warn'], ['Failing', '3', 'since 07:38', 'bad'], ['Passed', '4', 'today', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '4', 'open', ''], ['Dependabot', '7', 'open', ''], ['Other PRs', '1', 'open', '']] },
   },
@@ -246,12 +254,13 @@ const busy = {
 };
 
 const calm = {
-  label: 'Calm', at: 'Sun 09:58', now: '09:58', seen: 'Sat 19:45',
+  label: 'Calm', revision: 43, observed: { GitHub: 'Sun 09:56', Environment: 'Sun 09:57', GitLab: 'Sun 09:58' },
+  at: 'Sun 09:58', now: '09:58', seen: 'Sat 19:45',
   flow: { up: ['0', 'queued', 'ok'], sync: ['0', 'open', 'ok'], int: ['0', 'open', 'ok'], main: ['13', 'passing', 'ok'], env: ['', 'ready', 'ok'] },
   readout: {
     up: { cells: [['Open', '9', '1 halts', ''], ['Queued', '0', 'commits', ''], ['Synced', '5', '14 days', '']] },
-    sync: { cells: [['Open', '0', 'next 18:00', ''], ['Conflicts', '0', '', ''], ['Merged', '5', 'today', '']] },
-    int: { cells: [['Running', '0', '', ''], ['Failing', '0', '', ''], ['Passed', '6', 'today', '']] },
+    sync: { cells: [['Open', '0', 'next 18:00', ''], ['Conflicts', '0', '', ''], ['Merged', '5', 'last night', '']] },
+    int: { cells: [['Running', '0', '', ''], ['Failing', '0', '', ''], ['Passed', '1', 'today', '']] },
     main: { line: mainLine, cells: [['Template', '13', 'current', ''], ['Release', '3', 'open', ''], ['Dependabot', '4', 'open', ''], ['Other PRs', '0', 'open', '']] },
   },
   env: {
@@ -291,7 +300,7 @@ const calm = {
   },
   log: [
     ['Today', [
-      ['06:10', 'Environment', 'Smoke', 'passed', 'ok', true],
+      ['08:09', 'Environment', 'Smoke', 'passed', 'ok', true],
       ['00:30', '13 forks', 'Template sync', 'current', '', true],
     ]],
     ['Yesterday', [
@@ -311,8 +320,9 @@ const calm = {
 // The calm day with two things missed: all of GitLab, and Dependabot PRs on GitHub.
 const partial = {
   ...calm,
-  label: 'Partly read',
-  gap: 'GitLab and Dependabot PRs not read', gapCount: 2,
+  label: 'Partly read', revision: 42,
+  lastGood: { 'Upstream MRs': 'Sat 09:58', 'Upstream commits': 'Sat 09:58', 'Dependabot PRs': 'Sat 09:58' },
+  gap: 'GitLab and Dependabot PRs not read',
   missed: ['Upstream MRs', 'Upstream commits', 'Dependabot PRs'],
   missedWhy: { GitLab: 'Timed out after 30s.', GitHub: 'Dependabot PRs hit the rate limit.' },
   flow: { ...calm.flow, up: ['?', 'not read', ''], main: ['?', 'passing, one count not read', ''] },

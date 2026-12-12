@@ -8,11 +8,12 @@ export const REPO = 'https://github.com/danielscholl-osdu/osdu-spi-copilot';
 /** Single source of truth for where the project is on its roadmap: the top bar, the home page, How we plan and the factory's build plan read it. `state` is 'done', 'now' or absent (not yet); the 'now' entry names the active `slice`. */
 export const ROADMAP = [
   { name: 'Plan & design', tag: 'Before the build', state: 'done', link: ['planning.html', 'How we plan'], detail: 'Define the product and plan the build. Our experiment: this site for people, specs for agents.' },
-  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', state: 'now', slice: 0, link: ['factory.html', 'How we build'], detail: 'Sweep-length jobs resumed after clearing and switching chats. Next: build the factory scripts and test sending a question into the chat.' },
+  { name: 'Test the platform', tag: 'Phase 1 · Slice 0', state: 'now', slice: 0, link: ['factory.html', 'How we build'], detail: 'A test job kept running across a chat switch. After a clear, another process resumed it. Next we test the chat handoff and build the factory scripts.' },
   { name: 'Build the foundation', tag: 'Phase 2 · Slices 1–3', detail: 'Bring over the evidence model and take the first live reading.' },
   { name: 'Build the experience', tag: 'Phase 3 · Slices 4–8', detail: 'The rail and Inbox, Forks and Activity, Upstream, and the Copilot handoff.' },
   { name: 'Evaluate & publish', tag: 'Phase 4 · Slices 9–10', detail: "Try the remaining host features and publish what the app can and can't do." },
 ];
+const PAGES = 'https://danielscholl-osdu.github.io/osdu-spi-copilot/';
 const NOW = ROADMAP.find((p) => p.state === 'now');
 
 function stageBar() {
@@ -65,6 +66,12 @@ export function layout(page, body) {
 <meta property="og:title" content="${e(title)}">
 <meta property="og:description" content="${e(page.description)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="${PAGES}${page.slug}.html">
+<meta property="og:image" content="${PAGES}assets/spi-watch.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SPI Watch with a sample pipeline and two blocked decisions in the Inbox">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -79,9 +86,11 @@ ${stageBar()}
 <header class="site-head">
 <div class="site-head-in">
 <a class="brand" href="index.html">${brandMark(34)}<span class="brand-text"><span class="brand-name">SPI Watch</span><span class="brand-sub">Azure OSDU · Copilot Extension</span></span></a>
-<nav class="site-nav" aria-label="Site">
-${nav(page.slug)}
-</nav>
+<nav class="site-nav" aria-label="Site">${nav(page.slug)}</nav>
+<details class="site-menu">
+<summary>Menu</summary>
+<nav class="site-nav" aria-label="Site">${nav(page.slug)}</nav>
+</details>
 <a class="gh-pill" href="${REPO}">${icon('github', 15)}GitHub</a>
 </div>
 </header>

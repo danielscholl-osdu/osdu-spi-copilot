@@ -21,7 +21,9 @@ node site/build.mjs                                   # writes site/dist
 python3 -m http.server 8080 --directory site/dist     # the demos are ES modules, so serve it
 ```
 
-The build checks internal links and anchors. It also runs `node site/check-findings.mjs`
+The build checks internal links, anchors and local assets. It runs
+`node site/check-canvas.mjs` to cross-check the study's counts, source gaps, alerts,
+refresh and the scope of each sample question. It also runs `node site/check-findings.mjs`
 to compare the finding IDs, open question count and verification date with `docs/findings.md`.
 Review the verdicts, experiments and demo copy by hand when the log changes. The check
 does not compare the meaning of the two texts.
@@ -37,7 +39,9 @@ does not compare the meaning of the two texts.
 | `src/ui/mount.mjs` | Wires a demo's `data-act` controls to its actions |
 | `src/data/findings.mjs` | The findings and open questions, mirrored from `docs/findings.md` |
 | `src/assets/site.css` | Tokens, shell, utilities (one declaration each), demo components |
-| `src/assets/*.png` | PNG favicon for browsers without SVG favicons, and an opaque square touch icon, both rendered from the brand mark in `icons.mjs`. Re-render them if the mark changes |
+| `src/assets/spi-watch.png` | 1200 × 630 social preview using the homepage canvas and brand mark |
+| `src/assets/film/the-line.en.vtt` | English captions timed to the one-minute film |
+| `src/assets/*icon*.png` | PNG favicon for browsers without SVG favicons, and an opaque square touch icon, both rendered from the brand mark in `icons.mjs`. Re-render them if the mark changes |
 
 ## Where the facts come from
 

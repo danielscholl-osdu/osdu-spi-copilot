@@ -1,6 +1,9 @@
 // Copyright 2026, Daniel Scholl
 // SPDX-License-Identifier: MIT
 import { ROADMAP } from '../layout.mjs';
+import { READING } from '../ui/canvas-data.mjs';
+import { initial } from '../ui/canvas-study.mjs';
+import { canvasBody, canvasTop, still } from '../ui/canvas-views.mjs';
 import { e } from '../ui/html.mjs';
 import { brandMark, icon } from '../ui/icons.mjs';
 
@@ -11,6 +14,15 @@ export const page = {
 };
 
 const eyebrow = (text, color) => `<div class="mono fs-12 ls-08 upper ${color}">${text}</div>`;
+
+// A cropped reading for the film's morning. Only GitHub decisions are confirmed.
+const { busy } = READING;
+const preview = {
+  ...busy, gap: 'GitLab not read · sign-in expired',
+  flow: { ...busy.flow, up: READING.partial.flow.up },
+  todo: busy.todo.slice(0, 3), todoIncomplete: true, later: [],
+};
+const pose = { ...initial, fold: { todo: false } };
 
 export function body() {
   return `<div class="hero-band">
@@ -24,7 +36,7 @@ export function body() {
 <p class="m-0 fs-18 c-soft">SPI Watch is a planned read-only panel that brings operational intelligence into the GitHub Copilot desktop app. It is designed to show what needs attention across the Azure SPI Services: the Azure forks of OSDU, the energy industry's open-source data platform.</p>
 <p class="m-0 fs-18 c-soft">Keeping those forks in step with upstream means tracking changes, failures, environments, and security alerts across GitHub and GitLab. SPI Watch would bring that together, mark which sources were actually read, and give Copilot the evidence.</p>
 <div class="d-flex wrap gap-12 ai-center">
-<a href="canvas-study.html" class="btn-primary">Explore the product design ${icon('arrowRight', 15)}</a>
+<a href="canvas-study.html" class="btn-primary">Try the canvas ${icon('arrowRight', 15)}</a>
 <a href="factory.html" class="btn-secondary">${icon('shield', 15, 'c-copilot-deep')}How we're building it</a>
 </div>
 </div>
@@ -44,9 +56,9 @@ export function body() {
 <p class="cp-a-ans1"><strong>2 items</strong> are blocked:</p>
 <ul>
 <li class="cp-a-ans2"><strong>entitlements</strong>: upstream sync halted</li>
-<li class="cp-a-ans3"><strong>storage, partition, file</strong>: integration checks failed while the environment is held</li>
+<li class="cp-a-ans3"><strong>storage, partition, file</strong>: failed checks need the environment for retries</li>
 </ul>
-<p class="cp-a-ans4">GitLab sign-in expired overnight, so upstream is unread. Both halts are GitHub facts; the to-do count is a lower bound (<strong>3+</strong>).</p>
+<p class="cp-a-ans4">GitLab sign-in expired overnight. GitHub confirms both blockers and at least <strong>3</strong> more decisions.</p>
 </div>
 </div>
 <div class="cp-composer" aria-hidden="true">
@@ -65,18 +77,9 @@ export function body() {
 <span class="cp-tab cp-tab-on">${brandMark(14)}<span>SPI Watch</span></span>
 <span class="cp-tab-add">${icon('plus', 13)}</span>
 </div>
-<div class="fx-1-1-auto bg-white c-ink p-18 d-flex col gap-12 fs-13">
-<div class="d-flex jc-between ai-center gap-8">
-<span class="d-iflex ai-center gap-8 fw-700">${brandMark(20)}SPI Watch</span>
-<span class="mono fs-11 c-amber-deep bg-amber-tint b-dash-amber-line r-pill p-2-9 cp-a-rev">1 not read · 09:41</span>
-</div>
-<div class="cp-rail" aria-hidden="true"><span class="cp-rt q"><b>?</b>Upstream</span><span class="cp-rt bad"><b>1</b>Sync</span><span class="cp-rt bad"><b>3</b>Integration</span><span class="cp-rt"><b>0</b>Main</span><span class="cp-rt warn"><b>held</b>Env</span></div>
-<div class="d-flex wrap gap-0-8 fw-600 c-muted bb-line fs-12"><span class="c-ink bb-2-azure p-6-0">Inbox</span><span class="p-6-0">Forks</span><span class="p-6-0">Activity</span></div>
-<div class="b-dash-amber-line bg-amber-wash r-8 p-8-10 c-amber-ink fs-12"><strong>GitLab not read</strong> · sign-in expired, so Upstream is unknown</div>
-<div class="mono fs-12 c-red fw-700">Blocked 2</div>
-<div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>entitlements</strong> · Sync PR #58<div class="c-muted fs-12">Halted · merge conflict</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
-<div class="b-line bl-3-red r-8 p-8-10 d-flex jc-between ai-center gap-8"><div><strong>3 forks</strong> · Integration checks<div class="c-muted fs-12">Failed · waiting on the environment</div></div><span class="cp-ask-chip">Ask Copilot</span></div>
-<div class="d-flex jc-between ai-center c-muted bt-line pt-10 fs-12"><span>Azure SPI Services · read-only</span><span class="c-muted">To do 3+</span></div>
+<div class="cs-canvas hero-canvas" inert aria-hidden="true">
+<div class="cs-top">${still(canvasTop(pose, preview, true))}</div>
+<div class="cs-body">${still(canvasBody(pose, preview))}</div>
 </div>
 </div>
 </div>
@@ -154,14 +157,15 @@ ${eyebrow('The experience', 'c-azure')}
 <figure class="film">
 <video controls playsinline preload="none" poster="assets/film/the-line-poster.jpg" width="1280" height="720" aria-label="The Line: a one-minute film of a morning on the SPI line, with narration">
 <source src="assets/film/the-line.mp4" type="video/mp4">
+<track kind="captions" label="English" srclang="en" src="assets/film/the-line.en.vtt">
 </video>
-<figcaption class="mono fs-12 c-muted">The Line · 1:00 · with narration</figcaption>
+<figcaption class="mono fs-12 c-muted">The Line · 1:00 · narration and English captions</figcaption>
 </figure>
 </div>
 <div class="d-grid cols-fit-300 gap-16">
 <div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-azure">${icon('alert', 14)}Spot it</span><div class="fw-700 fs-18">See what needs attention</div><div class="c-soft fs-15">The <b>Inbox</b> opens with the halted entitlements sync and the failing integration checks under Blocked. GitLab couldn't be read, so Upstream shows <code>?</code> and To&nbsp;do shows 3+.</div></div>
 <div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-teal-deep">${icon('database', 14)}Understand it</span><div class="fw-700 fs-18">Inspect the evidence</div><div class="c-soft fs-15">See why something is flagged, where it came from, and when that source was read.</div></div>
-<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-copilot-deep">${icon('sparkle', 14)}Act on it</span><div class="fw-700 fs-18">Find the fix with Copilot</div><div class="c-soft fs-15"><b>Ask Copilot</b> puts a question into the chat with the relevant rows and what's missing. You refine it there, and Copilot helps find where the fix belongs.</div></div>
+<div class="bg-white b-line r-12 p-20 d-flex col gap-8"><span class="as-start d-iflex ai-center gap-6 bg-white b-line r-pill p-4-12 fs-14 fw-600 c-copilot-deep">${icon('sparkle', 14)}Act on it</span><div class="fw-700 fs-18">Find the fix with Copilot</div><div class="c-soft fs-15">The proposed <b>Ask Copilot</b> action would bring the question, evidence and gaps into chat. Slice 0 will test delivery. Copy is the fallback.</div></div>
 </div>
 </section>
 
@@ -184,7 +188,7 @@ ${eyebrow('Project objectives', 'c-teal')}
 <div class="d-iflex ai-center gap-8 mono c-teal fs-13 fw-600">${icon('layers', 15)}02 · Platform</div>
 <h3 class="m-0 fs-22 lh-1_25">Can the GitHub Copilot app host this kind of tool?</h3>
 <p class="m-0 c-soft">We will test the experience in the real app, including long sweeps and handing evidence to chat.</p>
-<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> Observed on one Windows machine: panels, agent tools and local storage work, app-wide sidebar panels are closed to us, and checkpointed jobs resume after clearing or switching the conversation. Still open: sending evidence straight into chat.</div>
+<div class="mt-auto bg-amber-tint b-amber-line c-amber-ink r-8 p-10-12 fs-14"><b>Where we are:</b> On one Windows machine, switching chats left a test job running. Clearing the chat interrupted it. A different process resumed from a checkpoint. Recovery in a lone chat and delivery of evidence into chat still need testing.</div>
 <a href="findings.html" class="fs-15 fw-600 d-iflex ai-center gap-6 td-none">See the findings ${icon('arrowRight', 14)}</a>
 </div>
 <div class="bg-white b-line r-12 p-28 d-flex col gap-12">

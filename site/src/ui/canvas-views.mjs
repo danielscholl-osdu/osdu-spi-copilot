@@ -37,9 +37,9 @@ function linked(text) {
 
 const stationName = (key) => STATIONS.find(([k]) => k === key)[1];
 
-function rail(state, d, narrow) {
+function rail(state, d) {
   const tiles = STATIONS.map(([key, name, g]) => {
-    const label = key === 'env' && narrow ? 'Env' : name;
+    const label = key === 'env' ? '<span class="sw-short">Env</span><span class="sw-long">Environment</span>' : name;
     const [value, word, tone] = d.flow[key];
     const unread = value === '?';
     const counted = unread || tone === 'bad' || tone === 'warn' || (tone === '' && value !== '0');
@@ -101,19 +101,18 @@ const progressOf = (state) => state.progress;
 function readChip(state, d, narrow) {
   const n = progressOf(state);
   const running = n != null;
-  const day = `${d.at.split(' ')[0]} `;
-  const tip = running ? `Reading sources, ${n} of ${AREA_COUNT}. Show sources` : `${d.gap ? `${d.gap}. ` : ''}Read ${day}${d.now}. Show sources`;
-  const text = running ? `${n} of ${AREA_COUNT}` : narrow ? d.now : `${d.gap ? `${d.gapCount} not read · ` : 'read '}${day}${d.now}`;
+  const tip = running ? `Sources, reading ${n} of ${AREA_COUNT}` : `Sources, last read ${d.at}. ${d.gap ?? ''}`;
+  const text = running ? `${n} of ${AREA_COUNT}` : narrow ? d.now : d.at;
   const cls = `sw-read${state.sources ? ' on' : ''}${d.gap ? ' gap' : ''}${running ? ' run' : ''}`;
-  return `<button type="button" class="${cls}" data-act="sources" title="${e(tip)}" aria-label="${e(tip)}" aria-pressed="${Boolean(state.sources)}">${d.gap && !running ? glyph('alert', 14) : glyph('refresh', 14)}${text}</button>`;
+  return `<button type="button" class="${cls}" data-act="sources" title="${e(tip)}" aria-label="${e(tip)}" aria-pressed="${Boolean(state.sources)}">${running ? glyph('refresh', 14) : d.gap ? glyph('alert', 14) : ''}<span>Sources<span class="sw-time">${e(text)}</span></span></button>`;
 }
 
 function tabLine(state, d, narrow) {
   const need = d.blocked.length + d.todo.length;
-  const fresh = d.log.some(([, events]) => events.some((event) => event[5]));
+  const fresh = !state.activitySeen && d.log.some(([, events]) => events.some((event) => event[5]));
   const tab = (id, label, extra = '') => `<button type="button" role="tab" id="sw-t-${id}" class="sw-tab" data-act="tab" data-arg="${id}" aria-selected="${!listing(state) && state.tab === id}" tabindex="${state.tab === id ? 0 : -1}">${label}${extra}</button>`;
   return `<div class="sw-tabs"><span role="tablist" aria-label="Canvas views" class="sw-tablist">`
-    + tab('inbox', 'Inbox', need ? `<span class="sw-chip ${d.blocked.length ? 'bad' : 'warn'}">${need}</span>` : '')
+    + tab('inbox', 'Inbox', need ? `<span class="sw-chip ${d.blocked.length ? 'bad' : 'warn'}">${need}${d.todoIncomplete ? '+' : ''}</span>` : '')
     + tab('forks', 'Forks', `<span class="sw-chip">${FORKS.length}</span>`)
     + tab('activity', 'Activity', fresh ? '<i class="sw-new" title="New since you last looked"></i>' : '')
     + `</span>${readChip(state, d, narrow)}</div>`;
@@ -135,49 +134,75 @@ function card(state, d, item) {
     + `<span class="sw-cc">${glyph('chev', 13)}</span></button>${body}</div>`;
 }
 
-function group(state, d, id, name, tone, items) {
+export const countItems = (items) => items.reduce((n, item) => n + (item.count ?? 1), 0);
+
+function group(state, d, id, name, tone, items, unit = '') {
   if (!items.length) return '';
+  const count = countItems(items);
+  const suffix = unit ? ` ${unit}${count === 1 ? '' : 's'}` : id === 'todo' && d.todoIncomplete ? '+' : '';
   const open = state.fold[id] ?? !id.endsWith('backlog');
-  return `<div class="sw-g ${tone}"><button type="button" class="sw-gb" data-act="fold" data-arg="${id}" aria-expanded="${open}"><span class="sw-dot"></span>${name}<span class="n">${items.reduce((n, item) => n + (item.count ?? 1), 0)}</span>${glyph('chev', 13)}</button>`
+  return `<div class="sw-g ${tone}"><button type="button" class="sw-gb" data-act="fold" data-arg="${id}" aria-expanded="${open}"><span class="sw-dot"></span>${name}<span class="n">${count}${suffix}</span>${glyph('chev', 13)}</button>`
     + `${open ? `<div class="sw-cards">${items.map((item) => card(state, d, item)).join('')}</div>` : ''}</div>`;
 }
 
+const gapNotice = (d) => d.gap ? `<button type="button" class="sw-gapn" data-act="sources">${glyph('alert', 14)}<span>${e(d.gap)}</span>${glyph('chev', 13)}</button>` : '';
+
 function inbox(state, d) {
-  const gap = d.gap ? `<button type="button" class="sw-gapn" data-act="sources">${glyph('alert', 14)}<span>${e(d.gap)}</span>${glyph('chev', 13)}</button>` : '';
-  return gap + group(state, d, 'blocked', 'Blocked', 'bad', d.blocked) + group(state, d, 'todo', 'To do', 'warn', d.todo) + group(state, d, 'later', 'Later', 'later', d.later);
+  return gapNotice(d) + group(state, d, 'blocked', 'Blocked', 'bad', d.blocked) + group(state, d, 'todo', 'To do', 'warn', d.todo) + group(state, d, 'later', 'Later', 'later', d.later);
 }
 
 function upstream(state, d) {
   const stage = state.up;
   const [title, kind, line] = d.upstream.note[stage];
   const head = `<div class="sw-swhd"><span><b>${title}</b> · ${kind}</span><button type="button" class="sw-back" data-act="up" data-arg="${stage}">Close</button></div>`;
+  const unit = { open: 'MR', queued: 'commit', synced: 'PR' }[stage];
   const groups = d.upstream[stage];
   if (!groups) {
     const [gap, known] = d.upstream.unread[stage];
     return `${head}<button type="button" class="sw-gapn" data-act="sources">${glyph('alert', 14)}<span>${e(gap)}</span>${glyph('chev', 13)}</button>${known ? `<p class="sw-sub">${e(known)}</p>` : ''}`;
   }
   if (!groups.length) return `${head}<p class="sw-sub">Nothing queued. ${e(line)}</p>`;
-  return `${head}<p class="sw-sub">${e(line)}</p>${groups.map(([name, items], i) => group(state, d, `up-${stage}-${name === 'Backlog' ? 'backlog' : i}`, name, 'later', items)).join('')}`;
+  return `${head}<p class="sw-sub">${e(line)}</p>${groups.map(([name, items], i) => group(state, d, `up-${stage}-${name === 'Backlog' ? 'backlog' : i}`, name, 'later', items, unit)).join('')}`;
+}
+
+// A quiet cell requires coverage. Main here means branch checks, separate from PRs.
+const required = {
+  up: ['Upstream MRs', 'Upstream commits'], sync: ['Sync PRs'], int: ['Integration runs'],
+  main: ['Main checks'], rel: ['Release PRs'], al: ['Code scanning'],
+};
+
+export function forkRows(d) {
+  const alerts = d.later.find((item) => item.id === 'alr')?.members ?? [];
+  return FORKS.map((fork) => {
+    const cells = { ...d.forks[fork] };
+    if (alerts.some((m) => m.where === fork)) cells.al = ['High', 'warn'];
+    for (const [key, areas] of Object.entries(required)) {
+      if (areas.some((area) => d.missed?.includes(area))) cells[key] = ['unknown', 'miss'];
+    }
+    const known = Object.values(cells).filter(([, tone]) => tone !== 'miss');
+    const rank = known.some(([, tone]) => tone === 'bad') ? 3 : known.some(([, tone]) => tone === 'warn') ? 2 : known.length ? 1 : 0;
+    return { fork, cells, rank };
+  }).sort((a, b) => b.rank - a.rank);
 }
 
 function forks(state, d) {
-  const severity = (cells) => (Object.values(cells).some((x) => x[1] === 'bad') ? 2 : Object.values(cells).some((x) => x[1] === 'warn') ? 1 : 0);
-  const busy = FORKS.filter((fork) => d.forks[fork]).sort((a, b) => severity(d.forks[b]) - severity(d.forks[a]));
-  const clear = FORKS.filter((fork) => !d.forks[fork]);
-  const squares = (cells) => FORK_COLS.map(([key, name]) => {
-    const x = key === 'main' ? null : cells[key];
-    return `<i class="${x ? x[1] : ''}" title="${name}: ${x ? e(x[0]) : key === 'main' ? 'passing' : 'clear'}"></i>`;
-  }).join('');
-  const words = (cells) => {
-    const loud = Object.entries(cells).filter(([, x]) => x[1] !== 'n');
-    return (loud.length ? loud : Object.entries(cells)).map(([key, x]) => `${FORK_COLS.find(([k]) => k === key)[1]} ${x[0].toLowerCase()}`).join(' · ');
+  const rows = forkRows(d);
+  const rest = rows.filter((row) => !row.rank);
+  const row = ({ fork, cells }) => {
+    const text = [];
+    const squares = FORK_COLS.map(([key, name]) => {
+      const [value, tone] = cells[key] ?? [key === 'main' ? 'passing' : 'clear', ''];
+      if (tone) text.push(`${name} ${value}`);
+      return `<i class="${tone}" title="${name}: ${e(value)}">${tone === 'miss' ? '?' : ''}</i>`;
+    }).join('');
+    return `<div class="sw-fk"><span class="nm">${fork}</span><span class="sw-sq" aria-hidden="true">${squares}</span><span class="ws">${e(text.join(' · ') || (d.gap ? 'Incomplete' : 'in step · passing'))}</span></div>`;
   };
-  const row = (fork) => `<div class="sw-fk"><span class="nm">${fork}</span><span class="sw-sq" aria-hidden="true">${squares(d.forks[fork] || {})}</span><span class="ws">${d.forks[fork] ? e(words(d.forks[fork])) : 'in step · passing'}</span></div>`;
   const open = state.fold.rest ?? false;
-  return `<div class="sw-fkh" aria-hidden="true">${FORK_COLS.map(([, name, g]) => `<span title="${name}">${glyph(g, 14)}</span>`).join('')}</div>`
-    + `<div class="sw-list">${busy.map(row).join('')}</div>`
-    + `<button type="button" class="sw-rest" data-act="fold" data-arg="rest" aria-expanded="${open}"><b>${clear.length} forks clear</b><span>in step, passing</span>${glyph('chev', 14)}</button>`
-    + (open ? `<div class="sw-list">${clear.map(row).join('')}</div>` : '');
+  const more = rest.length ? `<button type="button" class="sw-rest" data-act="fold" data-arg="rest" aria-expanded="${open}"><b>${rest.length} ${d.gap ? 'more forks' : 'forks clear'}</b><span>${d.gap ? 'coverage incomplete' : 'in step, passing'}</span>${glyph('chev', 14)}</button>` : '';
+  return gapNotice(d)
+    + `<div class="sw-fkh" aria-hidden="true">${FORK_COLS.map(([, name, g]) => `<span title="${name}">${glyph(g, 14)}</span>`).join('')}</div>`
+    + `<div class="sw-list">${rows.filter((r) => r.rank).map(row).join('')}</div>` + more
+    + (open ? `<div class="sw-list">${rest.map(row).join('')}</div>` : '');
 }
 
 function activity(d) {
@@ -193,7 +218,8 @@ function sources(state, d) {
   const order = [...AREAS].sort((a, b) => missedIn(b[1]) / b[1].length - missedIn(a[1]) / a[1].length);
   let seen = 0;
   const index = new Map(AREAS.flatMap(([, areas]) => areas).map((area) => [area, seen++]));
-  return head + order.map(([source, areas]) => {
+  const identity = `<p class="sw-sub">Azure SPI · saved ${e(d.at)}<br><span class="mono fs-12">azure-spi / sample-1 / ${d.revision}</span></p>`;
+  return head + identity + order.map(([source, areas]) => {
     const gone = missedIn(areas);
     const states = areas.map((area) => {
       if (missed.includes(area)) return 'miss';
@@ -206,13 +232,18 @@ function sources(state, d) {
     const status = gone === areas.length ? `${glyph('alert', 13)} not read` : gone ? `${glyph('alert', 13)} ${gone} not read` : all ? `${glyph('check', 13)} read` : any ? 'reading' : 'waiting';
     const mark = { ok: glyph('check', 14), miss: glyph('alert', 14), run: `<span class="sw-spin">${glyph('refresh', 13)}</span>`, wait: '<i class="sw-wait"></i>' };
     return `<div class="sw-src${gone ? ' miss' : ''}"><div class="h"><b>${source}</b><span class="${gone ? 'miss' : all ? 'ok' : any ? 'run' : ''}">${status}</span></div>`
-      + `${gone && d.missedWhy?.[source] ? `<p>${e(d.missedWhy[source])}</p>` : ''}${areas.map((area, k) => `<div class="a ${states[k]}"><span>${area}</span>${mark[states[k]]}</div>`).join('')}</div>`;
+      + `${gone && d.missedWhy?.[source] ? `<p>${e(d.missedWhy[source])}</p>` : ''}${areas.map((area, k) => {
+        const status = states[k];
+        const when = running ? { ok: 'read', run: 'reading', wait: 'waiting' }[status]
+          : status === 'miss' ? `Missed ${d.observed[source]} · last read ${d.lastGood[area]}` : d.observed[source];
+        return `<div class="a ${status}"><span>${area}</span><span class="sw-when">${e(when)}</span>${mark[status]}</div>`;
+      }).join('')}</div>`;
   }).join('');
 }
 
 /** The pinned top of the canvas: the rail and the tab line. */
 export function canvasTop(state, d, narrow) {
-  return rail(state, d, narrow) + tabLine(state, d, narrow);
+  return rail(state, d) + tabLine(state, d, narrow);
 }
 
 /** The scrolling part of the canvas. */
@@ -226,9 +257,19 @@ export function canvasBody(state, d) {
 
 /** The card, or the fork inside a stacked card, that an Ask Copilot button names. */
 export function askSubject(d, key) {
-  const [id, fork] = key.split(':');
+  const [id, fork, extra] = key.split(':');
   const up = UPSTREAM_STAGES.flatMap((stage) => (d.upstream?.[stage] || []).flatMap(([, items]) => items));
   const item = [...(d.blocked || []), ...(d.todo || []), ...(d.later || []), ...up].find((x) => x.id === id);
-  if (!item) return null;
-  return { item, fork, question: fork ? `About ${fork} only: ${item.ask}` : item.ask };
+  if (!item || extra !== undefined) return null;
+  if (fork === undefined) {
+    const members = item.members?.map((m) => [m.where, m.detail]) ?? [];
+    return { question: item.ask, evidence: [...members, ...item.evidence] };
+  }
+  const member = item.members?.find((m) => m.where === fork);
+  if (!member) return null;
+  // A member's question and evidence must have the same scope.
+  return { question: item.askMember(fork), evidence: [[fork, member.detail], ...(item.shareEvidence ? item.evidence : [])] };
 }
+
+// Inert illustrations share the interactive rendering without duplicating IDs or actions.
+export const still = (html) => html.replace(/ (?:id|data-act|data-arg|tabindex|title)="[^"]*"/g, '');

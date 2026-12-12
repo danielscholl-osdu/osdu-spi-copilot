@@ -3,8 +3,9 @@
 
 // Builds the public site into site/dist. No dependencies: `node site/build.mjs`.
 import './check-findings.mjs';
+import './check-canvas.mjs';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout, setAssetVersion } from './src/layout.mjs';
@@ -57,6 +58,9 @@ await writeFile(join(dist, '.nojekyll'), '');
 // A broken internal link fails the build.
 const broken = [];
 for (const [file, html] of built) {
+  for (const [, asset] of html.matchAll(/(?:href|src|poster)="(assets\/[^"?]+)(?:\?[^"]*)?"/g)) {
+    await access(join(dist, asset));
+  }
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
     if (/^(https?:|mailto:|assets\/)/.test(href)) continue;
     const [target, anchor] = href.split('#');

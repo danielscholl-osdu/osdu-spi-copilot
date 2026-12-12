@@ -7,7 +7,7 @@ import { brandMark, icon } from './icons.mjs';
 
 // A drawing of the canvas (docs/visual-design.md), not the extension. All data is illustrative.
 
-const SCENARIOS = ['calm', 'partial', 'busy'];
+const SCENARIOS = ['busy', 'partial', 'calm'];
 
 const winIcon = (d) => `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const EXPAND = 'M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9';
@@ -24,21 +24,21 @@ const SIDE = [
 const CHAT = {
   q: 'What needs me in SPI today?',
   a: {
-    busy: 'Two things are blocked: the entitlements sync has a merge conflict, and three integration checks are waiting on the held environment. Four more are waiting for you.',
-    partial: 'Nothing is blocked. GitLab and Dependabot PRs were not read, so upstream work and the Dependabot count are unknown, not zero.',
-    calm: 'Nothing is blocked and nothing is waiting for you. Three things can wait: release PRs, Dependabot PRs and two high alerts.',
+    busy: 'Two decisions are blocked. The entitlements sync has a conflict, and three checks need the environment for retries. Four more decisions are waiting for you.',
+    partial: 'I found no blockers in the areas read. GitLab and Dependabot PRs were missed, so upstream work and the dependency count are unknown. Two high alerts remain open.',
+    calm: 'The pipeline is running normally. Later still has release PRs, dependency updates and two open high alerts for storage and partition.',
   },
 };
 
 // What to look at, per reading. Short on purpose.
 const LOOK = {
-  partial: ['Nothing unread is shown as zero.', ['One amber line names what was missed and opens Sources.', 'Every value that was not read shows a question mark, and its tile turns neutral, never green.', 'The Dependabot card stays, marked Unknown, with the count last seen.']],
-  calm: ['Calm is quiet, not empty.', ['Five green tiles, and no badge, because there is nothing to count.', 'Blocked and To do are absent. Later holds what can wait.', 'The dot on Activity says something happened since you last looked.']],
-  busy: ['Only decisions are on screen.', ['One card is one decision. The same cause across forks stacks into one card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap Upstream, then Open, to see what is coming from GitLab.']],
+  partial: ['Nothing unread is shown as zero.', ['One amber line names what was missed and opens Sources.', 'Unread stations show a question mark. Check Forks for the same gap.', 'The Dependabot card stays, marked Unknown, with the count last seen.']],
+  calm: ['The pipeline is clear. Alerts remain.', ['All five stations are current and have no pipeline blockers.', 'Look under Later for the two high alerts, also marked in Forks.', 'The dot on Activity says something happened since you last looked.']],
+  busy: ['Only decisions are on screen.', ['One card is one decision. Forks waiting on the same decision share a card.', 'A red bar is blocked, amber is to do, grey can wait.', 'Tap Upstream, then Open, to see what is coming from GitLab.']],
 };
 
 export const initial = {
-  scenario: 'calm', pane: 'docked', side: false, tab: 'inbox', station: '', up: '', timeline: false, sources: false,
+  scenario: 'busy', pane: 'docked', side: false, tab: 'inbox', station: '', up: '', timeline: false, sources: false,
   open: {}, fold: {}, asked: {}, question: '', progress: null, notice: '',
 };
 
@@ -48,7 +48,7 @@ export const actions = {
   scenario: (state, id) => ({ ...initial, scenario: id, pane: state.pane, side: state.side }),
   pane: (state, pane) => ({ ...state, pane }),
   side: (state) => ({ ...state, side: !state.side }),
-  tab: (state, tab) => ({ ...state, tab, sources: false, up: '', notice: '' }),
+  tab: (state, tab) => ({ ...state, tab, activitySeen: state.activitySeen || tab === 'activity', sources: false, up: '', notice: '' }),
   station: (state, key) => ({ ...state, station: state.station === key ? '' : key, up: '', notice: '' }),
   up: (state, stage) => ({ ...state, up: state.up === stage ? '' : stage, sources: false, notice: '' }),
   timeline: (state) => ({ ...state, timeline: !state.timeline }),
@@ -60,8 +60,8 @@ export const actions = {
     const subject = askSubject(READING[state.scenario], key);
     if (!subject) return undefined;
     return {
-      ...state, asked: { ...state.asked, [key]: true }, question: subject.question,
-      notice: 'Nothing was sent here. The product would hand your question and this card’s evidence to the chat. Accepted means the host took it, not that it shows in the chat. Whether it is sent or staged for you is settled at slice 0.',
+      ...state, asked: { ...state.asked, [key]: true }, question: subject.question, evidence: subject.evidence,
+      notice: `Sample only. ${subject.question} The host may accept a request without delivering it. Slice 0 will test delivery.`,
     };
   },
   refresh: (state) => (state.progress != null
@@ -71,7 +71,7 @@ export const actions = {
     if (state.progress == null) return undefined;
     if (state.progress + 1 < AREA_COUNT) return { ...state, progress: state.progress + 1 };
     return state.scenario === 'partial'
-      ? { ...state, scenario: 'calm', progress: null, notice: 'This time every source was read. The warning, the question marks and the Unknown card are replaced together, by one new saved reading.' }
+      ? { ...state, scenario: 'calm', progress: null, asked: {}, question: '', evidence: [], notice: 'This time every source was read. The warning, the question marks and the Unknown card are replaced together, by one new saved reading.' }
       : { ...state, progress: null, notice: 'A new reading was saved. In this study it holds the same sample data.' };
   },
 };
@@ -124,7 +124,7 @@ ${SCENARIOS.map((id) => `<button type="button" class="pill pill-night" data-act=
 </div>
 
 <div class="cs-stage">
-${state.notice ? `<div class="cs-toast" role="status"><b>In the product</b>${e(state.notice)}</div>` : '<div role="status"></div>'}
+${state.notice ? `<div class="cs-toast" role="status"><b>Simulation</b>${e(state.notice)}</div>` : '<div role="status"></div>'}
 
 <div class="cp-window cs-app${full ? ' cs-full' : ''}" role="group" aria-label="Simulated GitHub Copilot app with the SPI Watch canvas open, using sample data">
 <div class="cs-app-row">
@@ -136,8 +136,8 @@ ${side}
 <div class="cs-model">${icon('sparkle', 13)}<span>Copilot Fusion selected <b>GPT-6 Luna</b> since the task has low complexity.</span></div>
 <div class="cp-tool">${icon('code', 12)}spi_brief → reading of ${d.at}</div>
 <div class="cp-answer"><p>${e(CHAT.a[sc])}</p></div>
-<div class="fs-12 cs-note fw-600">Both sides answer from the same saved reading, read ${d.at}.</div>
-${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b> Your question and its packed evidence would arrive here, as your message. How it appears, and whether the model uses the evidence, is unproven until slice 0 tests it.</div>` : ''}
+<div class="fs-12 cs-note fw-600">Chat and canvas use the same sample reading from ${d.at}.</div>
+${state.question ? `<div class="cp-msg-user cs-sent"><b>${e(state.question)}</b> ${state.evidence.map(([label, value]) => `<div>${e(label)} · ${e(value)}</div>`).join('')}<div>Illustrative handoff. Nothing sent.</div></div>` : ''}
 </div>
 <div class="cp-composer" aria-hidden="true">
 <span class="cs-sessions">Sessions</span>
