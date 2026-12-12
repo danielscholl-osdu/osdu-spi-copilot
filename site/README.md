@@ -52,8 +52,8 @@ specific revisions. Keep the publication date, version, references, preview and 
 in step. Preserve earlier PDFs when publishing another edition.
 
 Print the rendered article from its public URL (or a local proof mapped to that URL)
-so links inside the PDF stay public. Use Letter paper, 100% scale, background graphics
-on and browser headers and footers off. Check that each numbered sheet fits one page.
+so links inside the PDF stay public. Use Letter paper, 100% scale, background graphics on and browser headers and footers off.
+Check that every page breaks cleanly with no orphaned headings or split figures.
 The site build checks that the download exists. Compare the PDF with the HTML by hand.
 
 ## Where the facts come from
