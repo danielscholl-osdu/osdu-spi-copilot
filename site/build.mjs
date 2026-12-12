@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, 'src');
 const dist = join(here, 'dist');
 
-const PAGES = ['index', 'honest-counts', 'canvas-study', 'platform', 'findings', 'design', 'planning', 'factory'];
+const PAGES = ['index', 'honest-counts', 'canvas-study', 'platform', 'findings', 'design', 'planning', 'factory', 'study'];
 
 // Facts the site renders rather than restates come from the repository's own files.
 const context = {
@@ -33,7 +33,7 @@ await cp(join(src, 'data'), join(dist, 'assets', 'data'), { recursive: true });
 // One version for the stylesheet and every browser module, from their contents. Module imports
 // inside dist are stamped too, so a changed helper is never served from an older cache.
 const hash = createHash('sha256');
-const versioned = [join(dist, 'assets', 'site.css')];
+const versioned = ['site.css', 'study.css'].map(name => join(dist, 'assets', name));
 for (const dir of ['ui', 'data']) {
   for (const name of (await readdir(join(dist, 'assets', dir))).sort()) versioned.push(join(dist, 'assets', dir, name));
 }

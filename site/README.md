@@ -39,9 +39,22 @@ does not compare the meaning of the two texts.
 | `src/ui/mount.mjs` | Wires a demo's `data-act` controls to its actions |
 | `src/data/findings.mjs` | The findings and open questions, mirrored from `docs/findings.md` |
 | `src/assets/site.css` | Tokens, shell, utilities (one declaration each), demo components |
+| `src/pages/study.mjs`, `src/assets/study.css` | The standalone working paper. The Study link in the roadmap bar opens `study.html` |
+| `src/assets/spi-watch-study-v*.pdf`, `src/assets/study.png` | A dated print edition and the paper's 1200 × 630 link preview |
 | `src/assets/spi-watch.png` | 1200 × 630 social preview using the homepage canvas and brand mark |
 | `src/assets/film/the-line.en.vtt` | English captions timed to the one-minute film |
 | `src/assets/*icon*.png` | PNG favicon for browsers without SVG favicons, and an opaque square touch icon, both rendered from the brand mark in `icons.mjs`. Re-render them if the mark changes |
+
+## Updating the study
+
+The paper records what was known on its publication date. Its source links point at
+specific revisions. Keep the publication date, version, references, preview and download
+in step. Preserve earlier PDFs when publishing another edition.
+
+Print the rendered article from its public URL (or a local proof mapped to that URL)
+so links inside the PDF stay public. Use Letter paper, 100% scale, background graphics
+on and browser headers and footers off. Check that each numbered sheet fits one page.
+The site build checks that the download exists. Compare the PDF with the HTML by hand.
 
 ## Where the facts come from
 

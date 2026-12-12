@@ -65,6 +65,14 @@ h1, h2, h3 { text-wrap: balance; }
 .stage-check { color: var(--teal-bright); flex-shrink: 0; }
 .stage-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-bright); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25); flex-shrink: 0; }
 .stage-now { margin-left: 2px; padding: 0 7px; border-radius: 999px; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); background: var(--teal-bright); }
+.stage-study { display: inline-flex; align-items: center; gap: 7px; margin: -8px 0 -8px auto; padding: 8px 0 8px 10px; color: var(--mist-3); text-decoration: none; font-weight: 600; }
+.stage-study .ic, .stage-study:hover { color: var(--teal-bright); }
+.stage-study:hover { text-decoration: underline; text-underline-offset: 3px; }
+.stage-study:focus-visible { outline-color: var(--teal-bright); outline-offset: -2px; }
+@media (max-width: 420px) {
+  .stage-label { position: absolute; clip-path: inset(50%); }
+  .stage-in { gap: 6px; }
+}
 
 .site-head { background: var(--white); border-bottom: 1px solid var(--line); }
 .site-head-in { max-width: 1120px; margin: 0 auto; padding: 12px var(--gutter); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
