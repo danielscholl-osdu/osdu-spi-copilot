@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. Screens are specified in [visual design](visual-design.md), which wins on the canvas. No product code yet |
-| Last verified | 10 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | You need why SPI Watch exists or its promises. Never for screens |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -48,10 +48,10 @@ GitHub Copilot app
 
 **Notice → open the card → check what's known → Ask Copilot → return to work.**
 
-1. **Open SPI Watch** next to your chat. The rail and Inbox show the last saved reading within a second. The rail shows where in the pipeline something is wrong; the Inbox lists what needs a decision: **Blocked** first, then **To do**, then **Later**.
+1. **Open SPI Watch** next to your chat. The target is to show the last saved reading within a second. The rail shows where in the pipeline something is wrong; the Inbox lists what needs a decision: **Blocked** first, then **To do**, then **Later**.
 2. **Spot gaps immediately.** If your GitLab sign-in expired overnight, SPI Watch never pretends upstream is clear. The station shows an amber `?`, counts show `?` or a lower bound like `2+`, and **Sources** (from the read-time chip) says what was read, when, and what failed.
 3. **Open the card.** It opens in place: one sentence, its evidence lines and its pull request links. Upstream's lists show whether the fix belongs in our fork or waits on an upstream merge request.
-4. **Ask Copilot.** One press packs the card's evidence (subject, reading key, each source's time, what is missing) and hands the question to the adjacent conversation as your message. You refine it there. The button reports **Accepted** once the host admits it, which is not proof it appears in the chat; if the host cannot take it, the card offers **Copy**. How the question arrives is tested at slice 0 and built at slice 6.
+4. **Ask Copilot.** Choose a single fork or the displayed group. SPI Watch prepares a question with the selected evidence, reading key, source times and gaps. Slice 0 will test whether a native handoff reaches the adjacent conversation and the model uses it. **Accepted** means the host admitted the request. **Copy** is the fallback. Slice 6 will test the chosen path on a live reading.
 5. **Or start in chat.** In a plain Copilot conversation, ask *"what's blocked in SPI today?"* Copilot calls SPI Watch's read tools (`spi_brief`, `spi_inspect`, `spi_evidence`) against the same stored reading, tagged with its `SnapshotKey`.
 
 ### What the canvas answers
@@ -69,15 +69,15 @@ GitHub Copilot app
 SPI Watch collects its own fleet readings, with no recordings to export or import from another tool.
 
 - **Read-only via your existing CLIs.** It uses your existing `gh` and `glab` sign-in through a strict read-only command allowlist. It never reads or stores tokens, and it never writes to GitHub or GitLab.
-- **On demand.** It reads on request (**Refresh** in Sources, or the agent's `spi_sweep` tool). Whether it also reads on a timer while the canvas is open is undecided (architecture Q8). When SPI Watch isn't open or in use, nothing collects in the background.
-- **Checkpointed across restarts.** A full fleet sweep takes a few minutes, and the Copilot host can restart an extension process without warning. SPI Watch checkpoints each area as it finishes, resumes unfinished sweeps after a restart, and publishes one atomic reading at the end.
+- **On demand.** It reads on request (**Refresh** in Sources, or the agent's `spi_sweep` tool). Whether it also reads on a timer while the canvas is open is undecided (architecture Q8). A requested read can continue after a chat switch or canvas close while its process runs. There is no separate background service.
+- **Checkpointed across restarts.** Save each area as it finishes and publish one reading when all have an outcome. Check the expected sign-in before collecting or resuming. In a Windows probe a second process resumed interrupted test jobs. Whether one reopened conversation can recover alone is still open ([Q13](architecture.md#14-open-questions)).
 
 ## Core promises
 
 These rules carry straight over from SPI Code and shape every screen and tool:
 
 - **One shared truth.** The canvas and Copilot's tools read from the same SQLite snapshot store and tag every reading with its `SnapshotKey` (`profileId`, `epoch`, `revision`). The canvas learns of a new reading at its next 5-second store poll, then fetches it; follow-up tools require an `expectedKey` (returning `snapshot_changed` on a mismatch), so you and Copilot never silently mix two different readings.
-- **Never fake green.** Completeness, freshness, latest attempt, connectivity, and action state are kept strictly separate. A failed or unread source never collapses into `0`, green, or "No action needed."
+- **Never fake green.** Completeness, freshness, latest attempt, connectivity, and action state are kept strictly separate. An area can go stale without a new reading. Failed, unread and expired evidence cannot justify `0`, green or reassurance. A green pipeline can still have open security alerts.
 - **Honest counts.** Counts are explicitly **exact** (`0`, `2`), a **lower bound** (`2+`), or **unknown** (`?`), never a zero that wasn't proven.
 - **Your question, your evidence.** Only you press **Ask Copilot**; opening a card sends nothing, and the agent can never press it. The evidence names the reading it came from and is never swapped silently. An admitted message shows as **Accepted**, never as delivered, until the host can confirm it.
 - **Read-only by design.** SPI Watch never mutates program state. Note that SPI Watch's read-only tools don't make the rest of your Copilot session read-only; Copilot still has whatever shell and repo tools you grant it.
@@ -98,7 +98,7 @@ To keep the experiment focused, SPI Watch intentionally does **not** include:
 SPI Watch is an experiment, not a production rollout. It succeeds when:
 
 1. The five end-to-end operator scenarios in [architecture.md §13](architecture.md#13-goal-1-scenarios-and-stop-rule) run on live readings inside the Copilot desktop app (or a stop rule clearly records why the host prevents it).
-2. An engineer can see what's affected, how old the evidence is, what's missing, and what to do next before handing work to Copilot.
+2. An engineer can see what's affected, how old the evidence is, what's missing, and what to do next before handing work to Copilot. Compare time and accuracy against the same manual morning check, including a day with missing evidence.
 3. The canvas and Copilot tools name the reading they describe, a difference is caught and reconciled by key, and a missing source never turns into a zero or an all-clear.
 4. [findings.md](findings.md) gives an evidence-backed verdict on what the Copilot app can and can't support for an operational tool like this.
 

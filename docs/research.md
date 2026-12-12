@@ -3,14 +3,14 @@
 | Field | Value |
 |---|---|
 | Status | Current. Host facts as inspected; each claim says how it was established |
-| Last verified | 7 December 2026 (catalog on app 1.6.2) |
+| Last verified | 11 December 2026 (Windows process probe, catalog last checked 7 December) |
 | Process-governing | No |
 | Read when | You need what the Copilot app host allows: tiers, loopback, theming, Send, packaging |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
 
 This document distills what we learned before writing SPI Watch product code by probing the GitHub Copilot desktop host directly and inspecting the bundled first-party extensions inside the installed app. Treat it as a practical reference for what can be built today, how first-party teams build rich canvases, and where the platform draws hard lines.
 
-> **Versions inspected:** Host probes ran on Copilot desktop `1.6.1` (Windows, extension runtime `1.0.119-3`, embedded Node `v24.22.3`). Bundle inspection ran on `/Applications/GitHub Copilot.app` `1.5.0` (macOS arm64, Tauri 2 shell, bundled SDK CLI `1.0.115-7`, protocol v4); `catalog.json` was rechecked on `1.6.2`. Because builds and OSes differ, every claim below notes whether it was directly observed in the host or bundle, documented by the SDK, or still unverified.
+> **Versions inspected:** Host probes ran on Copilot desktop `1.6.1` (Windows, extension runtime `1.0.119-3`, embedded Node `v24.22.3`). A later process probe used Windows `1.7.0` with runtime `1.0.124-3` ([F26–F30](findings.md)). It did not reverify the embedded Node or SDK protocol. Bundle inspection ran on `/Applications/GitHub Copilot.app` `1.5.0` (macOS arm64, Tauri 2 shell, bundled SDK CLI `1.0.115-7`, protocol v4); `catalog.json` was rechecked on `1.6.2`. Because builds and OSes differ, every claim below notes whether it was directly observed in the host or bundle, documented by the SDK, or still unverified.
 
 ---
 
@@ -35,7 +35,7 @@ The Copilot desktop app has two completely separate extension architectures: **a
 | **SDK import** | `getHost` from `@github/copilot-app` | `joinSession`, `createCanvas` from `@microsoft/copilot-sdk/extension` (`@github/copilot-sdk/extension` aliases to the same files) |
 | **Manifest** | `manifest.json` (`engines.github-app`, `activations[]`, `owner: "app"`, `contributes`) | Optional `extension.json` sidecar (`schemaVersion: 1`, `initialization: "module"`, `tools`, `canvases`, `commands`) |
 | **Entry point** | `export default async function activate()`, returning a disposer | Top-level JS module awaiting `joinSession()` |
-| **Process lifetime** | One private no-turn runtime per `(packageId, activationId)`, independent of conversations | One child process per session; reloads on `/clear` and foreground-session replacement |
+| **Process lifetime** | One private no-turn runtime per `(packageId, activationId)`, independent of conversations | One process per conversation. In Windows 1.7.0 a clear killed it, while a switch left it running |
 | **Canvas registration** | `host.registerCanvas(id, {open, actions, onClose})`; schemas live in `manifest.json` | `createCanvas({id, displayName, description, inputSchema, actions, open, onClose})` |
 | **Admission** | Bundled `catalog.json` grants feature flags, auth resources, and telemetry | Folder discovery, plugin install, user approval, and enterprise policy |
 | **Authentication** | Host-owned (`host.authentication.listAccounts`, `getAccessToken` with fresh per-call tokens) | None from the host. Bring your own sign-in, reuse local CLI auth (`gh`/`glab`), or use `requestedEnvironmentVariables` |
@@ -184,8 +184,9 @@ We now know the exact host theming mechanism from both host observation and bina
 | Status | Items |
 |---|---|
 | **Confirmed by observation (host probes + app bundle)** | User-folder session extension loads and opens from agent; canvas and joined session share `sessionId`; theme `<style>` injection + `style-src 'unsafe-inline'` requirement (12/12 tokens in light mode); `node:sqlite`, `extension-data/` writes, fragment bootstrap, `fetch` streaming, clipboard write, `gh`/`glab` CLI auth, reload spawns new process (`stdin` ends on old), session event names visible; ADO is the sole app-tier package; Word/Excel/PowerPoint are session extensions inside plugins; PDF is native; external app-tier packages are not scanned on our account. |
-| **Documented by SDK / app READMEs (not yet host-verified)** | macOS/Linux `SIGTERM` 5 s grace vs. Windows immediate kill; `/clear` reload behavior inside the desktop app; `extension.json` validation & `defer` acceptance; `requestedEnvironmentVariables` prompt UX; `onSessionStart` hooks, slash commands, Dynamic Workflows; `canvas_failure_isolation` limits; managed `strictPluginOnlyCustomization` enforcement; installing from a public or private plugin marketplace. |
-| **Still open (scheduled in SPI Watch slices)** | Exact appearance and model pickup of all three native Send variants (Inline, Attached, Staged, with Copy as fallback; slice 0 spike, built at slice 6); whether `/clear` changes `sessionId` and how multiple conversations share or stop processes (slice 0 checkpoint); dark mode (slice 0 on the empty canvas, slice 3 populated) and narrowest allowed panel width (slice 3); tool-definition token overhead and `defer` manifest acceptance (slice 0); macOS host parity for Windows-observed behaviors; live sweep duration and GraphQL cost inside the host (slices 2–3). |
+| **Observed on Windows 1.7.0** | Conversations had concurrent processes. Switching chats or closing the canvas left the job running. `/clear` killed the old process and changed `sessionId`. Another process resumed checkpointed test jobs. See [F26–F30](findings.md). |
+| **Documented by SDK / app READMEs (not yet host-verified)** | macOS/Linux `SIGTERM` 5 s grace; `extension.json` validation & `defer` acceptance; `requestedEnvironmentVariables` prompt UX; `onSessionStart` hooks, slash commands, Dynamic Workflows; `canvas_failure_isolation` limits; managed `strictPluginOnlyCustomization` enforcement; installing from a public or private plugin marketplace. |
+| **Still open (scheduled in SPI Watch slices)** | Exact appearance and model pickup of all three native Send variants (Inline, Attached, Staged, with Copy as fallback; slice 0 spike, built at slice 6); lone-conversation recovery (slice 2) and the cause of unexpected background stops (Q14); dark mode (slice 0 on the empty canvas, slice 3 populated) and narrowest allowed panel width (slice 3); tool-definition token overhead and `defer` manifest acceptance (slice 0); macOS host parity for Windows-observed behaviors; live duration and GraphQL cost off-host in slice 2 and in the host in slice 3. |
 
 ---
 

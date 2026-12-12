@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. The canvas spec, and it wins over any other document on the canvas. Drawn from the [canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html). The canvas is a status rail over three tabs; the earlier places, Service view, Evidence page and draft panel are gone. §11 lists the canvas questions still open |
-| Last verified | 10 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | Building or reviewing anything in `packages/renderer`, or a tool or route whose result the canvas shows |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -38,14 +38,14 @@ The canvas is the only UI surface SPI Watch owns. It never tries to replace Copi
 |---|---|---|
 | **Daily triage** | What needs me right now, and what wasn't read? | A short list of decisions, never a misleading green summary. |
 | **Diagnosis** | What proves this card? | The card opens to its cause, its evidence and its pull request links. |
-| **Hand off to Copilot** | What should I ask Copilot about this? | One press of **Ask Copilot** puts a grounded question in the chat, with no operational write permissions. |
+| **Hand off to Copilot** | What should I ask Copilot about this? | Prepare a question with evidence for the adjacent chat. Test native delivery and keep Copy available. |
 
 ## 2. Information architecture
 
 The canvas has two fixed parts and one body.
 
 - **Rail.** Five tiles in pipeline order: **Upstream**, **Sync**, **Integration**, **Main**, **Env**. It is always visible and never folds.
-- **Tab line.** **Inbox**, **Forks**, **Activity**, and at the right one chip with the last read time. The chip opens **Sources**.
+- **Tab line.** **Inbox**, **Forks**, **Activity**, and a **Sources** chip with the last read time. It opens the source list. Only the button inside that list starts a refresh.
 - **Body.** The chosen tab, or Sources. Only the body scrolls.
 
 | Part | What it answers |
@@ -161,7 +161,7 @@ Upstream is the one station whose items are not decisions, so they do not belong
 - The same change open in several forks is one stacked card, placed in the group of its readiest member.
 - Backlog holds drafts and merge requests with no update in 30 days, one row per fork with a count. It starts folded.
 - Opened cards label their links **GitHub PR** and **GitLab MRs**.
-- The count on a readout cell is the count of its list, and group headers count merge requests, not cards, so the groups add up to the cell.
+- Use the same unit on each readout, list and group header. **Open** counts merge requests, **Queued** counts commits and **Synced** counts merged sync PRs. Sum members or commits even when a stack or group is folded. In the busy study, 12 commits in sync PRs plus 3 awaiting sync equal 15 queued.
 - Within a group, **Halts** comes first, then **Upgrade**, then **Clean**.
 - A pull request opened by a person has its own icon, so the pull request icon on an upstream card always means a GitLab merge request.
 - When GitLab was not read, a list says what is unknown in one amber line and still shows what GitHub proves.
@@ -169,9 +169,9 @@ Upstream is the one station whose items are not decisions, so they do not belong
 ### Inbox
 
 - Three groups, in this order: **Blocked** (red edge), **To do** (amber edge), **Later** (grey edge). They look and fold the same, and all start open. A group with nothing in it is absent.
-- There is no headline, no summary count and no "all clear" line. An Inbox with only **Later** under green tiles is the calm state.
+- There is no headline, no summary count and no "all clear" line. An Inbox with only **Later** under green tiles is the calm state. Green describes the pipeline. Still show open alerts with their severity in Later and Forks. Age alone never lowers the priority of an alert.
 - **One card is one decision.** A card shows where, what, one line of detail, a status word and an age.
-- **The same cause across forks stacks into one card.** A closed stack names its cause. Opened, it lists each fork with its own ask.
+- **Group by the decision.** A closed stack names the shared cause or action target. For example, one environment hold can block several retries even if the failures have different causes. Open the stack to see each fork and its own ask. Inbox counts decisions, including one per stack. The badge sums Blocked and To do and keeps any lower-bound marker.
 - Every card opens in place to show one sentence, its evidence lines, its pull request links and **Ask Copilot**. A stack offers **Ask Copilot about all N**.
 - A pull request opened by a person is a card like any other.
 - A card leaves only when the program changes. There is no dismiss and no snooze. SPI Watch is read-only, so no card has **Rerun** or **Merge**.
@@ -179,7 +179,7 @@ Upstream is the one station whose items are not decisions, so they do not belong
 
 ### Forks
 
-A compact fork matrix with stopped and actionable forks first, and the clear forks folded into one row. This tab carries over from the earlier design and has not been redesigned.
+Show stopped forks first, then actionable forks. Each cell needs coverage for its own claim. If GitLab is missing, show `?` and accessible text for unknown Upstream status even on a fork whose Main checks passed. Keep known failures and open alerts visible, including the members of Later stacks. Fold the remaining rows as **coverage incomplete** when relevant evidence is missing or stale. Only use **clear** when every relevant cell is supported. Never infer clearance from the absence of a card.
 
 ### Activity
 
@@ -187,7 +187,7 @@ An event log, newest first, grouped **Today** and **Yesterday**. One line per ev
 
 ### Sources
 
-Opened from the time chip. It lists each source (GitHub, Environment, GitLab) with the areas read from it, one mark per area: read, not read, reading or waiting. A source that failed says why in one line. An area whose collector is not in this build is listed as *not in this build*, never as missed. **Refresh** lives here and nowhere else. If Q8 adds timed reads, the heading also shows when the next one is due.
+Open **Sources** from its labelled time chip. It lists each source (GitHub, Environment, GitLab) with the areas read from it, one mark per area: read, not read, reading or waiting. Show each area’s observation time. For a failure, show the failed attempt time and reason separately from the last successful observation, or say there has been none. A new publication does not reset an older area’s age. An area whose collector is not in this build is listed as *not in this build*, never as missed. **Refresh** lives here and nowhere else. If Q8 adds timed reads, the heading also shows when the next one is due.
 
 ### Links
 
@@ -195,10 +195,10 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 
 ## 6. Ask Copilot
 
-**Ask Copilot** turns a card into a grounded question in the adjacent chat. It carries the Copilot mark and sits at the bottom right of an opened card.
+**Ask Copilot** prepares a grounded question for the adjacent chat. It carries the Copilot mark and sits at the bottom right of an opened card.
 
-1. **Press.** The canvas packs the card's evidence against the current reading and writes the question for that card. A stack asks about one fork or about all of them.
-2. **Hand off.** The question and its evidence go to the conversation that owns this canvas, always as a normal user message, never `source: "system"`. Whether that is a direct send or a staged composer is settled by the slice 0 handoff spike.
+1. **Press.** Use the displayed reading key and [subject IDs](architecture.md#subject-identity). A member question includes that fork and relevant shared evidence only. A group question names the displayed members. If the reading or selection changed, show the change and ask for a fresh choice before packing.
+2. **Hand off.** The slice 0 spike tests direct and staged delivery to the owning conversation as a normal user message. If neither path works, use Copy alone. Slice 6 verifies the selected path with live evidence.
 3. **Report.** The button shows **Accepted** once the host admits the message. Admission is not proof the message appears in the chat, so the button says **In the chat** only if the slice 0 spike or the slice 6 checkpoint finds a host signal that confirms it. A timeout shows **Delivery unknown** with no automatic retry.
 
 - **Human-only trigger.** Opening a card never sends anything. Ask Copilot is a human button, never an agent canvas action.
@@ -214,10 +214,10 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 |---|---|---|
 | ST1 | **First run (no profile / consent)** | Ask for the fleet profile and show which GitHub/GitLab hosts and accounts will be read (read-only) before the first read. No placeholder zeros. |
 | ST2 | **First read** | Sources is shown by default with per-area progress. The tiles are grey with no numbers, the tabs are greyed, and one line says the Inbox opens when the read finishes. |
-| ST3 | **Reading (with a prior reading)** | The last reading stays visible and usable. The chip shows progress (*5 of 11*). Nothing updates until the whole read commits. |
+| ST3 | **Reading (with a prior reading)** | The last reading stays visible and usable. The chip shows progress (*5 of 11*). New observations appear together at commit. Existing evidence still ages during the read. |
 | ST4 | **Partly read** | One amber line at the top of the Inbox names what was missed and opens Sources. The chip is amber with ⚠. Every unread value shows `?`. A card that rests on an unread source stays, marked **Unknown**, with the count last seen. Blocked stays exact when its facts come from a source that was read. |
 | ST5 | **Calm** | Green tiles, no badges, and only **Later** in the Inbox. Green requires every needed source read and current. Tiles whose areas are not in this build stay neutral and do not block calm. |
-| ST6 | **Stale** | The chip shows the real age of the reading; age never resets on rerender. |
+| ST6 | **Stale** | Apply [area expiry](architecture.md#freshness-between-publications) even if the key is unchanged. Keep last-known values labelled and withdraw unsupported counts and green states. Recheck on resume. |
 | ST7 | **Offline** | Keep the saved reading visible and disable **Refresh**. Disconnection never clears a `?` or turns an unknown into a number. |
 | ST8 | **Source auth gap** | Sources names the failing CLI or host (for example an expired `glab` sign-in). Healthy sources are unaffected. |
 | ST9 | **Source failed after a good read** | Treated as partly read. A failed retry never makes old data look fresh. |
@@ -249,16 +249,18 @@ Opened from the time chip. It lists each source (GitHub, Environment, GitLab) wi
 
 - Use semantic HTML: real buttons, links, headings, tables/lists, and labelled form controls.
 - Every icon-only control has an accessible name; status never depends on hover or color alone.
-- Minimum 32 px hit targets in dense toolbars, 40 px on primary row actions.
+- Minimum 32 px hit targets in dense toolbars, 40 px on primary row actions including each stack member’s ask. Wrap member detail onto a second line before shrinking targets.
 - Visible keyboard focus, logical tab order, and no nested interactive controls.
 - Tabs expose associated panels with roving keyboard focus (`Arrow` / `Home` / `End`); activating a tab never strands focus on `document.body`.
 - Announce the end of a read and Ask Copilot outcomes in a polite live region; never spam announcements on every progress tick.
 - Respect `prefers-reduced-motion`; no required animation.
 - Preserve opened cards, scroll position and keyboard focus across a new reading when the subject still exists.
 - Verify light and dark contrast (≥ 4.5:1 text, ≥ 3:1 control/focus outlines), 200% zoom, and 360 px, 372 px and full screen.
-- Long repository names and missing-source labels wrap cleanly without clipping status.
+- Long repository names and missing-source labels wrap cleanly. Check the five station names, Sources, counts and status words for clipping at each width, with the OS scrollbar visible.
 
 ## 10. Clickable early design study
+
+Start with the [current canvas study](https://danielscholl-osdu.github.io/osdu-spi-copilot/canvas-study.html). Busy, Partly read and Calm use synthetic evidence. Refresh and the handoff are simulations. The study cannot verify real pane dimensions, native delivery or model use of evidence.
 
 [prototype.html](prototype.html) is a standalone, clickable visual study preserved from an early design study (LF checkout SHA-256 `6b5cd756` prefix; original CRLF digest `56941ae4c61fd447983a3c61556aee5a881718053eacfeacaac990e2995b28cb`). Open it directly in any browser (no build or server required) to see the layout, typography, row expansion, Evidence return flow, and responsive 520 px frame as they were then.
 
@@ -266,12 +268,12 @@ It predates this design in almost every respect: it has places, a Service view, 
 
 ## 11. Open against the other documents
 
-[Architecture](architecture.md) and the [development plan](development-plan.md) follow this design. The renderer is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)). These canvas questions are open:
+[Architecture](architecture.md) and the [development plan](development-plan.md) follow this design. The renderer is settled: React, written fresh for this design, with only the watch store copied from spi-code ([architecture, Decisions](architecture.md#decisions)). The following choices are proposals for maintainer review. The decisions remain open in [architecture §14](architecture.md#14-open-questions).
 
-- **Profile and snapshot key (architecture Q9).** The earlier design showed the active profile in an identity bar and the full `SnapshotKey` on the Evidence page. Neither has a home yet. Sources is the likely place.
-- **Internal names (architecture Q10).** The canvas does not say *sweep*. Whether code, tool and command names change is not decided here.
-- **Upstream at fleet scale (architecture Q11).** The study draws 9 open merge requests; the fleet has about 90. Stacking and a folded Backlog are specified. A fork filter is not.
-- **Read cadence (architecture Q8).** Whether reads run on a timer is not decided; until it is, Sources shows no next read time.
+- **Q8.** Start on demand. Show no next read time. Revisit after measuring sweep cost and duration.
+- **Q9.** Show the active profile and full `SnapshotKey` in Sources. The study illustrates this placement. No extra identity bar.
+- **Q10.** Keep internal `sweep` names and existing command and tool identifiers. Use *read* in operator copy.
+- **Q11.** Trial a fork selector and text search inside the Upstream list against about 90 open MRs. Show matched and total counts with units. Keep rail totals independent. A narrowed stack must make the selected members explicit before asking. The study has nine open MRs and does not establish usability at fleet scale.
 
 ---
 

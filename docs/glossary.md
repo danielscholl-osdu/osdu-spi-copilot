@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current |
-| Last verified | 7 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | A word below appears and its meaning matters to the change |
 | Index | [docs/README.md](README.md) |
@@ -34,6 +34,7 @@ Say which meaning you intend. In a bead, brief or review, use the qualified form
 | `SnapshotKey` | `{profileId, epoch, revision}` carried by every tool result, canvas fetch and context record | [architecture §5](architecture.md#5-identity-and-consistency) |
 | epoch | Changes only when the store is recreated | [architecture §5](architecture.md#5-identity-and-consistency) |
 | revision | Monotonic snapshot number within an epoch, allocated by the store | [architecture §5](architecture.md#5-identity-and-consistency) |
+| `observedAt`, `freshUntil`, `evaluatedAt` | When an area was read, when it expires and when the answer was calculated. Evidence can expire without a new key | [architecture §5](architecture.md#freshness-between-publications) |
 | lease, fence | The store row that makes one process the collector for a profile; the fence number every collector write is checked against | [architecture §3](architecture.md#sweeps) |
 | subject, `subjectId` | The thing a card or question is about; its kind plus natural key | [architecture §5](architecture.md#subject-identity) |
 | context record | Immutable packed evidence with its `SnapshotKey`, made by `spi_pack_context` | [architecture §7](architecture.md#7-ask-copilot) |
@@ -59,7 +60,7 @@ Say which meaning you intend. In a bead, brief or review, use the qualified form
 | session extension | An extension started per conversation via `joinSession`. The tier SPI Watch uses | [research §2](research.md#2-the-two-extension-tiers) |
 | app-tier extension | Bundled first-party extensions; external ones are behind a feature flag | [research §2](research.md#2-the-two-extension-tiers) |
 | canvas | A webview the extension opens with `createCanvas`, served from loopback | [research §4.2](research.md#42-loopback-server-bootstrap-and-streaming) |
-| bundled CLI, extension runtime | The same thing: the Copilot CLI inside the app that runs extensions (1.0.119-3 at last check) | [development plan §3](development-plan.md#toolchain-and-versions) |
+| bundled CLI, extension runtime | The Copilot CLI that runs extensions inside the app. Windows probes saw `1.0.119-3` on app 1.6.1 and `1.0.124-3` on 1.7.0 | [development plan §3](development-plan.md#toolchain-and-versions) |
 | protocol | The SDK wire protocol version. The app speaks 4 | [development plan §3](development-plan.md#toolchain-and-versions) |
 
 ## Factory

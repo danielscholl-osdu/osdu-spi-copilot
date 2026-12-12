@@ -23,9 +23,9 @@ This design answers two questions:
 
 When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches SPI Watch as a **session extension** (`extension.mjs`) running inside its embedded Node 24 runtime. There is no background daemon and no separate helper process. Instead:
 
-- **One shared SQLite database** in `<copilot-home>/extension-data/spi-watch/` holds everything durable (profiles, checkpointed sweep areas and published snapshots), so nothing breaks when Copilot kills an extension process on `/clear`, on deleting a conversation, or for no visible reason (F27, F28). Switching conversations does not stop it (F26).
+- **One shared SQLite database** in `<copilot-home>/extension-data/spi-watch/` holds profiles, checkpoints and published readings. The last published reading survives process loss. Recovery of unfinished work depends on an eligible process acquiring the lease.
 - **One leased collector** runs read-only `gh` and `glab` commands (against a strict allowlist), checkpoints each of the 11 sweep areas as it finishes, and publishes one atomic snapshot at the end.
-- **Both surfaces read the same snapshot:** the webview canvas (served over an authenticated loopback HTTP + SSE server) and Copilot's native read tools (`spi_brief`, `spi_inspect`, `spi_evidence`, etc.) both cite the exact same `SnapshotKey`.
+- **One source of evidence.** The webview canvas and Copilot read tools cite the `SnapshotKey` they used. Compare keys after publication and evaluation times across expiry (§5).
 
 ## Decisions
 
@@ -33,13 +33,13 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 |---|---|---|---|
 | D1 | Relationship to spi-code | **None at runtime or build time.** Code and concepts are copied from spi-code (MIT, same author) and owned here. Assume spi-code is not installed | SPI Watch should be shaped by its own purpose, not constrained by the ADE's layout |
 | D2 | Source of readings | **SPI Watch sweeps itself**, read-only, through `gh` and `glab` | No ADE, so no recordings to import |
-| D3 | Sweep durability | **Checkpoint each area as it finishes; publish one snapshot at the end** | Sweeps take minutes (43–718 s measured) and the host kills extensions with no grace period on Windows (and 5 s `SIGTERM` grace on macOS/Linux). Held at the slice 0 checkpoint: every interrupted job resumed from its checkpoint (F29) |
+| D3 | Sweep durability | **Checkpoint each area and publish once at the end** | SPI Code sweeps took 43–718 s. Windows killed processes without warning. All six interrupted test jobs resumed from checkpoints (F29). The live collector and macOS still need tests |
 | D4 | Extension tier | **Session extension** (`joinSession`), user-scoped | External app-tier packages are behind the `external_app_extensions` feature flag, which is off for this account ([research](research.md), [findings](findings.md)) |
 | D5 | Activation | **On demand** by default. Anything that needs eager start (the session-start brief) is a separate, opt-in build | The SDK docs say hooks must not depend on request-driven activation |
 | D6 | Agent surface | **Native extension tools** only. No MCP | Everything stays inside the Copilot app |
 | D7 | Renderer | **React, built by Vite, written fresh for the canvas in [visual design](visual-design.md)**. From spi-code's views only `store/watch.ts` is copied | Snapshots arrive while the operator reads, and React redraws from state without losing focus or scroll. Text reaches the DOM as text by default. It is the UI code the factory's builders and reviewers know best. Hand-built DOM (the public Azure DevOps plugin) grows into one large file with module state; an HTML string redrawn on each update (the site's canvas study) resets focus and needs hand escaping. The rail and tabs replaced the views a copy would bring |
-| D8 | Hand-off | **Ask Copilot** sends through native Send, with the variant kept by the slice 0 handoff spike, and Copy as the fallback. Never `source: "system"` | The operator pressed the button, so the question is a user message |
-| D9 | Question editing | **In the chat.** The canvas has no question editor and keeps no drafts | One conversation, not two. Extensions reload on `/clear` and when the foreground session changes, so canvas-side text would need its own durability for no gain |
+| D8 | Hand-off | Test native Send in slice 0. Keep a proven variant with Copy as fallback, or use Copy alone. Never `source: "system"` | The operator pressed the button, so the question is a user message |
+| D9 | Question editing | **In the chat.** The canvas has no question editor and keeps no drafts | A clear can kill the process without warning. Switching chats left it running in the Windows probe (F26–F27) |
 | D10 | Writes to programs | **None.** Read-only commands from an exact allowlist (§3) | Writes are out of scope for the experiment |
 | D11 | Distribution | Install script to `~/.copilot/extensions/`. A plugin package is optional, later | The experiment runs on developer machines |
 
@@ -51,7 +51,7 @@ When you open SPI Watch or ask Copilot an SPI question, the Copilot app launches
 | Host probe + bundle | Host theme variables are injected as inline `<style>` tags and reach the page only with `style-src 'unsafe-inline'`. 12 of 12 resolved in light mode; 305 tokens documented in bundled `create-canvas` skill | Observed, light mode only |
 | Host probe | `node:sqlite` works. `<copilot-home>/extension-data/` is writable. Contracts validated a 2.4 MB snapshot in 235–294 ms | Observed |
 | Host probe | Each reload starts a new process for the same conversation. The old one sees `stdin` end | Observed twice |
-| Slice 0 stop-rule checkpoint | One process per conversation, several at once, sharing the store. `/clear` and deleting a conversation kill it at once; switching and closing the canvas don't. A checkpointed job resumes in any live process 30 to 37 s later, losing at most one checkpoint interval. `gh` children die with the process | Observed on Windows, app 1.7.0 (F26 to F31) |
+| Slice 0 stop-rule checkpoint | Conversation processes shared a store. Clearing or deleting a chat killed its process. Switching chats or closing the canvas left the job running. Another process resumed each interrupted test job 30 to 37 s after the last heartbeat. In-flight `gh` children died with the process | Observed on Windows, app 1.7.0 (F26 to F31) |
 | Host probe | `process.execPath` is `copilot.exe`, which refuses to run scripts directly, so no standalone helper daemon is possible | Observed |
 | Host probe | `gh auth status` and `glab auth status` succeed from the extension process | Observed, one machine |
 | Host probe | One plain `session.send` was admitted | Admission only |
@@ -147,10 +147,9 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 - **Checkpoint, then publish.**
   1. A sweep gets a `sweepId` and records itself in `sweeps`.
   2. Each area, when it finishes, writes its `area_cache` row in its own short transaction, checked against the lease fence. A failed area keeps its last valid observation and records the failed attempt.
-  3. When every area has an outcome, one transaction allocates the revision and publishes view, facts and reads built from `area_cache`.
+  3. When every area has an outcome for this `sweepId`, one fenced transaction allocates the revision and publishes view, facts and reads. Carry each observation time forward unchanged, including on resume. Checkpoint progress cannot change the published view.
   4. A process killed mid-sweep loses only the area in flight. The next lease holder resumes an unfinished sweep whose last checkpoint is under 15 minutes old and skips its checkpointed areas; an older one is abandoned and a new sweep starts.
 - **Resume trigger.** A process looks for an unfinished sweep with an expired lease when its canvas opens, on every tool call, and on each 5 s store poll while a canvas is open (§5), and takes it over. With no canvas or tool in use an interrupted sweep waits, and is abandoned once its last checkpoint is 15 minutes old. If Q8 adds timed reads, the timer looks too.
-  5. Because each area carries its own observation time, a published reading built from resumed areas is still honest about freshness.
 - **Budgets.** Keep spi-code's GraphQL cost accounting and per-area deferral. Repeated requests coalesce. No unlimited retry. Each sweep records duration, GraphQL cost, calls and per-area time for the findings log.
 
 ### Credentials and the command allowlist
@@ -170,7 +169,8 @@ A profile names a fleet: the stack repository that lists the services (spi-code 
 | A8 | `glab auth status --hostname <host>` | Sign-in check (`:480`) | Host from the consented profile; verifies the expected operator account |
 
 - `-f` turns `gh api` into a POST, so "GET only" is not the rule; the patterns above are. `gh run` and every other subcommand are refused.
-- The first sweep for a profile asks for consent in the canvas: which hosts, which accounts, read-only.
+- Record consent in the canvas for the exact hosts, accounts and fleet before the first sweep. Tools cannot grant consent. Changing that binding requires fresh consent and a new profile identity.
+- **Recheck identity on start and takeover.** Before collecting or reusing a checkpoint, verify the active account for each required host against the profile (A5 and A8). Repeat at each host batch boundary and before saving results. Bind the sweep to the profile and consent version. A missing, ambiguous or different account, or changed binding, discards the affected batch and prevents reuse of that host's checkpoints. Mark its areas unavailable, keep earlier observations labelled with their original times and ask the operator to restore the sign-in or consent to a new profile. Never switch accounts or mix evidence across bindings. A CLI account switch and reversal inside a batch may escape detection.
 - Caveat: any extension running as the same user can reach the same sign-in. SPI Watch does not claim otherwise.
 
 ### Event loop
@@ -187,16 +187,26 @@ One SQLite database per user: `<copilot-home>/extension-data/spi-watch/spi-watch
 
 | Table | Key | Holds |
 |---|---|---|
-| `profiles` | `profileId` | Fleet definition, hosts, consent time |
+| `profiles` | `profileId` | Fleet definition, hosts, expected account identities, consent version and time |
 | `snapshots` | `profileId`, revision | `epoch`, `revision`, `sweptAt`, view, facts, reads |
-| `sweeps` | `sweepId` | `profileId`, fence, start, end, outcome, cost, calls |
+| `sweeps` | `sweepId` | `profileId`, consent version, fence, start, end, outcome, cost, calls |
 | `area_cache` | `profileId`, area | Last valid observation, last attempt, `sweepId` that wrote it |
 | `leases` | `profileId` | Collector owner, fence, expiry |
 | `context_records` | `id` | Immutable packed evidence with its `SnapshotKey` |
 | `conversations` | `sessionId` | Active profile, `lastActiveAt` |
 | `send_attempts` | request ID | Send receipt or uncertain outcome |
 | `activity_seen` | `profileId` | The newest Activity event the operator has seen |
-| `release_notes` | repository, tag | Cached release notes and when they were read |
+| `release_notes` | `profileId`, repository, tag | Cached release notes and when they were read |
+
+### Retention
+
+A 2.5 MB snapshot every five minutes would add 720 MB per profile per day before indexes and WAL. This is a sizing example. Q8 is still open.
+
+**Proposed starting limits for slice 1 tests.** Keep the current and previous full snapshots per profile, the latest valid observation and attempt per area, the resumable job and the last 100 completed sweep summaries. Retain today and yesterday's Activity events independently of full snapshots, deduplicated by event ID. Keep the seen cursor across cleanup. Synced's 14-day list comes from collected PR history. Evict the least recently used release notes above 100 per profile.
+
+Keep packed evidence self-contained for up to seven days, with a limit of 100 records per profile. Evict the oldest completed records first. An expired reference reports expiry. Never substitute today's reading. Protect pending or uncertain attempts and their evidence until resolved or explicitly retired. At capacity, refuse a new pack with a visible reason. Keep request IDs throughout the replay window and reject expired requests. Prune closed conversation pointers by last activity after seven days.
+
+Prune after publish in short transactions. Recheck the current key and active references inside the write transaction. A crash may leave extra rows. Cleanup is idempotent and resumes at the next open or publish. Measure database and WAL size over repeated publishes and investigate growth after the limits are reached.
 
 ## 5. Identity and consistency
 
@@ -215,6 +225,14 @@ type SnapshotKey = {
 - **Change detection.** While a canvas is open its process polls the store every 5 s for the profile's latest revision. On change it fetches the full snapshot. There is no cross-process event bus.
 - **No event subscriptions.** Product code subscribes to no session events. A probe may subscribe to a named event and record its name and timing only.
 
+### Freshness between publications
+
+The `SnapshotKey` identifies the saved evidence. A separate `evaluatedAt` says when the answer was computed. Use the same domain function for the renderer, tools and packing. Given the same evidence and instant, they must agree.
+
+- Store UTC `observedAt` for each successful area observation and the latest attempt's time and outcome separately. Compute `freshUntil` from the observation and area policy. Proposed initial windows are 15 minutes for operational areas, 30 minutes for upstream and security, and 60 minutes for release notes. Test these against live sweep durations. Expiry never starts a read by itself.
+- At `evaluatedAt >= freshUntil` the observation is historical. Missing or future times cannot support a current claim. Show the last value with its age, remove dependent green states and recompute counts using current, supported rows. Failed attempts cannot extend the window. A fresh subset may prove a lower bound. Stale rows alone prove no current minimum.
+- Re-evaluate on every tool call and pack, on display and resume, and at the next expiry while visible. Use the existing 5 s poll as a backstop. Age local evidence even when disconnected. This changes the projection without a new revision, cursor advance or acknowledgement. Answers from the same key can differ across expiry, so show evaluation and source times.
+
 ### Subject identity
 
 A `subjectId` is the subject's kind plus its natural key, never a list position or a revision:
@@ -227,6 +245,10 @@ A `subjectId` is the subject's kind plus its natural key, never a list position 
 | Workflow run | `owner/repo` + run ID |
 | Upstream merge request | GitLab host + project path + IID |
 | Finding | its stable finding ID from the domain model |
+
+**Stacks.** Scope subjects to their profile. A stack's stable identity combines the decision kind and the canonical shared cause or action target, such as retries waiting on a particular environment hold. Use typed fields independent of titles, ordering and member count. Without evidence of a common decision, show separate cards. A shared retry constraint does not establish a common cause of failure.
+
+At display time retain the key and sorted unique member subject IDs. An individual ask names one member and includes only its question, rows and directly relevant shared evidence. A group ask names the displayed set. Validate the key and membership against the published subject in the transaction that saves the pack. On a changed key return `snapshot_changed`. For an invalid member or changed selection refuse the pack and show current choices. Never expand to the whole group. If a size limit would drop a member, require a smaller selection. If a required source has expired, label its last known evidence and the gap explicitly, even when the key still matches. Preserve focus by stable identity across reorderings. Do not carry an old selection or receipt to a different set.
 
 A context record whose subject is missing from the latest reading keeps its own `SnapshotKey`, so the chat can tell which reading it came from.
 
@@ -277,8 +299,8 @@ The slice 0 handoff spike sends all three from the skeleton canvas with a fixed 
 
 The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This section is the system side.
 
-1. **Press.** The operator presses **Ask Copilot** on an opened card. `spi_pack_context` checks the key, captures bounded evidence for the subject and stores an immutable context record: the subject ID, the `SnapshotKey`, each source's observation time, the evidence rows, what is missing or failed, and the question for that card.
-2. **Hand off.** Send goes to the conversation whose canvas the button is in, using the chosen variant (§6), as a user message.
+1. **Press.** The operator presses **Ask Copilot** on an opened card. `spi_pack_context` checks the key, captures bounded evidence for the subject and stores an immutable context record: the subject ID, selected member IDs, the `SnapshotKey`, `evaluatedAt`, each source's observation time, the evidence rows, what is missing or failed, and the question for that card.
+2. **Hand off.** If the slice 0 spike establishes a working variant (§6), target the owning conversation as a user message. Otherwise offer Copy alone. Slice 6 checks the chosen path on live evidence.
 3. **Report.** A receipt means admitted: the button shows **Accepted**, which is not proof the message appears in the chat or that the model used it. **In the chat** is shown only if the slice 0 spike or the slice 6 checkpoint finds a host signal that confirms it. A timeout is unknown, not failed: the button shows **Delivery unknown**, and nothing is resent automatically.
 4. **Fallback.** If the host cannot accept the message, the card offers **Copy**, which puts the exact text on the clipboard and claims nothing about delivery.
 5. **Human only.** Nothing is sent because a card was opened or because the agent asked. Ask Copilot is a human control, never a canvas action.
@@ -290,7 +312,7 @@ The canvas side is [visual design §6](visual-design.md#6-ask-copilot). This sec
 - Routes come in three classes, because a browser's first navigation and same-origin `GET` requests normally carry neither the fragment nor an `Origin` header:
   1. **Inert shell (`GET` HTML and static assets):** served with no token, holds no operational data, and checks `Host`.
   2. **Token exchange (`POST`):** carries the fragment token, checks `Host`, exact loopback `Origin`, and `Content-Type: application/json`, and returns an in-memory authorization bearer token.
-  3. **Authenticated routes:** `GET` data routes and the SSE stream check `Host`, exchanged `Authorization: Bearer`, and reject any foreign `Origin` if present; state-changing `POST` routes check `Host`, exact loopback `Origin`, `Content-Type: application/json`, and exchanged `Authorization: Bearer`.
+  3. **Authenticated routes:** `GET` data routes and SSE require `Host` and the exchanged `Authorization: Bearer`. Allow an absent `Origin` or the exact loopback origin. Reject every other value, including `null`. State-changing `POST` routes require `Host`, exact loopback `Origin`, `Content-Type: application/json` and the exchanged bearer.
   A reload, or a second webview for the same canvas, gets a fresh token from the host's next `open()` call (rehydration); the old authorization stays valid until its process exits. Whether a plain webview reload calls `open()` again is unverified (Q12); if it doesn't, the canvas asks the operator to reopen SPI Watch. No permissive CORS. Bodies over 64 KiB, unknown fields, traversal and replayed request IDs are refused.
 - CSP: `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`. Inline styles are allowed only because host theme variables need them.
 - Change notifications use SSE framing over authenticated `fetch`. Subscribe, fetch the full snapshot, fetch again when a newer key is announced.
@@ -339,19 +361,21 @@ What the tests aim at. A failing check is a bug or a finding, not a release gate
 | ID | Check | Layer | Status |
 |---|---|---|---|
 | C1 | Copied domain code reproduces the copied golden fixtures exactly (one-time port check). | L1 | Planned |
-| C2 | A missing or failed source never produces `0`, green or "No action needed". | L1, L3 | Planned |
+| C2 | Missing, failed or expired sources never support zero, green or reassurance. Advance a fake clock just before, at and past expiry without publishing, including a suspended canvas. Check the same projections in tools and canvas. A failed retry cannot renew evidence. | L1, L2, L3 | Planned |
 | C3 | A killed sweep loses at most the area in flight, never publishes a partial snapshot, and leaves the last reading intact. | L2 | Planned |
 | C4 | Only one process collects per profile; a process that lost its lease cannot write. | L2 | Planned |
 | C5 | On a steady reading (and after the canvas refreshes following a new publish), tool results and the canvas show the same `SnapshotKey`; before refresh, follow-up reads against the prior key return `snapshot_changed`. | L2, L5 | Planned |
 | C6 | Reads against a different revision return `snapshot_changed`. | L2 | Planned |
 | C7 | Opening a card never sends; Ask Copilot is not an agent canvas action. | L2, L3 | Planned |
-| C8 | A context record carries its `SnapshotKey` and each source's observation time, and is never re-packed silently. | L2 | Planned |
+| C8 | Reorder, add and remove members between display and click. A single ask excludes siblings. A group preserves the selected IDs, key, evaluation time and source times. Reject mismatches before packing or sending. Stored evidence never changes. | L1, L2, L3 | Planned |
 | C9 | A Send receipt shows **Accepted**, never **In the chat**, unless the host confirms delivery; an uncertain Send is not repeated. | L2, L5 | Planned |
 | C10 | Malformed or unauthorized loopback calls fail before any data access. | L2 | Planned |
 | C11 | Every exec call matches an allowlist pattern; GraphQL mutations are refused for both CLIs. | L0, L1 | Planned |
 | C12 | No token, chat content or canvas URL appears in the store, logs, diagnostics or tool results. | L2 | Planned |
 | C13 | No event subscriptions in product code; no helper or detached process. | L0 | Planned |
 | C14 | Budgets in §8 hold during a sweep. | L2, L5 | Planned |
+| C15 | Repeated publishes and interrupted cleanup bound retained history while preserving current reads, resume state, Activity and protected evidence. Expired references cannot resolve to a newer pack. | L2 | Planned |
+| C16 | Fixture CLIs simulate a missing, changed or ambiguous account before a read, mid-batch and on takeover. No affected batch or checkpoint crosses identities. Restoring the expected account allows a clean read. | L1, L2 | Planned |
 
 ## 13. Goal 1: scenarios and stop rule
 
@@ -364,6 +388,8 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | S3 | **Upstream or ours?** A service waiting on an upstream change | Upstream shows stage and owner; the operator can say where the fix belongs |
 | S4 | **Agent first.** In a plain conversation, ask "what's blocked in SPI today?" First run at slice 3 on the fixture reading | The agent calls `spi_brief`; its answer and the canvas cite the same `SnapshotKey` |
 | S5 | **Missing source.** GitLab sign-in expired | The rail shows an amber `?` and Sources shows the auth gap, never green or zero |
+
+**Morning comparison.** Time the same operator using the current manual workflow and SPI Watch on comparable mornings. Alternate which goes first. Start at the request to triage and stop when the operator correctly identifies the first decision, its evidence age, any missing source and the next action. Check the answer against the sources. Record both elapsed times, wrong or missed decisions, unsupported reassurance and whether S2 used the intended evidence. Include a partial read. Distinguish time to see saved data from time to collect fresh data. Report paired results and friction without raw program or chat content. A faster wrong answer fails the task. This comparison adds no new host stop rule.
 
 **Stop rule.** Stop building and go straight to the findings write-up when any of these hold. A stop is a result, not a failure.
 
@@ -392,6 +418,8 @@ Each scenario runs on a live reading in the app. Record **works**, **works with 
 | Q13 | With no other conversation's process alive, does a cleared conversation's reopened process resume its own interrupted sweep? Seen once with a rescuer just dead (F29) | Slice 2 checkpoint, run with no other conversation open | Open (host) |
 | Q14 | Why does the host stop some background processes with no action in their conversation (F28)? | Watched at every later checkpoint | Open (host) |
 | Q15 | Do F26 to F30 hold on macOS, where a kill gives 5 s of `SIGTERM` grace and children may outlive their parent? | Follow-up after the Windows host checks | Open (host) |
+
+**Recommendations for maintainer review.** Start with requested reads only (Q8). Put the active profile and complete key in Sources behind the always-visible read time (Q9). Keep `sweep` in internal names and stable tool and command identifiers, with *read* in operator copy (Q10). Try a fork selector and text search local to the open Upstream list, with visible matched and total counts, against about 90 MRs (Q11). All four questions remain open.
 
 ## 15. Source map (spi-code, read-only reference)
 

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. The canvas spec is [visual design](visual-design.md) and wins on any conflict about the canvas. Work is tracked in a private bead database ([§4](#4-work-tracking)). No product code yet |
-| Last verified | 10 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | Choosing a test layer, setting up the dev loop, pinning a version, or planning a slice |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -13,7 +13,7 @@
 **Why this plan is structured the way it is.** The SPI Watch canvas renders inside the Copilot desktop app, where neither a terminal agent nor CI can see it. Because of that, almost all verification runs *outside* the app against a fake Copilot SDK, real `node:sqlite`, recorded `gh`/`glab` fixtures, and Playwright in headless Edge. Only the pieces that genuinely require the real Copilot desktop host run inside the app: small, scripted checks measured through a read-only diagnostics tool (`spi_watch_diagnostics`).
 
 **Build order at a glance ([§5](#5-slices)):**
-1. **Prove the host won't break the design first (Slice 0):** build the repo skeleton, fake-SDK dev host, CI, and a standalone process-model probe to verify whether multi-minute checkpointed sweeps survive `/clear` and session switches.
+1. **Test the host first (Slice 0).** Windows probes showed that switching chats left the original job running. A clear killed its process. Another live process resumed the stand-in job ([F26–F30](findings.md)). Build the skeleton, CI and fake SDK, then test the handoff. A real collector and a lone conversation still need separate tests.
 2. **Port the core & take a live reading (Slices 1–3):** copy and prune the `spi-code` domain/collectors, wire up SQLite + per-area sweep checkpoints, run the first live sweep, and verify light/dark/narrow layout in the real Copilot app.
 3. **Build the operator experience (Slices 4–8):** the rail and Inbox, Forks and Activity, **Ask Copilot** (building the native **Send** variant the slice 0 spike kept), the GitLab collector with the Upstream lists, and the remaining areas.
 4. **Push the host boundaries & write up the verdict (Slices 9–10):** probe session-start hooks, `/spi` commands, and Dynamic Workflows, then complete [findings.md](findings.md).
@@ -22,7 +22,7 @@
 
 ## 1. Early host checks behind this plan
 
-Verified on one Windows machine (Copilot CLI 1.0.120, app runtime 1.0.119-3). Check IDs are stable references; gaps reflect checks retired or folded into later items:
+These early checks used one Windows machine (Copilot CLI 1.0.120, app runtime 1.0.119-3). See the [host contract](#toolchain-and-versions) for the later process probe. Check IDs are stable references; gaps reflect checks retired or folded into later items:
 
 | ID | Finding | Status |
 |---|---|---|
@@ -92,19 +92,19 @@ There is no `SPI_CODE_DIR` and no sibling checkout. Copied code lives here with 
 
 ### Toolchain and versions
 
-Versions recorded 6 December 2026. A version change is a bead (`risk:high`: it touches `package.json` and `pnpm-lock.yaml`) that updates this table in the same commit.
+Development pins recorded 6 December 2026. Process observations updated 11 December. A version change is a bead (`risk:high`: it touches `package.json` and `pnpm-lock.yaml`) that updates this table in the same commit.
 
-**Host contract.** Last checked versions of what the Copilot app provides. Product code targets these, not what is installed on the build machine.
+**Host contract.** Keep the observed runtime separate from the last inspected bundle and the development pin. A successful process probe does not verify protocol compatibility.
 
 | Host piece | Value | Source |
 |---|---|---|
-| Copilot app | 1.6.1 (Windows, host probes), 1.6.2 (macOS, catalog recheck) | research.md, versions note |
-| Embedded Node | 24 (`v24.22.3` on 1.6.1 Windows) | research.md |
-| Bundled Copilot CLI | `1.0.119-3` | app bundle `copilot-sdk/cliVersion.d.ts` |
-| SDK protocol | 4 | app bundle `copilot-sdk/sdkProtocolVersion.d.ts` |
+| Copilot app | Windows 1.6.1 initial probes and 1.7.0 process checkpoint. macOS 1.6.2 catalog recheck only | [research](research.md), [F26–F30](findings.md) |
+| Embedded Node | `v24.22.3` on Windows 1.6.1. Recheck on the target Windows build | [research](research.md) |
+| Extension runtime | Windows `1.0.119-3` on 1.6.1 and `1.0.124-3` on 1.7.0 | Initial probes and F26 |
+| SDK protocol | 4 at last bundle inspection. Pending verification on the Windows build used for the workspace | `copilot-sdk/sdkProtocolVersion.d.ts` |
 | Canvas webview | WebView2 (Edge) on Windows; WebKit (Tauri) on macOS. Engine versions not yet recorded | research.md §1; slice 3 records them |
 
-On every app update: read the two bundle files above, re-run L4 and the L6 sheet, and update this table. A protocol change blocks landing until the SDK pin below matches.
+Before accepting the workspace pin and on each app update, read `copilot-sdk/cliVersion.d.ts` and `copilot-sdk/sdkProtocolVersion.d.ts` from the target Windows app. Record the app, runtime, protocol and embedded Node together. Re-run L4 and the L6 sheet when the harness is available. A protocol change blocks landing until the development pin matches.
 
 **SDK.**
 
@@ -186,7 +186,7 @@ Never chat content, tokens, canvas URLs, environment values or file contents. An
 
 - **The Copilot app's agent** owns L5. It can reload extensions, open the canvas, invoke actions and read diagnostics. It sees data, not pixels. Give it a fixed prompt file (`tests/host/inner-loop.md`), a conversation on this repository, and no operational tools.
 - **Computer use** is for L6: real pixels, theme switches, dragging the panel, `/clear`, app restart. It's slow and flaky, so it's for checkpoints, the scenarios and app upgrades, not a per-change loop.
-- **Builder and reviewer seats** (pinned Copilot models, `.agents/seats.json`) do the implementation through `copilot -p` and run L0–L2 on what they change; CI runs L0–L3 on every push.
+- **Builder and reviewer seats** (pinned Copilot models, `.agents/seats.json`) do the implementation through `copilot -p` and run L0–L2 on what they change; the planned CI runs L0–L3 on the refs in §6.
 
 ## 4. Work tracking
 
@@ -200,7 +200,9 @@ Work moves through a small, bead-driven workflow scaled to a one-machine experim
 
 | Host question (architecture §14) | Answered in |
 |---|---|
-| `/clear`, conversation switch, two conversations (the process model); what a kill does to a `gh` read in progress | Slice 0, first: a standalone probe extension with a heartbeat and checkpointed jobs and one allowlisted read (shape A1) in flight at a time while a job runs; the stop-rule checkpoint runs it before any other slice 0 build bead (process tooling excepted) |
+| `/clear`, conversation switch, concurrent processes and interruption of a `gh` read (Q4) | Slice 0 process checkpoint complete on Windows. The job was a stand-in with real allowlisted reads. See [F26–F30](findings.md) |
+| Can a reopened conversation resume its own unfinished sweep without another process (Q13)? | Slice 2 in the Windows app, separately from the off-host collector run |
+| How does a populated pane handle theme, width and reload (Q12)? | Empty shell in slice 0, representative fixture in slice 3, actual rail and Inbox in slice 4 |
 | `defer` in `extension.json`; tool-definition token cost | Slice 0, spike beads, run at the slice 0 checkpoint |
 | How each Send variant appears and whether the model uses the evidence | Slice 0, a handoff spike that sends all three variants with a fixed synthetic payload from the empty canvas, run at the slice 0 checkpoint; slice 6 builds the variant kept and confirms it on a live reading |
 | Session-start hook, slash commands, workflows | Slice 9 |
@@ -211,23 +213,31 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 
 | # | Slice | Delivers | Proven at | Demonstration |
 |---|---|---|---|---|
-| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer`, token-cost and handoff spikes; `tsc -b` on TypeScript 7 (§3, Toolchain and versions) | L0, L2, L5, L6 | First, a stop-rule checkpoint on a spike: do sweep-length jobs, with real `gh` reads running throughout, complete across `/clear` and conversation switches, and what does a kill leave behind? Then the empty canvas opens in the app, light and dark; `defer`, token cost and each Send variant's outcome recorded in findings, and one variant kept, or Copy alone (Q2) |
-| 1 | **Copied domain and store** | `domain` and `store` packages, the ADE replacements (architecture §2), golden fixtures, migrations, snapshot publish and read, read tools answering from a fixture snapshot | L1, L2 | A tool and the canvas report the same key; golden tests green |
-| 2 | **First live reading** | Exec adapter and allowlist, consent screen, profile setup, GitHub collectors (`fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `template`, `security`, `auth`), lease, per-area checkpoints and resume, sweep job with progress, recorded-exec tests; areas not built yet publish as `not_built` | L0, L1, L2, live | `pnpm sweep:live` publishes a real reading. A sweep killed mid-run resumes. Duration, GraphQL cost and projection time recorded |
-| 3 | **Host walking skeleton** | `run_self_check` (reports the canvas webview engine and version on each OS, for the host contract table in §3), the L5 prompt file, the slice 3 host run sheet | L4, L5, L6 | Dark mode, live theme switching and narrowest width recorded on the populated canvas; a live sweep of the GitHub areas inside the host, timed (Q6), with canvas opens, actions and tools timed during it (Q7); S4 run on the fixture reading |
-| 4 | **Rail and Inbox** | The rail with the Sync, Integration and Main readouts (the Upstream and Env tiles are neutral and Sources lists their areas as *not in this build* until slices 7 and 8 add them), the tab line with the read-time chip, Inbox groups and cards that open in place, Sources with **Refresh**, all reading states ([visual design §2, §5, §7](visual-design.md)) | L1, L3, axe | S1 runs live in the app; S5 runs against a missing-source fixture (and GitHub auth gap) until live GitLab lands in slice 7 |
-| 5 | **Forks and Activity** | The fork matrix, the Activity log and its seen dot, links out to GitHub and GitLab | L1, L3 | Spot a Blocked card, open it, follow its links, on a live reading; the Activity dot clears only on a visible human action |
-| 6 | **Ask Copilot** | `spi_pack_context` and context records, **Ask Copilot** through the Send variant the slice 0 spike kept (Copy alone if none was kept), **Copy** as the fallback, the **Accepted** and **Delivery unknown** outcomes | L2, L3, L5 | Checkpoint: the kept variant works on a live reading (if not, S2 runs with Copy), and whether the host can confirm **In the chat**; S2 and S4 run in the app; stop rule checked |
-| 7 | **GitLab and Upstream** | GitLab collector (`upstream`), the Upstream readout and its Open, Queued and Synced lists, stacked cards, the folded Backlog | L1, L2, L3, live | S3 and live GitLab S5 run in the app |
+| 0 | **Skeleton** | `scripts/seat` and `scripts/land` (the process docs and skills come with this plan); repo layout, build, CI; fake-SDK dev host; empty canvas behind the loopback rules; `spi_watch_diagnostics`; process-model instrumentation; `defer`, token-cost and handoff spikes; `tsc -b` on TypeScript 7 (§3, Toolchain and versions) | L0, L2, L5, L6 | Process checkpoint recorded (F26–F30). Open the empty canvas in the app in light and dark. Record `defer`, token cost and each Send outcome, then choose a variant or Copy alone (Q2) |
+| 1 | **Copied domain and store** | `domain` and `store` packages, the ADE replacements (architecture §2), golden fixtures, migrations, snapshot publish and read, read tools answering from a fixture snapshot | L1, L2 | Tool and fixture canvas agree on key and time. Exercise expiry without a publish (C2), stack identity and bounded cleanup (C15). Golden tests green |
+| 2 | **First live reading** | Exec adapter and allowlist, consent screen, profile setup, GitHub collectors (`fleet`, `github`, `runs`, `approvals`, `lifecycle`, `details`, `template`, `security`, `auth`), lease, per-area checkpoints and resume, sweep job with progress, recorded-exec tests; areas not built yet publish as `not_built` | L0, L1, L2, live, L5, L6 | `pnpm sweep:live` publishes off-host. Record duration, GraphQL cost and projection time. Test account changes with fixtures (C16). Run the separate lone-conversation checkpoint below |
+| 3 | **Host walking skeleton** | `run_self_check` (reports the canvas webview engine and version on each OS, for the host contract table in §3), the L5 prompt file, the slice 3 host run sheet | L4, L5, L6 | Use the populated fixture below for theme, width and reload. Time the GitHub sweep in the host (Q6) and time opens, actions, projection and tools during it (Q7). Run S4 on the fixture reading |
+| 4 | **Rail and Inbox** | The rail with the Sync, Integration and Main readouts (the Upstream and Env tiles are neutral and Sources lists their areas as *not in this build* until slices 7 and 8 add them), the tab line with the Sources chip and read time, Inbox groups and cards that open in place, Sources with **Refresh**, all reading states ([visual design §2, §5, §7](visual-design.md)) | L1, L3, axe, L5, L6 | Repeat the slice 3 checks on the actual Inbox. Time live S1 alongside the manual check. S5 runs against a missing-source fixture (and GitHub auth gap) until live GitLab lands in slice 7 |
+| 5 | **Forks and Activity** | The fork matrix, partial coverage and alerts across Inbox and Forks, the Activity log and its seen dot, links out to GitHub and GitLab | L1, L3 | Spot a Blocked card, open it, follow its links, on a live reading; the Activity dot clears only on a visible human action |
+| 6 | **Ask Copilot** | `spi_pack_context` and immutable group or single-member records (C8), **Ask Copilot** through the Send variant the slice 0 spike kept (Copy alone if none was kept), **Copy** as the fallback, the **Accepted** and **Delivery unknown** outcomes | L2, L3, L5 | Checkpoint: the kept variant works on a live reading (if not, S2 runs with Copy), and whether the host can confirm **In the chat**; S2 and S4 run in the app; stop rule checked |
+| 7 | **GitLab and Upstream** | GitLab collector (`upstream`), the Upstream readout and its Open, Queued and Synced lists, stacked cards, the folded Backlog | L1, L2, L3, live | Check list units and Q11 at about 90 MRs. Run S3 and live GitLab S5 in the app. Repeat the morning comparison with a missed source |
 | 8 | **The remaining areas** | `radar`, the release notes cache (refreshed as Q8 decides), the Env readout and its 24-hour timeline. Needs slice 7 for a live Upstream tile | L1, L2, L3, live | Every rail tile and Sources show a live reading; the §8 budgets hold during a full sweep (C14) |
 | 9 | **Boundary features** | Session-start hook (opt-in eager build), `/spi` commands, investigation workflow: each probed first as a spike bead | L2, L5 | Each feature demonstrated, or its limit recorded |
-| 10 | **Findings write-up** | `docs/findings.md` complete, with the §13 scenario results: what the Copilot app can and can't do for a product like this | Review | Read by you; decision on what's next |
+| 10 | **Findings write-up** | `docs/findings.md` complete, with the paired triage times, accuracy, evidence use and §13 scenario results for what the Copilot app can and can't do for a product like this | Review | Read by you; decision on what's next |
+
+### What the checkpoints exercise
+
+- **Slice 2, lone recovery (Q13).** Use a single conversation and verify from process observations that no other extension process is alive. Open tabs alone do not establish this (F31). In the Windows app start a consented read, wait for an area checkpoint, clear the conversation during the next area and reopen the canvas before the 15-minute cutoff. Confirm the old process exited and no helper or second conversation resumed the job. Observe the replacement acquire the expired lease, revalidate the account, reuse the same sweep ID and saved areas, and publish exactly once. Record takeover latency and rework. If another process intervenes, Q13 remains open. An off-host kill test alone cannot settle it.
+- **Slices 3 and 4, real pane (Q12).** Render a test-only populated fixture through the host shell before building the production Inbox. Include a stack, a long name, one unread source, a source time and a focusable action. Check light, dark, live theme change, keyboard focus, reload and the narrowest measured pane. Record the actual width, engine and any clipping. Repeat with the implemented rail, Sources and live Inbox in slice 4. Keep L3 coverage at 360 px, 372 px, full screen and 200% zoom.
+- **Slices 4, 6 and 7, morning check.** Follow the [paired comparison](architecture.md#13-goal-1-scenarios-and-stop-rule). Record time and correctness for S1, evidence use for S2 and the gap for S5. Keep test fixtures separate from live results. Report both paths in slice 10 even if the manual workflow wins.
 
 ## 6. CI
 
 | When | What | Where |
 |---|---|---|
 | Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
+
+**Before requiring `check` on `main`.** The repository is public. Prove that a site-only candidate can earn the same required status before publication. One proposal is to run the existing `land/**` workflow on a dedicated `land/site-<sha>` ref, with the site build included, and verify that the exact candidate can then fast-forward `main`. Test a failing build and a moved base too. Keep Pages deployment on `main` only. This is a rehearsal plan for [the protection prerequisite](sdlc.md#branch-protection-and-ci-load), pending maintainer review. It changes no settings or authority.
 
 Jobs, steps and workflow rules: `docs/engineering.md` §5. Versions and targets: §3, Toolchain and versions. Windows specifics: `core.autocrlf false` for stable fixture digests, kills with `taskkill /F` semantics (V8).
 

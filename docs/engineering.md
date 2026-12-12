@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Current. Rule IDs E1 onward are stable; new rules append |
-| Last verified | 10 December 2026 |
+| Last verified | 11 December 2026 |
 | Process-governing | No |
 | Read when | Before writing or reviewing code, tests or a workflow in any bead |
 | Index | [docs/README.md](README.md). Terms: [glossary](glossary.md) |
@@ -97,7 +97,7 @@ Layer names: `docs/development-plan.md` §2. What to test: `rules.md`, "What to 
 |---|---|---|
 | E34 | Pure mappers and policies: table tests on plain objects, no stubs | L1 |
 | E35 | A corpus file per untrusted input (forge text, packed prompts), each case saying what must survive and what must not. Pattern: `ado:rich-text.corpus.mjs` | L1; files under `fixtures/corpus/` |
-| E36 | The gate table: every route against wrong `Host`, missing or wrong bearer, foreign `Origin`, wrong content type, oversize body, traversal, unknown static type. Generated from the route table | L2 |
+| E36 | Generate cases from the route table and [architecture §8](architecture.md#8-canvas-and-transport). Check Host on every route. Authenticated GET and SSE require the exchanged bearer and permit absent or exact Origin. Reject foreign and `null` origins. Exchange and state-changing POST require exact Origin and JSON, with bootstrap token and bearer respectively. Include missing and wrong credentials, unsupported content types, oversize bodies, traversal and unknown static types. Verify rejection before data access | L2 |
 | E37 | Start the real server on port 0 and speak HTTP to it. Close with `server.closeAllConnections()` so a hung handler fails the test instead of hanging the run. Pattern: `ado:canvas-server.test.mjs:148-199` | L2 |
 | E38 | A blocking handler fails the test: race each call against a timer at its §8 budget. Pattern: `ado:canvas-server.test.mjs:175-184` | L2 |
 | E39 | Each test gets its own temporary `COPILOT_HOME` and data folder. Never touch the developer's `~/.copilot` | L2 |
@@ -111,7 +111,7 @@ Layer names: `docs/development-plan.md` §2. What to test: `rules.md`, "What to 
 
 ## 5. CI
 
-One workflow, `.github/workflows/check.yml`, on push to `bead/**` and `land/**`, on `windows-latest` (development-plan §6).
+The planned verification workflow, `.github/workflows/check.yml`, runs on push to `bead/**` and `land/**`, on `windows-latest` (development-plan §6).
 
 | Job | Needs | Runs |
 |---|---|---|
@@ -119,6 +119,8 @@ One workflow, `.github/workflows/check.yml`, on push to `bead/**` and `land/**`,
 | `test` | | L1, L2 |
 | `ui` | | L3 on Edge and WebKit with axe; uploads `ui-<head sha>` with `if: always()` and 7-day retention |
 | `check` | `static`, `test`, `ui` | Passes only if all three passed. The one required status (`docs/sdlc.md` §5) |
+
+Include `node site/build.mjs` in the proposed site-only rehearsal on a dedicated `land/**` ref ([development plan §6](development-plan.md#6-ci)). Verify the same required `check` is produced on the exact candidate before enabling protection. Only the separate Pages workflow on `main` deploys.
 
 Steps in `static`:
 
