@@ -17,11 +17,12 @@ const PAGES = 'https://danielscholl-osdu.github.io/osdu-spi-copilot/';
 const NOW = ROADMAP.find((p) => p.state === 'now');
 
 function stageBar() {
-  const steps = ROADMAP.map((p) => p === NOW
-    ? `<li class="is-now"><span class="stage-dot" aria-hidden="true"></span>${e(p.name)}<span class="stage-now">now</span></li>`
-    : `<li${p.state === 'done' ? ' class="is-done"' : ''}>${e(p.name)}</li>`).join('');
-  const label = `Roadmap: now ${NOW.name}, ${NOW.tag.toLowerCase()}.`;
-  return `<div class="stage"><a class="stage-in" href="index.html#roadmap" aria-label="${e(label)}"><span class="stage-label">Roadmap</span><ol class="stage-steps">${steps}</ol></a></div>`;
+  const steps = ROADMAP.map((p) => {
+    if (p === NOW) return `<li class="is-now" aria-current="step"><span class="stage-dot" aria-hidden="true"></span>${e(p.name)}<span class="stage-now">now</span></li>`;
+    if (p.state === 'done') return `<li class="is-done">${icon('check', 14, 'stage-check')}${e(p.name)}<span class="sr-only"> (done)</span></li>`;
+    return `<li>${e(p.name)}</li>`;
+  }).join('');
+  return `<div class="stage"><div class="stage-in"><span class="stage-label" id="stage-label">Roadmap</span><ol class="stage-steps" aria-labelledby="stage-label">${steps}</ol></div></div>`;
 }
 
 export const TRACKS = [
