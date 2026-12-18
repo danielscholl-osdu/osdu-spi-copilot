@@ -1024,14 +1024,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* How we build */
 .fw-section { max-width: 1040px; margin: auto; padding: 44px var(--gutter); display: flex; flex-direction: column; gap: 18px; }
 .fw-lead { margin: 0; max-width: 76ch; font-size: 19px; color: var(--soft); }
-.fw-flow { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; background: white; border: 1px solid var(--line); border-radius: 12px 12px 0 0; }
-.fw-flow li { color: var(--soft); padding: 18px; font-size: 15px; position: relative; }
-.fw-flow b, .fw-memory { display: flex; align-items: center; gap: 8px; }
-.fw-flow b { margin-bottom: 6px; color: var(--ink); font-size: 17px; }
-.fw-flow .ic { color: var(--copilot-deep); }
-.fw-flow li + li::before { content: '→' / ''; position: absolute; left: -9px; color: var(--muted); }
-.fw-memory { background: var(--ink); color: var(--mist-3); padding: 14px 18px; border-radius: 0 0 12px 12px; font-size: 15px; }
-.fw-memory .ic { color: var(--teal-bright); }
+.fw-memory { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 15px; }
+.fw-memory .ic { flex: none; color: var(--teal-deep); }
 .fw-bootstrap { margin: 0; color: var(--soft); font-size: 15px; border-left: 3px dashed var(--grey); padding-left: 14px; }
 .fw-steps { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 12px; }
 .fw-steps button { background: var(--paper); color: var(--soft); border: 1px solid transparent; font-size: 15px; font-weight: 600; border-radius: 6px; min-height: 44px; }
@@ -1064,15 +1058,11 @@ h1, h2, h3 { text-wrap: balance; }
 .fw-verdicts dd { color: var(--soft); margin: 0; }
 .fw-land { display: flex; flex-wrap: wrap; gap: 20px; }
 @media (max-width: 900px) {
-  .fw-flow { grid-template-columns: 1fr 1fr; }
-  .fw-flow li + li::before { content: none; }
   .fw-steps { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 720px) {
   .fw-section { padding-block: 30px; gap: 14px; }
-  .fw-flow, .fw-scene { grid-template-columns: 1fr; }
-  .fw-flow li { padding: 12px 16px; }
-  .fw-flow b { margin-bottom: 2px; }
+  .fw-scene { grid-template-columns: 1fr; }
   .fw-task, .fw-record { padding: 16px; }
   .fw-task { border-radius: 12px 12px 0 0; }
   .fw-record { border-radius: 0 0 12px 12px; min-height: 0; }
@@ -1084,6 +1074,98 @@ h1, h2, h3 { text-wrap: balance; }
   .fw-team td::before { content: attr(data-label); position: absolute; left: 0; color: var(--muted); font-size: 14px; }
   .fw-verdicts { grid-template-columns: 1fr; gap: 4px; }
   .fw-verdicts dd { margin-bottom: 8px; }
+}
+
+
+/* How we build: the factory map */
+.fw-map { margin: 0; background: radial-gradient(120% 90% at 50% 0%, #12233a 0%, var(--night) 60%); border: 1px solid #1d2b3a; border-radius: 16px; overflow: hidden; }
+.fw-map > svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.fw-map .box { fill: none; stroke: #2a4258; stroke-dasharray: 4 5; }
+.fw-map .box-label { font: 500 11px var(--mono); letter-spacing: .08em; fill: #6f8aa3; }
+.fw-map .note { font: 500 12px var(--sans); }
+.fw-map .n-red { fill: #FF7B72; }
+.fw-map .n-amber { fill: #E3B341; }
+.fw-map .n-mist { fill: var(--mist); transition: opacity .4s; }
+.fw-map .you { font: 700 18px var(--sans); fill: #fff; }
+.fw-map .path { fill: none; stroke-width: 1.6; stroke: #2b3f52; transition: stroke .25s, opacity .25s; }
+.fw-map .p-flow.on { stroke: #6f8aa3; }
+.fw-map .p-side { stroke: #2f5876; stroke-dasharray: 3 4; }
+.fw-map .p-ask { stroke: #E3B341; stroke-dasharray: 4 5; }
+.fw-map .p-talk { stroke: #E3B341; opacity: .5; }
+.fw-map .p-drive { stroke: #58C4F6; stroke-dasharray: 2 5; }
+.fw-map .p-revise { stroke: #F0883E; opacity: .18; }
+.fw-map .p-stop { stroke: #FF7B72; stroke-dasharray: 4 5; }
+.fw-map .path.on { opacity: 1; stroke-width: 2.2; }
+.fw-map .p-side.on { stroke: #58C4F6; }
+.fw-map .node .glow { fill: var(--c); opacity: 0; transition: opacity .35s; }
+.fw-map .node.hot .glow { opacity: .42; }
+.fw-map .node .ring { fill: #0f1722; stroke: var(--c); stroke-width: 2; stroke-opacity: .55; transition: stroke-opacity .3s, fill .3s; }
+.fw-map .node.hot .ring { stroke-opacity: 1; fill: #142233; }
+.fw-map .node .icon { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.fw-map .node.broken { --c: #FF7B72; }
+.fw-map .node.broken .glow { opacity: .5; }
+.fw-map .nl { font: 600 14px var(--sans); fill: var(--mist-3); }
+.fw-map .ns { font: 12px var(--sans); fill: var(--mist); }
+.fw-map .node.broken .nl, .fw-map .node.broken .ns { fill: #FF7B72; }
+.fw-map .token .tglow { fill: var(--c); opacity: .55; }
+.fw-map .token .tbody { fill: #0b121b; stroke: var(--c); stroke-width: 2; }
+.fw-map .token .tlabel { font: 700 12px var(--mono); fill: #fff; }
+.fw-map .t-yes .tlabel { fill: #3FB950; }
+.fw-map .t-ask .tlabel { fill: #E3B341; }
+.fw-map .t-fix .tlabel { fill: #FF7B72; }
+.fw-map .n-orange { fill: #F0883E; }
+.fw-map-strip { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 20px 18px; }
+.fw-map .chip { opacity: 0; transition: opacity .35s; }
+.fw-map .chip.shown { opacity: 1; }
+.fw-map .chip rect { fill: #0b121b; stroke: var(--c); stroke-width: 1.2; }
+.fw-map .chip text { font: 600 11px var(--sans); fill: #fff; }
+.fw-map .work { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; transition: opacity .3s; }
+.fw-map .node.is-agent.hot .work { opacity: .9; animation: fw-map-march .8s linear infinite; }
+@keyframes fw-map-march { to { stroke-dashoffset: -16; } }
+.fw-map .node .back { opacity: 0; transition: opacity .35s; }
+.fw-map .node.pair .back { opacity: 1; stroke-opacity: .85; }
+.fw-map .thumb-in { opacity: 0; transform: translateY(8px) scale(.5); transform-box: fill-box; transform-origin: center; transition: opacity .3s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+.fw-map .thumb.shown .thumb-in { opacity: 1; transform: none; }
+.fw-map .thumb circle { fill: rgba(63,185,80,.14); stroke: #3FB950; stroke-width: 1.5; }
+.fw-map .thumb path { fill: none; stroke: #3FB950; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fw-map .node.pop { transition: opacity .45s, transform .45s; transform-box: fill-box; transform-origin: center; }
+.fw-map .node.pop:not(.shown) { opacity: 0; transform: scale(.6); }
+.fw-map .lane { transition: opacity .5s, transform .5s; }
+.fw-map .lane:not(.shown) { opacity: 0 !important; }
+.fw-map .node.lane-1:not(.shown) { transform: translateY(40px); }
+.fw-map .node.lane-3:not(.shown) { transform: translateY(-40px); }
+.fw-map .node .icon.fill { fill: var(--c); stroke: none; }
+.fw-map .badge circle { fill: #0b121b; stroke: var(--c); stroke-width: 1.2; }
+.fw-map .badge path, .fw-map .chip .cbot { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fw-map .node.is-auto .ring { stroke-dasharray: none; }
+.fw-map .situ { opacity: 0 !important; transition: opacity .4s; }
+.fw-map .situ.shown { opacity: 1 !important; }
+.fw-map .path.p-revise.situ.shown:not(.on) { opacity: .5 !important; }
+.fw-map-bar button { flex: none; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; color: #E3B341; background: transparent; border: 1px solid #3a3320; border-radius: 50%; cursor: pointer; }
+.fw-map-bar button:hover { border-color: #E3B341; }
+.fw-map-bar button svg { width: 12px; height: 12px; fill: currentColor; }
+.fw-map-bar button:focus-visible, .fw-map-bar input:focus-visible { outline: 2px solid #E3B341; outline-offset: 2px; }
+.fw-map-bar { width: 100%; max-width: 860px; display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.fw-map-step { flex: none; font: 600 11px var(--mono); color: #1b1300; background: #E3B341; border-radius: 999px; padding: 2px 9px; }
+.fw-map-cap { flex: 1; margin: 0; font: 15px var(--sans); color: var(--mist-3); line-height: 1.35; }
+.fw-map-cap.is-ask { color: #E3B341; font-weight: 600; }
+.fw-map-cap.in { animation: fw-map-capin .35s ease both; }
+.fw-map.is-paused .fw-map-cap.in { animation: none !important; }
+@keyframes fw-map-capin { from { opacity: 0; transform: translateY(4px); } }
+.fw-map-strip > input[type=range] { width: 100%; max-width: 860px; margin: 0; accent-color: #E3B341; }
+.fw-map-strip > input[type=range]:focus-visible { outline: 2px solid #E3B341; outline-offset: 2px; }
+.fw-map-legend { font: 12px var(--sans); color: var(--mist); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; }
+.fw-map-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.fw-map-legend svg { width: 16px; height: 16px; vertical-align: -4px; margin-right: 5px; }
+@media (max-width: 760px) {
+  .fw-map-strip { padding: 0 12px 14px; }
+  .fw-map-legend { gap: 4px 12px; font-size: 11px; }
+  .fw-map .tk { transform: scale(1.5); }
+  .fw-map-bar button { width: 40px; height: 40px; }
+}
+.fw-map.is-paused *, .fw-map.is-paused *::before, .fw-map.is-paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .fw-map *, .fw-map *::before, .fw-map *::after { transition: none !important; animation: none !important; }
 }
 
 /* How we build: an epic's waves. Solid boxes run in parallel; amber holds for the maintainer. */

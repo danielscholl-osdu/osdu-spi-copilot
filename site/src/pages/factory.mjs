@@ -5,12 +5,13 @@ import { e } from '../ui/html.mjs';
 import { icon } from '../ui/icons.mjs';
 import * as walk from '../ui/walkthrough.mjs';
 import * as land from '../ui/land.mjs';
+import * as flow from '../ui/factory-flow.mjs';
 
 export const page = {
   slug: 'factory',
   title: 'How we build',
   description: 'Follow one change through SPI Watch, from an approved plan to independent review, integration and a human check in the Copilot app.',
-  demos: ['walkthrough', 'land'],
+  demos: ['factory-flow', 'walkthrough', 'land'],
 };
 
 const SOURCE = `${REPO}/blob/main`;
@@ -53,6 +54,14 @@ const LAYERS = [
   ['L6', 'By hand', 'Real pixels, /clear and switching, how Send reads in chat', 'At checkpoints and app upgrades'],
 ];
 
+// The factory map's sample beads take their seats from the same table as the team section.
+const BEAD_SEATS = { A: 'logic', B: 'high', C: 'logic', D: 'rendered', E: 'logic' };
+function flowCast({ seats, models }) {
+  const label = ({ model }) => models[model].label;
+  const beads = Object.fromEntries(Object.entries(BEAD_SEATS).map(([id, row]) => [id, { build: label(seats[row].builder), review: seats[row].reviewers.map(label) }]));
+  return { beads, roles: { spike: [label(seats.spike.builder)], council: seats.council.reviewers.map(label) } };
+}
+
 function heading(number, label, title) {
   return `<div class="d-flex col gap-8">
 <div class="mono fs-13 upper ls-06 c-teal-deep">${number} · ${label}</div>
@@ -68,21 +77,16 @@ export function body({ seats: config }) {
   const { seats, models } = config;
   const task = { builder: models[seats.logic.builder.model].label, reviewer: models[seats.logic.reviewers[0].model].label };
   const choices = Object.entries(models).map(([id, { label, vendor }]) => ({ id, label, provider: PROVIDER[vendor] }));
+  const cast = flowCast(config);
   return `<section id="methodology" class="hero-band">
 <div class="fw-section">
 <div class="mono fs-13 c-copilot-deep upper ls-06">01 · Inside the software factory</div>
 <h1 class="m-0 fs-50 lh-1_08 ls-n02">How we build SPI Watch</h1>
 <p class="fw-lead">One maintainer approves a plan and judges the result in GitHub Copilot. Between those decisions, agents build and independently review each small change.</p>
 
-<figure class="m-0">
-<ol class="fw-flow m-0 p-0" aria-label="From the Copilot app to the main branch">
-<li><b>${icon('sparkle', 16)} Copilot Project</b>The orchestrator turns the <a href="planning.html">approved plan</a> into tasks and decides which can start.</li>
-<li><b>${icon('terminal', 16)} Windows runner</b>A coding session carries out the named jobs on the maintainer’s machine while the maintainer is present.</li>
-<li><b>${icon('code', 16)} Copilot CLI</b>A builder makes the change. A reviewer from another provider tests it in a separate copy of the code.</li>
-<li><b>${icon('fork', 16)} Integration</b>The runner checks the evidence before moving the change to the shared branch, <code>main</code>. We call that landing.</li>
-</ol>
-<figcaption class="fw-memory">${icon('database', 18)} <span>Each task has a record called a <b>bead</b>. It keeps the scope, evidence, decisions and commit history across sessions.</span></figcaption>
-</figure>
+<div class="mono fs-13 c-muted">Illustration · planned workflow · sample beads</div>
+<figure class="fw-map" data-ui="factory-flow" data-props="${e(JSON.stringify(cast))}">${flow.render(flow.initial, cast)}</figure>
+<p class="fw-memory m-0">${icon('database', 18)} <span>Each lettered dot is a <b>bead</b>: one task with a record that keeps its scope, evidence, decisions and commit history across sessions.</span></p>
 <p class="fw-bootstrap"><b>Today</b> the runner follows a written checklist. Before continuous integration (CI) is available, only specifically approved Markdown can land through the factory. <b>Planned in Slice 0</b> are automated dispatch, GitHub Actions checks and a landing script. <a href="${SOURCE}/AGENTS.md">This site has its own publishing rule.</a></p>
 </div>
 </section>
