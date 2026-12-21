@@ -104,7 +104,7 @@ Development pins recorded 6 December 2026. Process observations updated 11 Decem
 | SDK protocol | 4 at last bundle inspection. Pending verification on the Windows build used for the workspace | `copilot-sdk/sdkProtocolVersion.d.ts` |
 | Canvas webview | WebView2 (Edge) on Windows; WebKit (Tauri) on macOS. Engine versions not yet recorded | research.md §1; slice 3 records them |
 
-Before accepting the workspace pin and on each app update, read `copilot-sdk/cliVersion.d.ts` and `copilot-sdk/sdkProtocolVersion.d.ts` from the target Windows app. Record the app, runtime, protocol and embedded Node together. Re-run L4 and the L6 sheet when the harness is available. A protocol change blocks landing until the development pin matches.
+Before accepting the workspace pin and on each app update, read `copilot-sdk/cliVersion.d.ts` and `copilot-sdk/sdkProtocolVersion.d.ts` from the target app on the factory machine. Record the app, runtime, protocol and embedded Node together. Re-run L4 and the L6 sheet when the harness is available. A protocol change blocks landing until the development pin matches.
 
 **SDK.**
 
@@ -194,14 +194,14 @@ Work moves through a small, bead-driven workflow scaled to a one-machine experim
 
 - **Beads.** We track work in a private bead database (`bd`), kept completely separate from this public code repository. Nothing from the bead database (or its contents) is ever committed here.
 - **One epic per slice.** Each slice below is tracked as a single epic and broken down into implementation beads only when that slice starts.
-- **Flow.** Breakdown → attacked by a two-vendor council → maintainer approval once per epic → builders (pinned Copilot models) in isolated worktrees → independent review by another vendor (`risk:high`: two seats from two vendors) → `scripts/land`. Landing happens on the Windows machine where the Copilot desktop app runs.
-- **Host questions and checkpoints.** Unverified host questions become probe beads in the slice that needs the answer. Their in-app runs happen at a `decision` checkpoint bead that blocks the next wave and checks the stop rule ([architecture §13](architecture.md#13-goal-1-scenarios-and-stop-rule)). Checkpoints run on the Windows machine where landing happens, and every findings row records the OS and app version; macOS parity is a follow-up.
+- **Flow.** Breakdown → attacked by a two-vendor council → maintainer approval once per epic → builders (pinned Copilot models) in isolated worktrees → independent review by another vendor (`risk:high`: two seats from two vendors) → `scripts/land`. Landing happens on the factory machine in use, Windows or macOS (`.agents/orchestration/README.md`).
+- **Host questions and checkpoints.** Unverified host questions become probe beads in the slice that needs the answer. Their in-app runs happen at a `decision` checkpoint bead that blocks the next wave and checks the stop rule ([architecture §13](architecture.md#13-goal-1-scenarios-and-stop-rule)). Checkpoints run on the factory machine in use, and every findings row records the OS and app version. A result from one system is not evidence for the other: the process findings F26–F31 are Windows only, so the first checkpoint on macOS measures them again.
 - **Spikes.** Probes that only produce an answer are non-landing `spike` beads: they push a branch, record the finding, and never land.
 
 | Host question (architecture §14) | Answered in |
 |---|---|
 | `/clear`, conversation switch, concurrent processes and interruption of a `gh` read (Q4) | Slice 0 process checkpoint complete on Windows. The job was a stand-in with real allowlisted reads. See [F26–F30](findings.md) |
-| Can a reopened conversation resume its own unfinished sweep without another process (Q13)? | Slice 2 in the Windows app, separately from the off-host collector run |
+| Can a reopened conversation resume its own unfinished sweep without another process (Q13)? | Slice 2 in the Copilot app, separately from the off-host collector run |
 | How does a populated pane handle theme, width and reload (Q12)? | Empty shell in slice 0, representative fixture in slice 3, actual rail and Inbox in slice 4 |
 | `defer` in `extension.json`; tool-definition token cost | Slice 0, spike beads, run at the slice 0 checkpoint |
 | How each Send variant appears and whether the model uses the evidence | Slice 0, a handoff spike that sends all three variants with a fixed synthetic payload from the empty canvas, run at the slice 0 checkpoint; slice 6 builds the variant kept and confirms it on a live reading |
@@ -227,7 +227,7 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 
 ### What the checkpoints exercise
 
-- **Slice 2, lone recovery (Q13).** Use a single conversation and verify from process observations that no other extension process is alive. Open tabs alone do not establish this (F31). In the Windows app start a consented read, wait for an area checkpoint, clear the conversation during the next area and reopen the canvas before the 15-minute cutoff. Confirm the old process exited and no helper or second conversation resumed the job. Observe the replacement acquire the expired lease, revalidate the account, reuse the same sweep ID and saved areas, and publish exactly once. Record takeover latency and rework. If another process intervenes, Q13 remains open. An off-host kill test alone cannot settle it.
+- **Slice 2, lone recovery (Q13).** Use a single conversation and verify from process observations that no other extension process is alive. Open tabs alone do not establish this (F31). In the Copilot app start a consented read, wait for an area checkpoint, clear the conversation during the next area and reopen the canvas before the 15-minute cutoff. Confirm the old process exited and no helper or second conversation resumed the job. Observe the replacement acquire the expired lease, revalidate the account, reuse the same sweep ID and saved areas, and publish exactly once. Record takeover latency and rework. If another process intervenes, Q13 remains open. An off-host kill test alone cannot settle it.
 - **Slices 3 and 4, real pane (Q12).** Render a test-only populated fixture through the host shell before building the production Inbox. Include a stack, a long name, one unread source, a source time and a focusable action. Check light, dark, live theme change, keyboard focus, reload and the narrowest measured pane. Record the actual width, engine and any clipping. Repeat with the implemented rail, Sources and live Inbox in slice 4. Keep L3 coverage at 360 px, 372 px, full screen and 200% zoom.
 - **Slices 4, 6 and 7, morning check.** Follow the [paired comparison](architecture.md#13-goal-1-scenarios-and-stop-rule). Record time and correctness for S1, evidence use for S2 and the gap for S5. Keep test fixtures separate from live results. Report both paths in slice 10 even if the manual workflow wins.
 
@@ -235,7 +235,7 @@ Each slice is an epic. It ends with a demonstration, green tests at the named la
 
 | When | What | Where |
 |---|---|---|
-| Every push to `bead/**` and `land/**` | L0, L1, L2, L3 functional and axe | `windows-latest` |
+| Every push to `bead/**`, `land/**` and `main` | L0, L1, L2, L3 functional and axe | `windows-latest` |
 
 **Before requiring `check` on `main`.** The repository is public. Prove that a site-only candidate can earn the same required status before publication. One proposal is to run the existing `land/**` workflow on a dedicated `land/site-<sha>` ref, with the site build included, and verify that the exact candidate can then fast-forward `main`. Test a failing build and a moved base too. Keep Pages deployment on `main` only. This is a rehearsal plan for [the protection prerequisite](sdlc.md#branch-protection-and-ci-load), pending maintainer review. It changes no settings or authority.
 

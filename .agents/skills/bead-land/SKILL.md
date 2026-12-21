@@ -10,19 +10,19 @@ description: Land a reviewed SPI Watch bead on main with scripts/land. Use when 
 ```powershell
 $env:BD_NO_REMOTE_ADOPT = '1'
 bd sync
-node scripts\land.mjs --wait <id>     # tracked command, 30-minute timeout; stay with it
+node scripts/land.mjs --wait <id>     # tracked command, 30-minute timeout; stay with it
 bd sync
 ```
 
-Land from the Windows machine only, from the main checkout (`node scripts\land.mjs`), so the copy on `main` runs: the lock and the `main-broken` check read this machine's state.
+Land from the factory machine in use only (`orchestration/README.md`, "The factory machine"), from the main checkout (`node scripts/land.mjs`), so the copy on `main` runs: the lock and the `main-broken` check read this machine's state.
 
 It:
 
 1. refuses if a `main-broken` bead is open in any non-closed status, unless this bead is its fix;
 2. takes the land lock (`.git/spiwatch-land.lock`, holding its process id; `--wait` queues instead of refusing; a lock whose process is gone is taken over);
 3. fetches, rebases the bead in its own worktree (`.worktrees/<id>`), runs `scripts/check --static` (lint, typecheck, headers, source scans);
-4. checks the review against `.agents/seats.json` read from `origin/main`: every vendor derived from model ids, never from text on the bead; bead state read fresh after taking the lock and syncing; files enumerated with `--no-renames -z` as raw UTF-8 paths, source and destination; `review.model` (and, for `risk:high`, a diff touching `highPaths` or a diff touching process-governing Markdown, `review2.model`, on the exemption path too) from a vendor other than every model in `build.model`, the two seats different from each other; each seat's own `verdict=pass` at its `head`; no model in `never`, no `unknown`, and `build.model` not empty; the head before the rebase equal to every seat's `head`, **and** either the rebase changed nothing or no file the bead touches changed on `main` since its base; `review:exempt` only with a Markdown-only diff outside `highPaths`;
-5. waits for the designated `check.yml` push run, with its required `check` job, green on the exact commit (an older green run never masks a newer failure, another workflow never counts): reuses the branch run when the rebase changed nothing, otherwise pushes `land/<id>--<short sha>` and waits, rerunning failed jobs once;
+4. checks the review against `.agents/seats.json` read from `origin/main`: every vendor derived from model ids, never from text on the bead; bead state read fresh after taking the lock and syncing; files enumerated with `--no-renames -z` as raw UTF-8 paths, source and destination; `review.model` (and, for `risk:high`, a diff touching `highPaths` or a diff touching process-governing Markdown, `review2.model`, on the exemption path too) from a vendor other than every model in `build.model`, the two seats different from each other; each seat's own `verdict=pass` at its `head`; no model in `never`, no `unknown`, and `build.model` not empty; `council.head` recorded when the diff touches process-governing Markdown; the head before the rebase equal to every seat's `head`, **and** either the rebase changed nothing or no file the bead touches changed on `main` since its base; `review:exempt` only with a Markdown-only diff outside `highPaths`;
+5. waits for the designated `check.yml` push run on the bead's own `bead/` or `land/` branch, with its required `check` job, green on the exact commit (the newest such run decides: an older green run never masks a newer failure, another workflow never counts): reuses the branch run when the rebase changed nothing, otherwise pushes `land/<id>--<short sha>` and waits, rerunning failed jobs once;
 6. records `land.target`, fetches a last time and compares heads, then checks again for `main-broken`, fast-forwards `main`, pushes, sets `land.sha`, deletes its `land/` branches, closes the bead "Landed <sha>". A rerun after a crash finds `origin/main` at `land.target` and only finishes the bead;
 7. removes `.worktrees/<id>` and its reviewer copies once `git status --ignored` shows only rebuildable output, and deletes `bead/<id>`.
 
@@ -35,7 +35,7 @@ Only while `scripts/land` does not exist (slice 0, ruling 2). It mirrors the scr
 Who and how:
 
 - The orchestrator names one factory runner, pinned to one model, to land. Nobody else lands. The runner records which checks it ran on the bead, and no verdict or model beyond `README.md` (orchestration), "Bootstrap exception".
-- One landing is one tracked PowerShell 7 invocation, run as a single script (`pwsh -NoProfile -File <scratch>\land-<id>.ps1`), never pasted line by line: a failed line must stop everything after it. The invocation holds the land lock for the whole landing, so it is not split across invocations.
+- One landing is one tracked PowerShell 7 invocation, run as a single script (`pwsh -NoProfile -File <scratch>/land-<id>.ps1`), never pasted line by line: a failed line must stop everything after it. The invocation holds the land lock for the whole landing, so it is not split across invocations.
 - Land one bead at a time. The lock below enforces it. The file is the same `.git/spiwatch-land.lock` that `scripts/land` will take, so a hand landing and the script cannot overlap.
 
 Before you run it, read `bd show <id>` and `.agents/seats.json` from `origin/main`, and write on the bead which of the gates below you expect to hold. That note is a plan, not evidence: the script reads the bead again under the lock, after `bd sync`, and decides only from that fresh state.
@@ -44,7 +44,8 @@ Gates, all checked by the script from fresh state; each is a stop if it does not
 
 - The bead is `stage:ready`, has no `land.sha` (a landed target is final), and its `land.target` is either unset or exactly `$sha`. Another value is a different landing: supersede it as below, or stop and tell the orchestrator.
 - The files are enumerated rename-safely, source **and** destination (`git diff --name-only --no-renames -z`), as raw NUL-delimited paths decoded strictly as UTF-8, so neither a rename nor Git's default quoting of non-ASCII paths (`core.quotePath`) can hide a non-Markdown, process-governing or `highPaths` path. A listing that fails, is not NUL-terminated, holds an empty path or is not valid UTF-8 throws.
-- Required passes at exactly `$sha`: `review` always, except for a valid exemption; `review` **and** `review2` when the diff touches process-governing Markdown (`AGENTS.md`, `docs/sdlc.md`, `.agents/**`) or `highPaths`, or the bead is `risk:high`, on the ordinary and the exemption path alike. Each seat: `verdict=pass`, `head=$sha`, a model in `seats.json` `models` and not in `never`, whose vendor differs from the vendor of every model in `build.model` and from the other seat's. `build.model` is not empty (builder provenance that cannot be verified from runtime evidence blocks landing).
+- Required passes at exactly `$sha`: `review` always, except for a valid exemption; `review` **and** `review2` when the diff touches process-governing Markdown (`AGENTS.md`, `CLAUDE.md`, `docs/sdlc.md`, `.agents/**`) or `highPaths`, or the bead is `risk:high`, on the ordinary and the exemption path alike. Each seat: `verdict=pass`, `head=$sha`, a model in `seats.json` `models` and not in `never`, whose vendor differs from the vendor of every model in `build.model` and from the other seat's. `build.model` is not empty (builder provenance that cannot be verified from runtime evidence blocks landing).
+- A diff touching process-governing Markdown has `council.head`: the full SHA the council last read, recorded with its synthesis. It shows a council ran, not that anything passed; the two passes at `$sha` cover what changed after it.
 - `review:exempt` is valid only with the maintainer's approval of that exact head recorded as `exempt.head=$sha`, and a Markdown-only diff outside `highPaths`. It removes the single review only from Markdown that governs nothing; it never removes the council's two passes from process-governing Markdown, and it says nothing about CI.
 - CI, below: the designated run, or the named pre-CI allowance. Both are separate from review exemption.
 
@@ -165,7 +166,7 @@ try {
   if ($resume -and $target -ne $sha) { throw 'origin/main is at this SHA but land.target is not: stop' }
   if ($localMain -ne $originMain -and -not $resume) { throw 'local main is not at origin/main' }
 
-  $candidate = Join-Path $main ".worktrees\$id"
+  $candidate = Join-Path $main ".worktrees/$id"
   if ((Run git -C $candidate rev-parse HEAD) -ne $sha) { throw 'candidate worktree is not at the reviewed SHA' }
   if (Run git -C $candidate status --porcelain) { throw 'candidate worktree is not clean' }
 
@@ -179,7 +180,8 @@ try {
     if (-not $files) { throw 'empty diff' }
     $seats = (Run git show origin/main:.agents/seats.json) -join "`n" | ConvertFrom-Json
     $high = @($files | Where-Object { $f = $_; @($seats.highPaths.paths | Where-Object { $f -like $_.Replace('**', '*') }).Count })
-    $process = @($files | Where-Object { $_ -eq 'AGENTS.md' -or $_ -eq 'docs/sdlc.md' -or $_ -like '.agents/*' })
+    $process = @($files | Where-Object { $_ -in 'AGENTS.md', 'CLAUDE.md', 'docs/sdlc.md' -or $_ -like '.agents/*' })
+    if ($process -and (Meta $bead 'council.head') -notmatch '^[0-9a-f]{40}$') { throw 'governing Markdown without a recorded council (council.head)' }
     $markdownOnly = -not @($files | Where-Object { $_ -notlike '*.md' }).Count
     $exempt = 'review:exempt' -in $labels
     if ($exempt) {
@@ -286,6 +288,6 @@ Bootstrap hand landing: every refusal throws before the push or leaves `origin/m
 | CI did not finish | Run it again; it picks up the same run |
 | uncommitted changes | Commit or discard. Never land a dirty tree |
 | moved while checks ran | Something committed during the checks. Make sure the work is finished, run it again |
-| the push failed | `scripts/land` fast-forwards local `main` before it pushes, so the commit is on local `main` only; the bead stays open. Fix the remote, rerun `node scripts\land.mjs <id>`. Don't push by hand |
+| the push failed | `scripts/land` fast-forwards local `main` before it pushes, so the commit is on local `main` only; the bead stays open. Fix the remote, rerun `node scripts/land.mjs <id>`. Don't push by hand |
 
 After landing, `bd ready --parent <epic>` and say which beads this one released.

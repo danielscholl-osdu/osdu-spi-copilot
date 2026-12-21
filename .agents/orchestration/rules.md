@@ -27,6 +27,7 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 - Give `bd` commands a two-minute wait threshold: it is a non-terminating progress threshold, not a kill timer. A sync makes the others wait silently, so await the original `bd sync` process's real exit, and never kill or blindly retry a sync that may be publishing. Exit 0 is published; exit 3 is a lost race, run it again; exit 2 (conflict) or 4 (stuck working set): stop and tell the orchestrator.
 - Never run `bd dolt push --force`, and never add, change or remove the Dolt remote.
 - In PowerShell, run `$env:BD_NO_REMOTE_ADOPT = '1'` in every shell that runs `bd`. Without a Dolt remote, `bd sync` adopts the git origin, which is this public repository. A second machine is set up only as `docs/sdlc.md` section 3 says.
+- `bd prime` prints generic advice, in some harnesses at every session start. Where it differs, these rules win: a build bead is closed only by its landing, never by its builder at the end of a session.
 - Use a worker name of your own on every write: your model plus four hex characters (`sol-7f3a`), as `--actor`.
 - Put code, `$`, backticks or quotes in a note or comment only through a single-quoted here-string (`@'` and `'@` on lines of their own) passed as the one argument, never an interpolated double-quoted string.
 
@@ -38,23 +39,23 @@ Builders, reviewers, council seats and orchestrators all follow these. A brief c
 
 ## Checks and load
 
-`scripts/<name>` in these docs means `node scripts\<name>.mjs` (also `pnpm <name>`); in an executable PowerShell example it is written that way. `scripts/land` and `scripts/seat` run from the main checkout, so they run the copy on `main`, never a branch's.
+`scripts/<name>` in these docs means `node scripts/<name>.mjs` (also `pnpm <name>`); in an executable PowerShell example it is written that way. `scripts/land` and `scripts/seat` run from the main checkout, so they run the copy on `main`, never a branch's.
 
-This is one Windows machine shared by up to four agents and the Copilot app.
+One machine, Windows or macOS, is shared by up to four agents and the Copilot app.
 
 - **Bootstrap, before `spiwatch-27d.3`.** There is no package manifest, `scripts/check` or CI yet. A Markdown-only builder or reviewer skips `pnpm install`, `pnpm build` and the tests, says so in its evidence, and writes `CI: not yet enabled`: it never invents a run id or a check result. Only a named Markdown-only bead with the maintainer's pre-CI allowance for its exact head (`preci.head`, `.agents/skills/bead-land/SKILL.md`), and the non-landing spike, may land or run without CI; the allowance is not `review:exempt` and waives no review. `spiwatch-27d.3` itself and everything after it follow the lines below: `spiwatch-27d.3` supplies `.github/workflows/check.yml` and `scripts/check.mjs`, runs its own candidate's privacy and static checks before any branch push, and hands off its real exact-SHA run id, never `CI: not yet enabled`.
-- A builder runs `node scripts\check.mjs --quick` (lint, typecheck, license headers, the tests the diff reaches). Give it a ten-minute timeout. It pushes its branch; CI runs the full check.
+- A builder runs `node scripts/check.mjs --quick` (lint, typecheck, license headers, the tests the diff reaches). Give it a ten-minute timeout. It pushes its branch; CI runs the full check.
 - A reviewer runs only the bead's own test files and its probes (`pnpm vitest run <path>`, after `pnpm build`), and pushes nothing.
-- Nobody runs the full `scripts/check` locally. CI on Windows runs it on every `bead/**` and `land/**` push, and `scripts/land` lands only a commit CI passed.
+- Nobody runs the full `scripts/check` locally. CI on Windows runs it on every `bead/**`, `land/**` and `main` push, and `scripts/land` lands only a commit CI passed.
 - A test outside your diff that fails on a timeout is load: rerun that file alone and report both results. Never rerun everything for it.
 - Never end your turn while a command you need is still running.
 
-## This machine
+## The factory machine
 
-- Windows 11; shells are PowerShell 7 and Git Bash. Seats and the runner use PowerShell 7, so commands in these docs avoid `$(...)`, `\` line ends and `| grep` (one line, or a backtick line end). Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell in product scripts.
-- Node 24 or later (this machine has 26). The Copilot app embeds Node 24, so product code uses only Node 24 APIs and CI runs Node 24. Also pnpm, and `core.autocrlf false` in every worktree.
-- This machine's global npm config points at a corporate package proxy. The repository's `.npmrc` pins the public registry; never install with another registry or commit a lockfile that names one. The privacy scan fails on it.
-- A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile && pnpm build` before anything else, except for Markdown-only bootstrap work as above, where there is nothing to install or build.
+- Windows 11 or macOS (`orchestration/README.md`, "The factory machine"). Seats and the runner use PowerShell 7 (`pwsh`) on both, so commands in these docs avoid `$(...)`, `\` line ends and `| grep` (one line, or a backtick line end). Scripts in `scripts/` run under Node (`node scripts/<name>.mjs`) or PowerShell; don't assume a POSIX shell or a Windows one in product scripts. Write paths with forward slashes: PowerShell on macOS hands a backslash to a program unchanged.
+- Node 24 or later (a newer local version is fine). The Copilot app embeds Node 24, so product code uses only Node 24 APIs and CI runs Node 24. Also pnpm, and `core.autocrlf false` in every worktree.
+- A machine's global npm config may point at a corporate package proxy. The repository's `.npmrc` pins the public registry; never install with another registry or commit a lockfile that names one. The privacy scan fails on it.
+- A fresh worktree has no `node_modules` and no built packages: `pnpm install --frozen-lockfile --ignore-scripts && pnpm build` before anything else, except for Markdown-only bootstrap work as above, where there is nothing to install or build.
 - The Copilot app and its extensions run here too. Never install, reload or uninstall an extension under `~/.copilot/extensions/` unless your bead says so; the maintainer may be using the app.
 - Every `copilot` session, seats included, loads the user's MCP servers, plugins and `~/.copilot/extensions/*`, and no flag skips extensions. Seats disable computer-use and browser-use; private-data servers stay disabled in the maintainer's settings.
 

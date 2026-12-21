@@ -111,7 +111,7 @@ Layer names: `docs/development-plan.md` §2. What to test: `rules.md`, "What to 
 
 ## 5. CI
 
-The planned verification workflow, `.github/workflows/check.yml`, runs on push to `bead/**` and `land/**`, on `windows-latest` (development-plan §6).
+The planned verification workflow, `.github/workflows/check.yml`, runs on push to `bead/**`, `land/**` and `main`, on `windows-latest` (development-plan §6). The `main` run detects a red `main`; landing never counts it as a bead's run.
 
 | Job | Needs | Runs |
 |---|---|---|
@@ -138,7 +138,7 @@ Every workflow file:
 - `permissions: contents: read` at the top level; a job widens only what it needs.
 - `actions/checkout` with `persist-credentials: false`.
 - `pnpm install --frozen-lockfile --ignore-scripts`.
-- `concurrency` per ref: cancel in progress on `bead/**`; never on `land/**`, where landing waits on that exact SHA.
+- `concurrency` per ref: cancel in progress on `bead/**`; never on `land/**`, where landing waits on that exact SHA, or on `main`.
 - Exit codes separate "the change is wrong" from "the checker broke", and the job summary says which.
 - Untrusted values reach `run:` through `env:`, never through `${{ }}` inside the script.
 - No secrets in `check.yml`. A job that needs one is a separate workflow with its own review.

@@ -25,14 +25,14 @@ bd update <id> --claim --actor <worker>
 bd sync
 ```
 
-Stop if the claim fails. Don't write `build.base`: the runner or `scripts/seat` records the full SHA your worktree was cut from when it makes the worktree, and nobody rewrites it after a rebase. Don't write `build.model`: the runner or `scripts/seat` records the model the runtime reported (the usage file's `modelMetrics` keys), never one inferred from a brief, and appends a second model when an alternate commits in a fix round. It is provenance for every commit kept on the branch: nobody clears it as stale reviewer state, and a builder session whose model cannot be verified from runtime evidence blocks advancement to review. `scripts/land` derives every vendor from `.agents/seats.json`.
+The claim is yours to make: the runner leaves the bead unclaimed. Stop if the claim fails. Don't write `build.base`: the runner or `scripts/seat` records the full SHA your worktree was cut from when it makes the worktree, and nobody rewrites it after a rebase. Don't write `build.model`: the runner or `scripts/seat` records the model the runtime reported (the usage file's `modelMetrics` keys), never one inferred from a brief, and appends a second model when an alternate commits in a fix round. It is provenance for every commit kept on the branch: nobody clears it as stale reviewer state, and a builder session whose model cannot be verified from runtime evidence blocks advancement to review. `scripts/land` derives every vendor from `.agents/seats.json`.
 
 ## 2. Worktree
 
 `scripts/seat` or the orchestrator usually made it already, and recorded `build.base`. If not, resolve the base to a full SHA once (`git rev-parse <base>`), cut the worktree from that SHA, and give the orchestrator the same SHA in your handoff, so `build.base` is recorded before a reviewer is sent. From the main checkout:
 
 ```powershell
-git worktree add --no-track -b bead/<id> .worktrees\<id> <base the brief names, else main>
+git worktree add --no-track -b bead/<id> .worktrees/<id> <base the brief names, else main>
 ```
 
 `--no-track` keeps the branch from tracking `main`, so a bare `git push` can never aim at it.
@@ -43,7 +43,7 @@ In the worktree:
 git status -sb                  # clean, on bead/<id>
 git log --oneline <base>..HEAD  # nothing yet, unless this is a fix round
 git config core.autocrlf false
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm build
 ```
 
@@ -71,7 +71,7 @@ Never edit files in the main checkout.
 
 ## 4. Check, push and write evidence
 
-Run this as one script (`pwsh -NoProfile -File <scratch>\push-<id>.ps1`, or one `& { ... }` block), never as separate pasted lines: a failed line must stop everything after it, above all the push.
+Run this as one script (`pwsh -NoProfile -File <scratch>/push-<id>.ps1`, or one `& { ... }` block), never as separate pasted lines: a failed line must stop everything after it, above all the push.
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -85,7 +85,7 @@ $id = '<id>'
 $base = 'origin/main'                                  # rebase base: or the dependent head your brief names
 Run git fetch origin
 Run git rebase $base
-Run node scripts\check.mjs --quick                     # ten-minute timeout; spiwatch-27d.3 runs its own candidate's copy; only a bead with the pre-CI allowance omits this line
+Run node scripts/check.mjs --quick                     # ten-minute timeout; spiwatch-27d.3 runs its own candidate's copy; only a bead with the pre-CI allowance omits this line
 $head = Run git rev-parse HEAD
 # Everything not yet on main is unpublished, a dependent base's commits included: scan from fetched origin/main.
 $hits = Run git log "origin/main..$head" -i --grep='co-authored-by' --grep='generated with' --format=%h

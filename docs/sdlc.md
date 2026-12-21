@@ -55,7 +55,7 @@ A **bead** is one self-contained behavior that a single reviewer can hold in the
 | **Description** | Scope, explicit non-goals, owned files/packages, and landing order with neighboring beads |
 | **Acceptance** | Concrete lines the builder proves and the reviewer verifies, including the case where the code cannot prove something |
 | **Labels** | Risk tier (`risk:std` or `risk:high`), seat gate (`gate:logic` or `gate:rendered`; default logic), one active `stage:*` label while in flight, and `review:exempt` for maintainer-approved Markdown (which waives review only when the diff stays outside process-governing files and `highPaths`) |
-| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), the commit the worktree was cut from (`build.base`, a full SHA, never rewritten), reviewer verdicts (`pass`, `revise` or `ruling`) and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), landed commit (`land.sha`), and on an epic its plain summary for the board (`epic.summary`) |
+| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), the commit the worktree was cut from (`build.base`, a full SHA, never rewritten), reviewer verdicts (`pass`, `revise` or `ruling`) and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), the commit a council last read on process-governing Markdown (`council.head`), landed commit (`land.sha`), and on an epic its plain summary for the board (`epic.summary`) |
 | **Notes** | Builder handoff: worktree path, head SHA, CI run ID, and line-by-line acceptance evidence |
 | **Comments** | Verdicts, orchestrator rulings and syntheses, maintainer decisions, and one audit line per worker |
 
@@ -70,9 +70,9 @@ A **bead** is one self-contained behavior that a single reviewer can hold in the
 
 ### Private backlog boundary and second-machine setup
 
-This code repository is public, while the bead backlog is private. The bead database (`bd`) is synced to a separate private repository on authorized maintainer machines and is never committed to this public repository; the private remote URL and backlog contents are kept out of this documentation. All landings run from the Windows machine where the Copilot desktop app is installed.
+This code repository is public, while the bead backlog is private. The bead database (`bd`) is synced to a separate private repository on authorized maintainer machines and is never committed to this public repository; the private remote URL and backlog contents are kept out of this documentation. The factory runs from one authorized machine at a time, Windows or macOS, with the Copilot desktop app installed (`.agents/orchestration/README.md`, "The factory machine").
 
-To connect a second authorized machine to the private bead database (using the same `bd` version):
+To connect a second authorized machine to the private bead database (using the same `bd` version, checked on both before either syncs):
 
 1. In the main checkout, create the git-ignored `.beads/config.yaml` with `sync.remote` copied from the first machine (`<private-beads-remote>`).
 2. Run `$env:BD_NO_REMOTE_ADOPT = '1'; bd bootstrap` to clone from that configured remote, then verify an existing epic with `bd show <epic-id>` before making any write.
@@ -85,9 +85,9 @@ These tiers govern factory work. Site-only commits (`AGENTS.md`, rule 1) are out
 | Tier | Applies to | Review required |
 |---|---|---|
 | **`risk:std`** | Everything else (ordinary product code, tests, configs, and any file not covered below) | One reviewer from a different vendor than every builder. One review round; if fixes are needed, the same reviewer checks only the fix diff. |
-| **`risk:high`** | Exec allowlist and credentials; SQLite store, leases, checkpoints, and draft durability; Send and Copilot session-boundary code; loopback authorization; diagnostics exposure; `scripts/land`, `scripts/seat`, `scripts/check`, `.github/`, and `.agents/seats.json` | Two reviewers from two different vendors, both different from every builder, reviewing the same head SHA in parallel. One orchestrator synthesis comment, one fix round, and both seats recheck the fix diff. The synthesis names the fallback cut if recheck fails. |
+| **`risk:high`** | Exec allowlist and credentials; SQLite store, leases, checkpoints, and draft durability; Send and Copilot session-boundary code; loopback authorization; diagnostics exposure; `scripts/land`, `scripts/seat`, `scripts/check`, `.github/`, and `.agents/seats.json` | Two reviewers from two different vendors, both different from every builder, reviewing the same head SHA in parallel. One orchestrator synthesis comment, one fix round, and both seats recheck the fix diff. The synthesis names the fallback cut if recheck fails; the cut lands only with both seats' passes at its own head. |
 | **`review:exempt`** | Maintainer-approved Markdown only (with approval recorded for the exact head SHA as `exempt.head`) that does not govern the process | None; landing verifies the diff is Markdown-only, matches the approved head SHA, and stays outside `highPaths`. |
-| **Process-governing Markdown** | `AGENTS.md`, `docs/sdlc.md`, `.agents/**` (review, landing, authority, and recording rules) | A cross-vendor council attacks the change before landing, and two reviewers from two different vendors (both other than every builder's) each record a pass on the exact head SHA. `review:exempt` never bypasses this, and no tier above is reduced. Renamed files are checked at both paths. |
+| **Process-governing Markdown** | `AGENTS.md`, `CLAUDE.md` (it loads `AGENTS.md`), `docs/sdlc.md`, `.agents/**` (review, landing, authority, and recording rules) | A cross-vendor council attacks the change before landing (the commit it last read is recorded as `council.head`), and two reviewers from two different vendors (both other than every builder's) each record a pass on the exact head SHA. `review:exempt` never bypasses this, and no tier above is reduced. Renamed files are checked at both paths. |
 
 Only wrong behavior against acceptance, a broken gate, or red CI blocks a pass. Everything else goes to the epic's `sweep` bead. After round 1, only a genuine blocker buys another cycle.
 
@@ -114,9 +114,9 @@ The required review tier follows the actual diff, not just the bead label: `scri
 
 ### Branch protection and CI load
 
-Once the repository is public and CI exists, a GitHub ruleset on `main` will require the `check` status and block force pushes and deletion with no maintainer bypass (since agents share the maintainer's account, a maintainer bypass would be an agent bypass). Site-only commits (`AGENTS.md`, rule 1) need no `check` until then; enable the ruleset only once CI runs `check` on a site-only commit before it reaches `main`. Until that ruleset is enabled, `scripts/land` (and bootstrap hand landing before it) is the only guard for factory work.
+A GitHub ruleset on `main` blocks force pushes and deletion, with no maintainer bypass (since agents share the maintainer's account, a maintainer bypass would be an agent bypass). Secret scanning with push protection is on, and the default Actions token is read-only. A ruleset that also requires the `check` status waits until CI runs `check` on a site-only commit before it reaches `main`; site-only commits (`AGENTS.md`, rule 1) need no `check` until then. Until it is enabled, `scripts/land` (and bootstrap hand landing before it) is the only guard on what factory work may land.
 
-CI runs on Windows for every `bead/**` and `land/**` push. Builders run `node scripts/check.mjs --quick` locally, reviewers run only the bead's tests and probes, and nobody runs the full test suite locally. Moving full checks off the laptop avoids saturating the dev machine while keeping `main` green on every landing.
+CI runs on Windows for every `bead/**`, `land/**` and `main` push. The `main` run is how a red `main` is seen, and the only `check` a site-only commit gets; it never counts as a bead's designated run. Builders run `node scripts/check.mjs --quick` locally, reviewers run only the bead's tests and probes, and nobody runs the full test suite locally. Moving full checks off the laptop avoids saturating the dev machine while keeping `main` green on every landing.
 
 ## 6. Stop the line
 

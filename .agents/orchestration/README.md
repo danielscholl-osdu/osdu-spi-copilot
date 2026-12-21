@@ -17,6 +17,15 @@ In the Copilot app the orchestrator is a Project, which may only read the reposi
 
 The runner is pinned to one model and performs only the jobs its kickoff names. Its scope is frozen at kickoff: anything added later is a new job with its own kickoff. A more capable model is not greater authorization: it follows the same rules, checks and stops.
 
+## The factory machine
+
+Seats, the runner, landings and checkpoints run from one machine at a time, Windows or macOS. The land lock, the worktrees and `.seat/` are local to it, so two machines cannot see each other's work.
+
+- The machine in use is the epic's `factory.os` metadata: `windows` or `macos`, never a host name. Before a dispatch or a landing, check that it names the one you are on.
+- Change it only when no bead is in flight, no landing is running or awaiting recovery, every pushed branch is fetched, and `bd sync` has finished on the machine being left. Then set `factory.os`, run "Machine readiness" on the new one and dispatch.
+- The machine in use needs the same `bd` version as every other machine that syncs, PowerShell 7 and the Copilot app.
+- A host behaviour measured on one system is not evidence for the other. Every findings row and checkpoint step records the OS and app version.
+
 ## State lives on the beads
 
 A fresh orchestrator recovers everything from `bd`. Keep no private log.
@@ -67,12 +76,12 @@ Why these: in spi-code's month, MAI held up on logic and struggled with layout (
 
 Once per machine before the first dispatch, and again after an app or Copilot CLI update:
 
-- `node -v` is 24 or later; `pnpm -v`, `bd --version` and `copilot --version` answer.
+- `node -v` is 24 or later; `pnpm -v`, `pwsh --version`, `bd --version` and `copilot --version` answer.
 - For each model in `seats.json`, at each effort its seats give it, run the seat command (below) with a one-line prompt and `-C` a new scratch directory the job assigns, outside the repository.
 - Each run exits 0, and its usage file's `modelMetrics` key is the exact model id.
 - Each transcript's `session.mcp_servers_loaded` event shows only `github-mcp-server` connected.
 - Delete only the scratch directories you created.
-- Record the result as one line on the epic: date, CLI and Node versions, pass or what failed.
+- Record the result as one line on the epic: date, OS, CLI and Node versions, pass or what failed.
 
 ## Before dispatch
 
@@ -85,6 +94,8 @@ Once per machine before the first dispatch, and again after an app or Copilot CL
 
 - At most **4 agents at once**, the active runner included; a two-reviewer review counts as 2. A waiting `risk:high` review takes free slots before a new build. Hand off at most two `risk:high` beads together.
 - Independent seats (a review's two seats, beads that share no file) run in parallel inside that cap. Dependent work, and beads that edit the same file, are ordered and recorded on the beads before dispatch.
+- **The claim is the builder's.** The runner makes the worktree, writes `build.base` and adds `stage:build`; it never sets the status or the assignee. The builder's own `bd update --claim` moves the bead to `in_progress`, and is refused if anyone else did first.
+- **Scratch.** The runner makes one directory per seat, outside the repository, and the brief names it.
 - Builders get their own worktree, cut from the base the brief names: `.worktrees/<id>` on `bead/<id>`. That base is recorded once as `build.base`, the full 40-character SHA, when the worktree is made (`bd update <id> --actor <worker> --set-metadata build.base=<sha>`): the runner writes it until `scripts/seat` does. It is never rewritten after a rebase, so it is not the base a reviewer diffs against: that one is in the builder's evidence note. With the description and acceptance it makes a landed bead a task that can be run again from the same start.
 - Reviewers never work in the builder's worktree. Each gets a detached copy: `.worktrees/<id>--<model>` at the head under review.
 - A review, fix-only read, recheck and fix round are each a new agent session. Never reuse one.
@@ -93,17 +104,17 @@ Once per machine before the first dispatch, and again after an app or Copilot CL
 ### `scripts/seat`
 
 ```powershell
-node scripts\seat.mjs build  <id>                      # builder: worktree, brief, Copilot session
-node scripts\seat.mjs review <id>                      # every reviewer the tier needs, in parallel, each in its own copy
-node scripts\seat.mjs review <id> --since <reviewed>   # fix-only read (risk:std) or recheck (both risk:high seats)
-node scripts\seat.mjs fix    <id>                      # fix round in the bead's worktree, with your fix brief
+node scripts/seat.mjs build  <id>                      # builder: worktree, brief, Copilot session
+node scripts/seat.mjs review <id>                      # every reviewer the tier needs, in parallel, each in its own copy
+node scripts/seat.mjs review <id> --since <reviewed>   # fix-only read (risk:std) or recheck (both risk:high seats)
+node scripts/seat.mjs fix    <id>                      # fix round in the bead's worktree, with your fix brief
 ```
 
 Version 1 has only these. A council, an alternate builder and a model check are run by hand until a later bead adds them.
 
 The tier comes from the label or the diff, whichever is higher: a diff touching `highPaths` gets both seats, and so does process-governing Markdown ("Review rounds"). Before a reviewer starts, `scripts/seat` clears that reviewer seat's `verdict`, `head` and `model`, so a stale verdict can't survive a run that failed, timed out or left no usage file. It never clears `build.model`, which records every model that committed a retained commit.
 
-Two seats, however they were required, take the slots `review` and `review2`, for the first review and for every recheck; a bead that needs two under a `risk:std` label uses the `high` row's reviewers. The council a process change needs is separate and comes first. It reads the builder seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs one `copilot` session per seat, as the tracked invocation below does by hand until it lands.
+Two seats, however they were required, take the slots `review` and `review2`, for the first review and for every recheck; a bead that needs two under a `risk:std` label uses the `high` row's reviewers. A reviewer in that row whose vendor already built on the bead is replaced by the first of `gpt-6.2-sol`, `mai-code-2` whose vendor is neither a builder's nor the other seat's; with none left, the maintainer rules. A `fallback` is checked the same way. The council a process change needs is separate and comes first. It reads the builder seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs one `copilot` session per seat, as the tracked invocation below does by hand until it lands.
 
 ### Tracked seat invocation
 
@@ -114,47 +125,53 @@ $tpl = @'
 <the brief, with <model> and <dir> where they belong>
 '@
 $seats = @(
-  @{ Model = '<model>'; Effort = '<effort>'; Dir = '<absolute worktree or copy>'; Role = '<role>'; N = 1 }
+  @{ Model = '<model>'; Effort = '<effort>'; Dir = '<absolute worktree or copy>'; Role = '<role>'; N = 1; Minutes = 180 }
 )
 $jobs = foreach ($seat in $seats) {
   New-Item -ItemType Directory -Force (Join-Path $seat.Dir '.seat') | Out-Null
-  Start-ThreadJob -ArgumentList $seat.Model, $seat.Dir, $seat.Effort, $seat.Role, $seat.N, $tpl -ScriptBlock {
-    param($m, $d, $effort, $role, $n, $tpl)
+  Start-ThreadJob -ArgumentList $seat.Model, $seat.Dir, $seat.Effort, $seat.Role, $seat.N, $seat.Minutes, $tpl -ScriptBlock {
+    param($m, $d, $effort, $role, $n, $minutes, $tpl)
     $brief = $tpl.Replace('<model>', $m).Replace('<dir>', $d)
-    Get-Date -Format o | Set-Content "$d\.seat\start.txt"
+    Get-Date -Format o | Set-Content "$d/.seat/start.txt"
     $psi = [Diagnostics.ProcessStartInfo]::new('copilot')
     $psi.WorkingDirectory = $d
     $psi.UseShellExecute = $false
     $psi.RedirectStandardOutput = $true
     # ArgumentList passes each value as one argument: the brief stays intact, whatever it contains.
-    foreach ($a in '-p', $brief, '--model', $m, '--reasoning-effort', $effort, '-C', $d, '--allow-all', '--no-ask-user', '--output-format', 'json', '--disable-mcp-server', 'computer-use', '--disable-mcp-server', 'browser-use', '--usage-output-file', "$d\.seat\$role-$n-usage.json") { $psi.ArgumentList.Add($a) }
+    foreach ($a in '-p', $brief, '--model', $m, '--reasoning-effort', $effort, '-C', $d, '--allow-all', '--no-ask-user', '--output-format', 'json', '--disable-mcp-server', 'computer-use', '--disable-mcp-server', 'browser-use', '--usage-output-file', "$d/.seat/$role-$n-usage.json") { $psi.ArgumentList.Add($a) }
     $p = [Diagnostics.Process]::Start($psi)
-    "$($p.Id) $($p.StartTime.ToUniversalTime().ToString('o'))" | Set-Content "$d\.seat\$role-$n.pid"
-    $out = [IO.File]::Create("$d\.seat\$role-$n.jsonl")
-    try { $p.StandardOutput.BaseStream.CopyTo($out); $p.WaitForExit() } finally { $out.Dispose() }
-    "$($p.ExitCode) $(Get-Date -Format o)" | Set-Content "$d\.seat\exit.txt"
+    "$($p.Id) $($p.StartTime.ToUniversalTime().ToString('o'))" | Set-Content "$d/.seat/$role-$n.pid"
+    $out = [IO.File]::Create("$d/.seat/$role-$n.jsonl")
+    try {
+      $copy = $p.StandardOutput.BaseStream.CopyToAsync($out)
+      $ended = $p.WaitForExit([timespan]::FromMinutes($minutes))
+      if (-not $ended) { $p.Kill($true); $p.WaitForExit() }
+      $copy.Wait(30000) | Out-Null
+    } finally { $out.Dispose() }
+    "$(if ($ended) { $p.ExitCode } else { 'timeout' }) $(Get-Date -Format o)" | Set-Content "$d/.seat/exit.txt"
   }
 }
 $jobs | Wait-Job | Out-Null
 ```
 
 - The brief goes in as a single-quoted here-string (`@'` and `'@` on lines of their own), so `$` and backticks reach the model unchanged. Pass it as the one `-p` argument; never rebuild it by string concatenation.
+- `Minutes` is the seat's one wall-time limit: 180 at most, and the brief states no other. At the limit the launcher stops the process it started, through its own handle, and writes `timeout` to `exit.txt`.
 - Create `.seat` first, as above, so the start and exit files and the transcript can be written.
 - Both `--disable-mcp-server` flags stay on every seat. Nothing else changes which servers load.
-- Early inventory, within about two minutes of the start, by the launched process id only, never by name or a directory substring: read `<role>-<n>.pid`, then `$proc = Get-CimInstance Win32_Process -Filter "ProcessId=<pid>"`. It must exist, be `copilot.exe` with a `CreationDate` equal to the recorded start time (to the second; otherwise the id was reused), and its command line must carry the seat's exact `-C <dir>`, `--model <model>`, `--usage-output-file <dir>\.seat\<role>-<n>-usage.json` and both disable flags. Read it for that; paste nothing from it anywhere.
+- Early inventory, within about two minutes of the start, by the launched process id only, never by name or a directory substring: read `<role>-<n>.pid`, then `$proc = Get-Process -Id <pid>`. It must exist, be named `copilot`, and have a `StartTime` equal to the recorded one (to the second, both in UTC; otherwise the id was reused). Its command line, `(Get-CimInstance Win32_Process -Filter "ProcessId=<pid>").CommandLine` on Windows or `ps -ww -o args= -p <pid>` on macOS, must carry the seat's exact `-C <dir>`, `--model <model>`, `--usage-output-file <dir>/.seat/<role>-<n>-usage.json` and both disable flags. Read it for that; paste nothing from it anywhere.
 - The transcript is buffered, and the usage file appears only at exit. A transcript that has not grown is not a stall. Once the transcript has content, find its `session.mcp_servers_loaded` event and parse that line as JSON: only `github-mcp-server` may be connected. Check again when the seat ends if it had not appeared.
-- Stop a seat only at its wall-time limit, or on an unexpected server, by `Stop-Process -Id <pid>` with the id from that seat's `.pid` file, after the same inventory check passes again for that id. If it does not match, stop nothing and tell the maintainer. Never stop by name or touch another seat or the maintainer's app.
+- The launcher stops a seat at its limit. Stop one yourself only on an unexpected server, by `Stop-Process -Id <pid>` with the id from that seat's `.pid` file, after the same inventory check passes again for that id. If it does not match, stop nothing and tell the maintainer. Never stop by name or touch another seat or the maintainer's app.
 - A seat that timed out, was stopped, exited non-zero, or has no usage file is incomplete: it earns no pass and its output stays as it is. No final usage means the cost is unknown, not zero. A slow seat is not replaced by another model automatically; only a ruling on the bead, or `seats.json`'s fallback rules, does that.
 - Read each seat's outcome as it arrives and record it then, without waiting for a slower seat.
 - Record every run's usage at the same time, whatever its outcome, from the main checkout:
 
   ```powershell
-  node scripts\seat-usage.mjs <dir> <role> <n> --exit <ok|timeout|stopped|failed> --bead <id> --actor <worker>
+  node scripts/seat-usage.mjs <dir> <role> <n> --exit <ok|timeout|stopped|failed> --bead <id> --actor <worker>
   ```
 
   It writes one `usage.<role>.<n>` record to the bead (the epic, for a council seat on a breakdown): model, credits, input, cached and output tokens, start, end and exit state. `scripts/bead-board/usage.mjs` holds the field list. `<n>` names the seat's files; the script picks the bead's own next number, so a second reviewer copy never overwrites the first, and running it again for the same run is safe. For a run with no usage file, add `--ended <time>`: it records `unknown`, never zero. Never build the record by hand.
 
-Every `copilot` session loads the user's MCP servers, plugins and `~/.copilot/extensions/*`. The built-in computer-use and browser-use servers can drive this desktop and its signed-in browser, so seats run without them. If anything else connected, stop the seat and tell the maintainer. (Verified 2026-12-04 with Copilot CLI 1.0.120: all five `seats.json` models accept their seat efforts, the two disable flags leave only `github-mcp-server` connected, and the usage file's `modelMetrics` key is the exact model id.)
+Every `copilot` session loads the user's MCP servers, plugins and `~/.copilot/extensions/*`. The built-in computer-use and browser-use servers can drive the desktop and its signed-in browser, so seats run without them. If anything else connected, stop the seat and tell the maintainer. (Verified 2026-12-04 with Copilot CLI 1.0.120: all five `seats.json` models accept their seat efforts, the two disable flags leave only `github-mcp-server` connected, and the usage file's `modelMetrics` key is the exact model id.)
 
 `.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), `build.base`, the stage label and the run's `usage.<role>.<n>` record (above).
 
@@ -170,6 +187,7 @@ Until `scripts/seat` lands (slice 0), run the same `git worktree add` and `copil
 You build bead <id> in SPI Watch as <model>. Read AGENTS.md, .agents/orchestration/rules.md and
 .agents/skills/bead-build/SKILL.md, and follow that skill through step 4, then stop.
 Worktree <path>, branch bead/<id>, base <sha>.
+Scratch: <directory outside the repository, yours alone; never shared TEMP>. Time limit: <Minutes> minutes.
 Notes for this bead: <what it would otherwise discover: file ownership, land order, rulings, what to leave alone>
 ```
 
@@ -235,17 +253,17 @@ waiting for a slower seat. Then wait. Start nothing the job doesn't name.
   5. Only the maintainer, on a `decision` bead, changes what acceptance requires; your own rulings and edits clarify within the frozen scope and never waive or widen it. A maintainer's change to acceptance, on either branch, voids every seat's verdict: clear them, and every required seat reads the whole diff against the new acceptance, not a fix diff. An edit that only states what was already required is editorial and needs no recheck.
 - A `ruling` in a fix-only read or recheck is settled by the same steps. It is not by itself a fix round that failed: the alternate builder and the cut apply only when a blocker of the same kind stands again.
 - **Every fix is read by a reviewer seat.** The orchestrator never records a verdict. (In spi-code, 82 of 204 standard fixes landed with no review of the final commit.)
-- `risk:high`: send both seats at once on the same head; wait for both; write one synthesis comment on the bead; send one fix round; both seats recheck the fix diff. When a round-1 blocker is one member of a class, the synthesis rules the structural fix or takes it to the maintainer, and names the cut that lands with no further round if the recheck fails.
+- `risk:high`: send both seats at once on the same head; wait for both; write one synthesis comment on the bead; send one fix round; both seats recheck the fix diff. When a round-1 blocker is one member of a class, the synthesis rules the structural fix or takes it to the maintainer, and names the cut that applies if the recheck fails. The cut only removes or switches off what failed. It is a new head, so both seats read the cut diff and record `pass` there before it lands; if either does not, it goes to the maintainer.
 - A finding that disagrees with the design: rule on it and record the ruling; don't let it ride through rounds.
 - A reviewer's note about the bead's text is yours: edit the bead, say so in a comment. No recheck when the edit is editorial. A change to what acceptance requires is the maintainer's, and step 5 above applies.
 - Nits, test tidy-ups, evidence gaps and captures go as comments on the epic's sweep bead.
-- Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: two exact-head passes from two vendors other than every builder's, on the ordinary and the exemption path alike. `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
+- Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: two exact-head passes from two vendors other than every builder's, on the ordinary and the exemption path alike. Write the council's synthesis on the bead and record the commit it last read with `--set-metadata council.head=<full SHA>`; landing refuses a governing diff without it. It is not a pass and replaces neither seat. `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
 
 ## Landing
 
-`node scripts\land.mjs --wait <id>` once the bead is `stage:ready`. Run it as a tracked command you wait on, never one you walk away from. Land ready beads in dependency order. After each landing, `bd ready --parent <epic>` shows what it released; dispatch only the current wave.
+`node scripts/land.mjs --wait <id>` once the bead is `stage:ready`. Run it as a tracked command you wait on, never one you walk away from. Land ready beads in dependency order. After each landing, `bd ready --parent <epic>` shows what it released; dispatch only the current wave.
 
-Land only from this Windows machine, from the main checkout: the land lock lives in its `.git`.
+Land only from the factory machine in use ("The factory machine"), from the main checkout: the land lock lives in its `.git`.
 
 Until `scripts/land` lands (slice 0, ruling 2 on the slice 0 decision bead), the named factory runner lands by hand, and the one procedure for it is `.agents/skills/bead-land/SKILL.md`, "Bootstrap hand landing". It owns the checks, the pre-CI allowance, the push, `land.target` supersession and the cleanup; this guide repeats none of it. A `review:exempt` bead needs no seat pass only as that section says, and the pre-CI allowance waives CI, never a review.
 

@@ -5,13 +5,13 @@ description: Handle a broken main in SPI Watch. Use when CI on main goes red, a 
 
 # Stop the line
 
-A broken `main` comes before every other bead. While a `main-broken` bead is open, in any status but closed (`open`, `in_progress`, `blocked` or `deferred`), landing refuses everything but its fix. `node scripts\land.mjs` enforces it once it exists; until then the hand landing in `.agents/skills/bead-land/SKILL.md` (Bootstrap hand landing) checks it at entry and again just before the push.
+A broken `main` comes before every other bead. While a `main-broken` bead is open, in any status but closed (`open`, `in_progress`, `blocked` or `deferred`), landing refuses everything but its fix. `node scripts/land.mjs` enforces it once it exists; until then the hand landing in `.agents/skills/bead-land/SKILL.md` (Bootstrap hand landing) checks it at entry and again just before the push.
 
 ## 0. Broken, or a flake?
 
-`main` only moves to a commit CI passed, so a red run on `main` is usually the same commit failing a second time. If the failing test is in code the last landing didn't touch, rerun the failed job once (`gh run rerun <run id> --failed`) and wait. Passes: not broken; file the test as a bug with both run ids and carry on. Fails again, or the failure is in what just landed: step 1.
+`main` only moves to a commit CI passed, so a red `check.yml` run on `main` is usually the same commit failing a second time, or a site-only commit, which gets its first run there. If the failing test is in code the last landing didn't touch, rerun the failed job once (`gh run rerun <run id> --failed`) and wait. Passes: not broken; file the test as a bug with both run ids and carry on. Fails again, or the failure is in what just landed: step 1.
 
-A `main-broken` bead blocks every landing; don't open one to find out. While no workflow or `scripts\check.mjs` exists (before `spiwatch-27d.3`), there is no CI on `main` to go red: the broken cases are a landed regression you can show with a command, or an extension that no longer loads.
+A `main-broken` bead blocks every landing; don't open one to find out. While no workflow or `scripts/check.mjs` exists (before `spiwatch-27d.3`), there is no CI on `main` to go red: the broken cases are a landed regression you can show with a command, or an extension that no longer loads.
 
 ## 1. Open it
 
@@ -47,7 +47,9 @@ No raw logs or captured output on the bead: summarize. Find the commit with `git
   ```
 - **Fix forward** if the cause is clear and the fix is small.
 
-Either way it follows `bead-build` (exempt from epic approval), gets a `risk:std` review from the logic seat, and lands with `node scripts\land.mjs <main-broken id>` (before it exists, the bead-land bootstrap procedure), which closes it and reopens the line. If nothing was broken, close it saying so.
+Either way it follows `bead-build` (exempt from epic approval), gets a `risk:std` review from the logic seat, or two seats when its diff needs them (`docs/sdlc.md` section 4; a revert touches the same paths as the change it undoes), and lands with `node scripts/land.mjs <main-broken id>` (before it exists, the bead-land bootstrap procedure), which closes it and reopens the line. If nothing was broken, close it saying so.
+
+Before `spiwatch-27d.3` lands, the hand landing refuses any repair that isn't Markdown, because no CI can prove it. Take it to the maintainer, who rules for that exact head; nobody edits the script to get past it.
 
 ## 3. Learn from it
 
