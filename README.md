@@ -39,7 +39,7 @@ GitHub Copilot app
 Nothing to install yet. When the first build lands (slice 0), it will install from this repository:
 
 ```bash
-pnpm install
+pnpm install --ignore-scripts
 pnpm build
 pnpm run install:user
 ```

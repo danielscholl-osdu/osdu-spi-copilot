@@ -99,9 +99,9 @@ Development pins recorded 6 December 2026. Process observations updated 11 Decem
 | Host piece | Value | Source |
 |---|---|---|
 | Copilot app | Windows 1.6.1 initial probes and 1.7.0 process checkpoint. macOS 1.6.2 catalog recheck only | [research](research.md), [F26–F30](findings.md) |
-| Embedded Node | `v24.22.3` on Windows 1.6.1. Recheck on the target Windows build | [research](research.md) |
+| Embedded Node | `v24.22.3` on Windows 1.6.1. Recheck on the app on the factory machine | [research](research.md) |
 | Extension runtime | Windows `1.0.119-3` on 1.6.1 and `1.0.124-3` on 1.7.0 | Initial probes and F26 |
-| SDK protocol | 4 at last bundle inspection. Pending verification on the Windows build used for the workspace | `copilot-sdk/sdkProtocolVersion.d.ts` |
+| SDK protocol | 4 at last bundle inspection. Pending verification on the app on the factory machine | `copilot-sdk/sdkProtocolVersion.d.ts` |
 | Canvas webview | WebView2 (Edge) on Windows; WebKit (Tauri) on macOS. Engine versions not yet recorded | research.md §1; slice 3 records them |
 
 Before accepting the workspace pin and on each app update, read `copilot-sdk/cliVersion.d.ts` and `copilot-sdk/sdkProtocolVersion.d.ts` from the target app on the factory machine. Record the app, runtime, protocol and embedded Node together. Re-run L4 and the L6 sheet when the harness is available. A protocol change blocks landing until the development pin matches.

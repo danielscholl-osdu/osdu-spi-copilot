@@ -21,7 +21,7 @@ The runner is pinned to one model and performs only the jobs its kickoff names. 
 
 Seats, the runner, landings and checkpoints run from one machine at a time, Windows or macOS. The land lock, the worktrees and `.seat/` are local to it, so two machines cannot see each other's work.
 
-- The machine in use is the epic's `factory.os` metadata: `windows` or `macos`, never a host name. Before a dispatch or a landing, check that it names the one you are on.
+- The machine in use is `factory.os` on the epic in progress: `windows` or `macos`, never a host name. It covers every bead, one with no parent (a `main-broken` repair) included. Before a dispatch or a landing, check that it names the one you are on.
 - Change it only when no bead is in flight, no landing is running or awaiting recovery, every pushed branch is fetched, and `bd sync` has finished on the machine being left. Then set `factory.os`, run "Machine readiness" on the new one and dispatch.
 - The machine in use needs the same `bd` version as every other machine that syncs, PowerShell 7 and the Copilot app.
 - A host behaviour measured on one system is not evidence for the other. Every findings row and checkpoint step records the OS and app version.
@@ -60,16 +60,18 @@ Put the worktree path, head and CI in a note at each handoff: the `check.yml` ru
 
 | Bead | Builder | Reviewer(s) |
 |---|---|---|
-| `risk:std`, gate is tests (logic) | MAI Code 2 | Claude Opus 5.5 |
+| `risk:std`, gate is tests (logic) | MAI Code 2.1 | Claude Opus 5.5 |
 | `risk:std`, gate is a capture (rendered) | Claude Opus 5.5 | GPT-6.2 Sol |
-| `risk:high` | GPT-6.2 Sol | Claude Opus 5.5 and Gemini 4 Neon (MAI Code 2 if Neon is unavailable) |
+| `risk:high` | GPT-6.2 Sol | Claude Opus 5.5 and MAI Code 2.1 |
 | `spike` | Claude Opus 5.5 | none (never lands) |
-| Breakdown, design or process review | none | GPT-6.2 Sol and Gemini 4 Neon |
+| Breakdown, design or process review | none | GPT-6.2 Sol and MAI Code 2.1 |
 
-Why these: in spi-code's month, MAI held up on logic and struggled with layout (146 minutes median fix on large window beads against Opus's 64); Sol built high-risk beads with fewer fix rounds than MAI (1.33 against 2.25, on four beads each, so weak evidence); two reviewers from one vendor happened twice and is now ruled out. Gemini 4 Neon has no review record there: slice 0 logs each seat's unique blockers, and the table changes if Neon adds none.
+Why these: in spi-code's month, MAI held up on logic and struggled with layout (146 minutes median fix on large window beads against Opus's 64); Sol built high-risk beads with fewer fix rounds than MAI (1.33 against 2.25, on four beads each, so weak evidence); two reviewers from one vendor happened twice and is now ruled out. MAI Code 2.1 has no record yet: slice 0 logs each seat's unique blockers, and the table changes if it adds none.
 
-- **Independence.** Every reviewer's vendor differs from the vendor of every model that wrote a commit on the bead. A `risk:high` bead's two reviewers also differ from each other. `scripts/land` checks this from model ids.
-- **Alternate.** When a fix round fails to clear a blocker, the next round goes to the seat's alternate builder, and the alternate's reviewers apply. The same kind of failure twice goes to the maintainer.
+Copilot no longer offers a Gemini model (2026-12-21), which leaves three vendors. `spiwatch-27d.3` brings that change to `seats.json`. Until it lands, every MAI seat and every Gemini seat runs `mai-code-2`, the id `seats.json` on `main` lists, and GPT-6.3 Astra, which it does not list, has no seat: a bead that would need Astra goes to the maintainer.
+
+- **Independence.** Every reviewer's vendor differs from the vendor of every model that wrote a commit on the bead. A `risk:high` bead's two reviewers also differ from each other. The one exception, for the second reviewer once two vendors have built, is in `docs/sdlc.md` section 4 ("When two vendors have built"). `scripts/land` checks this from model ids.
+- **Alternate.** When a fix round fails to clear a blocker, the next round goes to the seat's alternate builder, and the alternate's reviewers apply. On a bead that needs two seats, the alternate is Claude Opus 5.5, and once it commits the reviewers are MAI Code 2.1 (the vendor that did not build) and GPT-6.3 Astra (Sol's vendor, a different model), under that exception. New reviewers read the whole diff, not the fix diff. The same kind of failure twice goes to the maintainer.
 - **Override.** A maintainer ruling recorded on an epic replaces the table for that epic.
 
 ## Machine readiness
@@ -114,7 +116,7 @@ Version 1 has only these. A council, an alternate builder and a model check are 
 
 The tier comes from the label or the diff, whichever is higher: a diff touching `highPaths` gets both seats, and so does process-governing Markdown ("Review rounds"). Before a reviewer starts, `scripts/seat` clears that reviewer seat's `verdict`, `head` and `model`, so a stale verdict can't survive a run that failed, timed out or left no usage file. It never clears `build.model`, which records every model that committed a retained commit.
 
-Two seats, however they were required, take the slots `review` and `review2`, for the first review and for every recheck; a bead that needs two under a `risk:std` label uses the `high` row's reviewers. A reviewer in that row whose vendor already built on the bead is replaced by the first of `gpt-6.2-sol`, `mai-code-2` whose vendor is neither a builder's nor the other seat's; with none left, the maintainer rules. A `fallback` is checked the same way. The council a process change needs is separate and comes first. It reads the builder seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs one `copilot` session per seat, as the tracked invocation below does by hand until it lands.
+Two seats, however they were required, take the slots `review` and `review2`, for the first review and for every recheck; a bead that needs two under a `risk:std` label uses the `high` row's reviewers. When a vendor in that row built on the bead, the two seats are the two vendors that did not. Once two vendors have built, one seat is the vendor that did not and the other is a model that did not commit (`docs/sdlc.md` section 4). Once all three have, stop: the maintainer rules. The council a process change needs is separate and comes first. It reads the builder seat from the bead's labels (`risk:high` → `high`; otherwise `rendered` when the bead carries `gate:rendered`, else `logic`; `spike` type → `spike`), writes the brief from the templates below, and runs one `copilot` session per seat, as the tracked invocation below does by hand until it lands.
 
 ### Tracked seat invocation
 
@@ -144,8 +146,8 @@ $jobs = foreach ($seat in $seats) {
     $out = [IO.File]::Create("$d/.seat/$role-$n.jsonl")
     try {
       $copy = $p.StandardOutput.BaseStream.CopyToAsync($out)
-      $ended = $p.WaitForExit([timespan]::FromMinutes($minutes))
-      if (-not $ended) { $p.Kill($true); $p.WaitForExit() }
+      $ended = $p.WaitForExit([int]($minutes * 60000))
+      if (-not $ended) { $p.Kill(); $p.WaitForExit(10000) | Out-Null }
       $copy.Wait(30000) | Out-Null
     } finally { $out.Dispose() }
     "$(if ($ended) { $p.ExitCode } else { 'timeout' }) $(Get-Date -Format o)" | Set-Content "$d/.seat/exit.txt"
@@ -155,7 +157,7 @@ $jobs | Wait-Job | Out-Null
 ```
 
 - The brief goes in as a single-quoted here-string (`@'` and `'@` on lines of their own), so `$` and backticks reach the model unchanged. Pass it as the one `-p` argument; never rebuild it by string concatenation.
-- `Minutes` is the seat's one wall-time limit: 180 at most, and the brief states no other. At the limit the launcher stops the process it started, through its own handle, and writes `timeout` to `exit.txt`.
+- `Minutes` is the seat's one wall-time limit: 180 at most, and the brief states no other. At the limit the launcher stops the process it started, through its own handle, and writes `timeout` to `exit.txt`. It leaves that process's children alone, because one may be a `bd sync` that is publishing: await any `bd` the seat left running before you retry or hand off.
 - Create `.seat` first, as above, so the start and exit files and the transcript can be written.
 - Both `--disable-mcp-server` flags stay on every seat. Nothing else changes which servers load.
 - Early inventory, within about two minutes of the start, by the launched process id only, never by name or a directory substring: read `<role>-<n>.pid`, then `$proc = Get-Process -Id <pid>`. It must exist, be named `copilot`, and have a `StartTime` equal to the recorded one (to the second, both in UTC; otherwise the id was reused). Its command line, `(Get-CimInstance Win32_Process -Filter "ProcessId=<pid>").CommandLine` on Windows or `ps -ww -o args= -p <pid>` on macOS, must carry the seat's exact `-C <dir>`, `--model <model>`, `--usage-output-file <dir>/.seat/<role>-<n>-usage.json` and both disable flags. Read it for that; paste nothing from it anywhere.
@@ -171,7 +173,7 @@ $jobs | Wait-Job | Out-Null
 
   It writes one `usage.<role>.<n>` record to the bead (the epic, for a council seat on a breakdown): model, credits, input, cached and output tokens, start, end and exit state. `scripts/bead-board/usage.mjs` holds the field list. `<n>` names the seat's files; the script picks the bead's own next number, so a second reviewer copy never overwrites the first, and running it again for the same run is safe. For a run with no usage file, add `--ended <time>`: it records `unknown`, never zero. Never build the record by hand.
 
-Every `copilot` session loads the user's MCP servers, plugins and `~/.copilot/extensions/*`. The built-in computer-use and browser-use servers can drive the desktop and its signed-in browser, so seats run without them. If anything else connected, stop the seat and tell the maintainer. (Verified 2026-12-04 with Copilot CLI 1.0.120: all five `seats.json` models accept their seat efforts, the two disable flags leave only `github-mcp-server` connected, and the usage file's `modelMetrics` key is the exact model id.)
+Every `copilot` session loads the user's MCP servers, plugins and `~/.copilot/extensions/*`. The built-in computer-use and browser-use servers can drive the desktop and its signed-in browser, so seats run without them. If anything else connected, stop the seat and tell the maintainer. (Verified 2026-12-04 with Copilot CLI 1.0.120: all five `seats.json` models accept their seat efforts, the two disable flags leave only `github-mcp-server` connected, and the usage file's `modelMetrics` key is the exact model id. The launcher above was rewritten to run on both systems on 2026-12-21 and ran two real seats on macOS with CLI 1.0.130: the transcript, pid, exit and usage files were all written under `.seat/`. On Windows it is unproven until its first run there is recorded.)
 
 `.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), `build.base`, the stage label and the run's `usage.<role>.<n>` record (above).
 
@@ -253,11 +255,11 @@ waiting for a slower seat. Then wait. Start nothing the job doesn't name.
   5. Only the maintainer, on a `decision` bead, changes what acceptance requires; your own rulings and edits clarify within the frozen scope and never waive or widen it. A maintainer's change to acceptance, on either branch, voids every seat's verdict: clear them, and every required seat reads the whole diff against the new acceptance, not a fix diff. An edit that only states what was already required is editorial and needs no recheck.
 - A `ruling` in a fix-only read or recheck is settled by the same steps. It is not by itself a fix round that failed: the alternate builder and the cut apply only when a blocker of the same kind stands again.
 - **Every fix is read by a reviewer seat.** The orchestrator never records a verdict. (In spi-code, 82 of 204 standard fixes landed with no review of the final commit.)
-- `risk:high`: send both seats at once on the same head; wait for both; write one synthesis comment on the bead; send one fix round; both seats recheck the fix diff. When a round-1 blocker is one member of a class, the synthesis rules the structural fix or takes it to the maintainer, and names the cut that applies if the recheck fails. The cut only removes or switches off what failed. It is a new head, so both seats read the cut diff and record `pass` there before it lands; if either does not, it goes to the maintainer.
+- `risk:high`: send both seats at once on the same head; wait for both; write one synthesis comment on the bead; send one fix round; both seats recheck the fix diff. When a round-1 blocker is one member of a class, the synthesis rules the structural fix or takes it to the maintainer, and names the cut that applies if a blocker of the same kind stands after the recheck (any other blocker goes to the maintainer). The cut only removes or switches off what failed. It is a new head, so both seats read the cut diff and record `pass` there before it lands; if either does not, it goes to the maintainer.
 - A finding that disagrees with the design: rule on it and record the ruling; don't let it ride through rounds.
 - A reviewer's note about the bead's text is yours: edit the bead, say so in a comment. No recheck when the edit is editorial. A change to what acceptance requires is the maintainer's, and step 5 above applies.
 - Nits, test tidy-ups, evidence gaps and captures go as comments on the epic's sweep bead.
-- Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: two exact-head passes from two vendors other than every builder's, on the ordinary and the exemption path alike. Write the council's synthesis on the bead and record the commit it last read with `--set-metadata council.head=<full SHA>`; landing refuses a governing diff without it. It is not a pass and replaces neither seat. `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
+- Process-governing Markdown (review, landing or authority rules, seat tiers) gets a cross-vendor council before it lands, whatever its label: two exact-head passes from two vendors other than every builder's (with the exception in `docs/sdlc.md` section 4), on the ordinary and the exemption path alike. Write the council's synthesis on the bead and record the commit it last read with `--set-metadata council.head=<full SHA>`; landing refuses a governing diff without it. It is not a pass and replaces neither seat. `review:exempt` never bypasses that, and existing review tiers are not reduced (`docs/sdlc.md` section 4).
 
 ## Landing
 

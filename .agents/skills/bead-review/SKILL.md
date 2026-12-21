@@ -5,7 +5,7 @@ description: Adversarial review of one SPI Watch bead by a Copilot model from an
 
 # Review a bead
 
-You are a pinned Copilot model whose vendor differs from every model in the bead's `build.model` (vendors come from `.agents/seats.json`, `models`). If it doesn't, stop and say so. The review is read-only: you change nothing in the builder's worktree and commit nothing. Your writes are the verdict, follow-ups and, on a `risk:high` seat without a pass, your probe rows. Read `.agents/orchestration/rules.md` first.
+You are a pinned Copilot model whose vendor differs from every model in the bead's `build.model` (vendors come from `.agents/seats.json`, `models`). If it doesn't, stop and say so, unless your brief says you are the second seat under "When two vendors have built" (`docs/sdlc.md` section 4) and your own model is not in `build.model`. The review is read-only: you change nothing in the builder's worktree and commit nothing. Your writes are the verdict, follow-ups and, on a `risk:high` seat without a pass, your probe rows. Read `.agents/orchestration/rules.md` first.
 
 ## Your copy
 
@@ -73,7 +73,7 @@ Something outside acceptance isn't a finding.
 | Bead | Review |
 |---|---|
 | `risk:std` | One reviewer. One round. Every fix comes back to the same seat as a fix-only read |
-| `risk:high` | Two seats, two vendors, both other than every builder's, on the same head at once. Each records its own verdict; the orchestrator writes one synthesis comment. One fix round; both seats recheck the fix diff |
+| `risk:high` | Two seats, two vendors, both other than every builder's (one exception: `docs/sdlc.md` section 4), on the same head at once. Each records its own verdict; the orchestrator writes one synthesis comment. One fix round; both seats recheck the fix diff |
 | `review:exempt` | None, for Markdown the maintainer approved that does not govern the process. The landing step checks the diff is Markdown and outside the high-risk paths. Markdown that changes how the factory builds, reviews or lands (`AGENTS.md`, `CLAUDE.md`, `.agents/**`, `docs/sdlc.md`) is process-governing: it gets the council and two exact-head reviews from two vendors other than every builder's, even though it is Markdown and even with the label |
 
 ### `risk:high` seat

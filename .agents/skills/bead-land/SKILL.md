@@ -21,7 +21,7 @@ It:
 1. refuses if a `main-broken` bead is open in any non-closed status, unless this bead is its fix;
 2. takes the land lock (`.git/spiwatch-land.lock`, holding its process id; `--wait` queues instead of refusing; a lock whose process is gone is taken over);
 3. fetches, rebases the bead in its own worktree (`.worktrees/<id>`), runs `scripts/check --static` (lint, typecheck, headers, source scans);
-4. checks the review against `.agents/seats.json` read from `origin/main`: every vendor derived from model ids, never from text on the bead; bead state read fresh after taking the lock and syncing; files enumerated with `--no-renames -z` as raw UTF-8 paths, source and destination; `review.model` (and, for `risk:high`, a diff touching `highPaths` or a diff touching process-governing Markdown, `review2.model`, on the exemption path too) from a vendor other than every model in `build.model`, the two seats different from each other; each seat's own `verdict=pass` at its `head`; no model in `never`, no `unknown`, and `build.model` not empty; `council.head` recorded when the diff touches process-governing Markdown; the head before the rebase equal to every seat's `head`, **and** either the rebase changed nothing or no file the bead touches changed on `main` since its base; `review:exempt` only with a Markdown-only diff outside `highPaths`;
+4. checks the review against `.agents/seats.json` read from `origin/main`: every vendor derived from model ids, never from text on the bead; bead state read fresh after taking the lock and syncing; files enumerated with `--no-renames -z` as raw UTF-8 paths, source and destination; `review.model` (and, for `risk:high`, a diff touching `highPaths` or a diff touching process-governing Markdown, `review2.model`, on the exemption path too) from a vendor other than every model in `build.model`, the two seats different from each other (the one exception is `docs/sdlc.md` section 4, "When two vendors have built"); each seat's own `verdict=pass` at its `head`; no model in `never`, no `unknown`, and `build.model` not empty; `council.head` recorded when the diff touches process-governing Markdown; the head before the rebase equal to every seat's `head`, **and** either the rebase changed nothing or no file the bead touches changed on `main` since its base; `review:exempt` only with a Markdown-only diff outside `highPaths`;
 5. waits for the designated `check.yml` push run on the bead's own `bead/` or `land/` branch, with its required `check` job, green on the exact commit (the newest such run decides: an older green run never masks a newer failure, another workflow never counts): reuses the branch run when the rebase changed nothing, otherwise pushes `land/<id>--<short sha>` and waits, rerunning failed jobs once;
 6. records `land.target`, fetches a last time and compares heads, then checks again for `main-broken`, fast-forwards `main`, pushes, sets `land.sha`, deletes its `land/` branches, closes the bead "Landed <sha>". A rerun after a crash finds `origin/main` at `land.target` and only finishes the bead;
 7. removes `.worktrees/<id>` and its reviewer copies once `git status --ignored` shows only rebuildable output, and deletes `bead/<id>`.
@@ -44,8 +44,8 @@ Gates, all checked by the script from fresh state; each is a stop if it does not
 
 - The bead is `stage:ready`, has no `land.sha` (a landed target is final), and its `land.target` is either unset or exactly `$sha`. Another value is a different landing: supersede it as below, or stop and tell the orchestrator.
 - The files are enumerated rename-safely, source **and** destination (`git diff --name-only --no-renames -z`), as raw NUL-delimited paths decoded strictly as UTF-8, so neither a rename nor Git's default quoting of non-ASCII paths (`core.quotePath`) can hide a non-Markdown, process-governing or `highPaths` path. A listing that fails, is not NUL-terminated, holds an empty path or is not valid UTF-8 throws.
-- Required passes at exactly `$sha`: `review` always, except for a valid exemption; `review` **and** `review2` when the diff touches process-governing Markdown (`AGENTS.md`, `CLAUDE.md`, `docs/sdlc.md`, `.agents/**`) or `highPaths`, or the bead is `risk:high`, on the ordinary and the exemption path alike. Each seat: `verdict=pass`, `head=$sha`, a model in `seats.json` `models` and not in `never`, whose vendor differs from the vendor of every model in `build.model` and from the other seat's. `build.model` is not empty (builder provenance that cannot be verified from runtime evidence blocks landing).
-- A diff touching process-governing Markdown has `council.head`: the full SHA the council last read, recorded with its synthesis. It shows a council ran, not that anything passed; the two passes at `$sha` cover what changed after it.
+- Required passes at exactly `$sha`: `review` always, except for a valid exemption; `review` **and** `review2` when the diff touches process-governing Markdown (`AGENTS.md`, `CLAUDE.md`, `docs/sdlc.md`, `.agents/**`) or `highPaths`, or the bead is `risk:high`, on the ordinary and the exemption path alike. Each seat: `verdict=pass`, `head=$sha`, a model in `seats.json` `models` and not in `never`, that did not itself build, whose vendor differs from the other seat's and from the vendor of every model in `build.model` (one of two seats may share it once exactly two vendors have built: `docs/sdlc.md` section 4). `build.model` is not empty (builder provenance that cannot be verified from runtime evidence blocks landing).
+- A diff touching process-governing Markdown has `council.head`: the full SHA the council last read, recorded with its synthesis; it must name a commit this checkout has. It shows a council ran, not that anything passed; the two passes at `$sha` cover what changed after it.
 - `review:exempt` is valid only with the maintainer's approval of that exact head recorded as `exempt.head=$sha`, and a Markdown-only diff outside `highPaths`. It removes the single review only from Markdown that governs nothing; it never removes the council's two passes from process-governing Markdown, and it says nothing about CI.
 - CI, below: the designated run, or the named pre-CI allowance. Both are separate from review exemption.
 
@@ -182,6 +182,7 @@ try {
     $high = @($files | Where-Object { $f = $_; @($seats.highPaths.paths | Where-Object { $f -like $_.Replace('**', '*') }).Count })
     $process = @($files | Where-Object { $_ -in 'AGENTS.md', 'CLAUDE.md', 'docs/sdlc.md' -or $_ -like '.agents/*' })
     if ($process -and (Meta $bead 'council.head') -notmatch '^[0-9a-f]{40}$') { throw 'governing Markdown without a recorded council (council.head)' }
+    if ($process) { Run git cat-file -e "$(Meta $bead 'council.head')^{commit}" }
     $markdownOnly = -not @($files | Where-Object { $_ -notlike '*.md' }).Count
     $exempt = 'review:exempt' -in $labels
     if ($exempt) {
@@ -202,13 +203,18 @@ try {
     if (-not $builders) { throw 'build.model is empty' }
     $builderVendors = @($builders | ForEach-Object { Vendor $_ })
     $reviewVendors = @()
+    $shared = @()
     foreach ($seat in $need) {
       if ((Meta $bead "$seat.verdict") -ne 'pass' -or (Meta $bead "$seat.head") -ne $sha) { throw "$seat has no pass at $sha" }
       $v = Vendor (Meta $bead "$seat.model")
-      if ($v -in $builderVendors) { throw "$seat shares a vendor with a builder" }
+      if ((Meta $bead "$seat.model") -in $builders) { throw "$seat is a model that built this bead" }
+      if ($v -in $builderVendors) { $shared += $seat }
       if ($v -in $reviewVendors) { throw 'the two review seats share a vendor' }
       $reviewVendors += $v
     }
+    # docs/sdlc.md section 4, "When two vendors have built": one of two seats may share a builder's vendor.
+    $allowed = if ($need.Count -eq 2 -and @($builderVendors | Sort-Object -Unique).Count -eq 2) { 1 } else { 0 }
+    if ($shared.Count -gt $allowed) { throw "$($shared -join ' and ') shares a vendor with a builder" }
 
     $ciPaths = '.github/workflows/check.yml', 'scripts/check.mjs'
     $ciOnMain = @(Run git ls-tree --name-only origin/main -- @ciPaths)
@@ -282,7 +288,7 @@ Bootstrap hand landing: every refusal throws before the push or leaves `origin/m
 | land lock held | Another landing runs. Use `--wait`. A lock whose process is gone is taken over automatically |
 | does not rebase cleanly | Rebase in the worktree and resolve. A resolution is new work: back to the reviewer seat |
 | differs from the reviewed head | Something was written after the pass. The message names the diff; back to the reviewer seat |
-| review independence | A reviewer shares a vendor with a builder, the two seats share one, a model is unknown or `auto`, or the diff touches `highPaths` with one seat. Get a review from a seat that qualifies |
+| review independence | A reviewer shares a vendor with a builder outside the exception in `docs/sdlc.md` section 4, a reviewer's model built the bead, the two seats share one, a model is unknown or `auto`, or the diff touches `highPaths` with one seat. Get a review from a seat that qualifies |
 | `scripts/check --static` failed | Fix it in the worktree; back to the reviewer seat |
 | CI failed twice | Read the failed job (`gh run view <run id> --log-failed`). Your bead's code: fix, back to the reviewer. A test your bead doesn't touch: file a bug with the run id, then land again |
 | CI did not finish | Run it again; it picks up the same run |

@@ -72,7 +72,7 @@ Say which meaning you intend. In a bead, brief or review, use the qualified form
 | slice | One step of the build plan, run as an epic | [development plan §5](development-plan.md#5-slices) |
 | seat | A role bound to a model and its vendor | [.agents/seats.json](../.agents/seats.json) |
 | council | Several reviewers from different vendors on one change | [sdlc §4](sdlc.md#4-risk-and-review) |
-| process-governing | `AGENTS.md`, `.agents/**`, `docs/sdlc.md`. Changes need the council and two exact-head passes. A `packages/*/AGENTS.md` is not process-governing | [AGENTS.md](../AGENTS.md), [engineering §0](engineering.md#0-precedence) |
+| process-governing | `AGENTS.md`, `CLAUDE.md`, `.agents/**`, `docs/sdlc.md`. Changes need the council and two exact-head passes. A `packages/*/AGENTS.md` is not process-governing | [AGENTS.md](../AGENTS.md), [engineering §0](engineering.md#0-precedence) |
 | L0 to L6 | Test layers | [development plan §2](development-plan.md#2-test-layers) |
 
 ## ID schemes
