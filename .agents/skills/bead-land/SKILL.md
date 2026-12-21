@@ -182,7 +182,7 @@ try {
     $high = @($files | Where-Object { $f = $_; @($seats.highPaths.paths | Where-Object { $f -like $_.Replace('**', '*') }).Count })
     $process = @($files | Where-Object { $_ -in 'AGENTS.md', 'CLAUDE.md', 'docs/sdlc.md' -or $_ -like '.agents/*' })
     if ($process -and (Meta $bead 'council.head') -notmatch '^[0-9a-f]{40}$') { throw 'governing Markdown without a recorded council (council.head)' }
-    if ($process) { Run git cat-file -e "$(Meta $bead 'council.head')^{commit}" }
+    if ($process -and (Run git cat-file -t (Meta $bead 'council.head')) -ne 'commit') { throw 'council.head does not name a commit' }
     $markdownOnly = -not @($files | Where-Object { $_ -notlike '*.md' }).Count
     $exempt = 'review:exempt' -in $labels
     if ($exempt) {

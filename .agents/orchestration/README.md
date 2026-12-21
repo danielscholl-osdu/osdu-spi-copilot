@@ -71,7 +71,7 @@ Why these: in spi-code's month, MAI held up on logic and struggled with layout (
 Copilot no longer offers a Gemini model (2026-12-21), which leaves three vendors. `spiwatch-27d.3` brings that change to `seats.json`. Until it lands, every MAI seat and every Gemini seat runs `mai-code-2`, the id `seats.json` on `main` lists, and GPT-6.3 Astra, which it does not list, has no seat: a bead that would need Astra goes to the maintainer.
 
 - **Independence.** Every reviewer's vendor differs from the vendor of every model that wrote a commit on the bead. A `risk:high` bead's two reviewers also differ from each other. The one exception, for the second reviewer once two vendors have built, is in `docs/sdlc.md` section 4 ("When two vendors have built"). `scripts/land` checks this from model ids.
-- **Alternate.** When a fix round fails to clear a blocker, the next round goes to the seat's alternate builder, and the alternate's reviewers apply. On a bead that needs two seats, the alternate is Claude Opus 5.5, and once it commits the reviewers are MAI Code 2.1 (the vendor that did not build) and GPT-6.3 Astra (Sol's vendor, a different model), under that exception. New reviewers read the whole diff, not the fix diff. The same kind of failure twice goes to the maintainer.
+- **Alternate.** When a fix round fails to clear a blocker, the next round goes to the seat's alternate builder, and the alternate's reviewers apply. On a bead that needs two seats, pick the reviewers from `build.model`, not from the row: every model that committed counts. In the usual case, Sol built and Claude Opus 5.5 took over, so they are MAI Code 2.1 (the vendor that did not build) and GPT-6.3 Astra (Sol's vendor, a different model), under that exception. New reviewers read the whole diff, not the fix diff. The same kind of failure twice goes to the maintainer.
 - **Override.** A maintainer ruling recorded on an epic replaces the table for that epic.
 
 ## Machine readiness
@@ -129,6 +129,7 @@ $tpl = @'
 $seats = @(
   @{ Model = '<model>'; Effort = '<effort>'; Dir = '<absolute worktree or copy>'; Role = '<role>'; N = 1; Minutes = 180 }
 )
+foreach ($seat in $seats) { if ($seat.Minutes -le 0 -or $seat.Minutes -gt 180) { throw 'Minutes must be above 0 and at most 180' } }
 $jobs = foreach ($seat in $seats) {
   New-Item -ItemType Directory -Force (Join-Path $seat.Dir '.seat') | Out-Null
   Start-ThreadJob -ArgumentList $seat.Model, $seat.Dir, $seat.Effort, $seat.Role, $seat.N, $seat.Minutes, $tpl -ScriptBlock {

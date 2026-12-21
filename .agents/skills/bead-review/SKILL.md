@@ -74,7 +74,7 @@ Something outside acceptance isn't a finding.
 |---|---|
 | `risk:std` | One reviewer. One round. Every fix comes back to the same seat as a fix-only read |
 | `risk:high` | Two seats, two vendors, both other than every builder's (one exception: `docs/sdlc.md` section 4), on the same head at once. Each records its own verdict; the orchestrator writes one synthesis comment. One fix round; both seats recheck the fix diff |
-| `review:exempt` | None, for Markdown the maintainer approved that does not govern the process. The landing step checks the diff is Markdown and outside the high-risk paths. Markdown that changes how the factory builds, reviews or lands (`AGENTS.md`, `CLAUDE.md`, `.agents/**`, `docs/sdlc.md`) is process-governing: it gets the council and two exact-head reviews from two vendors other than every builder's, even though it is Markdown and even with the label |
+| `review:exempt` | None, for Markdown the maintainer approved that does not govern the process. The landing step checks the diff is Markdown and outside the high-risk paths. Markdown that changes how the factory builds, reviews or lands (`AGENTS.md`, `CLAUDE.md`, `.agents/**`, `docs/sdlc.md`) is process-governing: it gets the council and two exact-head reviews from two vendors other than every builder's (same exception), even though it is Markdown and even with the label |
 
 ### `risk:high` seat
 

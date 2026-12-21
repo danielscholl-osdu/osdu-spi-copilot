@@ -49,7 +49,7 @@ No raw logs or captured output on the bead: summarize. Find the commit with `git
 
 Either way it follows `bead-build` (exempt from epic approval), gets a `risk:std` review from the logic seat, or two seats when its diff needs them (`docs/sdlc.md` section 4; a revert touches the same paths as the change it undoes), and lands with `node scripts/land.mjs <main-broken id>` (before it exists, the bead-land bootstrap procedure), which closes it and reopens the line. If nothing was broken, close it saying so.
 
-Before `spiwatch-27d.3` lands, the hand landing refuses any repair that isn't Markdown, because no CI can prove it. Carry such a repair in `spiwatch-27d.3`: add `main-broken` to that bead, put the fix in its scope, and close the separate repair bead as superseded by it. It then lands as the repair, on its own green run, with both its seats. Tell the maintainer when you do it.
+Before `spiwatch-27d.3` lands, the hand landing refuses any repair that isn't Markdown, because no CI can prove it. Ask the maintainer to approve carrying the repair in `spiwatch-27d.3`, whose scope is otherwise frozen. Once they have, and it is recorded there, add `main-broken` to that bead, put the fix in its scope, and close the separate repair bead as superseded by it. It then lands as the repair, on its own green run, with both its seats.
 
 ## 3. Learn from it
 
