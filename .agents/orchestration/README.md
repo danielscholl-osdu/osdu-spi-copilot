@@ -146,10 +146,17 @@ $jobs | Wait-Job | Out-Null
 - Stop a seat only at its wall-time limit, or on an unexpected server, by `Stop-Process -Id <pid>` with the id from that seat's `.pid` file, after the same inventory check passes again for that id. If it does not match, stop nothing and tell the maintainer. Never stop by name or touch another seat or the maintainer's app.
 - A seat that timed out, was stopped, exited non-zero, or has no usage file is incomplete: it earns no pass and its output stays as it is. No final usage means the cost is unknown, not zero. A slow seat is not replaced by another model automatically; only a ruling on the bead, or `seats.json`'s fallback rules, does that.
 - Read each seat's outcome as it arrives and record it then, without waiting for a slower seat.
+- Record every run's usage at the same time, whatever its outcome, from the main checkout:
+
+  ```powershell
+  node scripts\seat-usage.mjs <dir> <role> <n> --exit <ok|timeout|stopped|failed> --bead <id> --actor <worker>
+  ```
+
+  It writes one `usage.<role>.<n>` record to the bead (the epic, for a council seat on a breakdown): model, credits, input, cached and output tokens, start, end and exit state. `scripts/bead-board/usage.mjs` holds the field list. `<n>` names the seat's files; the script picks the bead's own next number, so a second reviewer copy never overwrites the first, and running it again for the same run is safe. For a run with no usage file, add `--ended <time>`: it records `unknown`, never zero. Never build the record by hand.
 
 Every `copilot` session loads the user's MCP servers, plugins and `~/.copilot/extensions/*`. The built-in computer-use and browser-use servers can drive this desktop and its signed-in browser, so seats run without them. If anything else connected, stop the seat and tell the maintainer. (Verified 2026-12-04 with Copilot CLI 1.0.120: all five `seats.json` models accept their seat efforts, the two disable flags leave only `github-mcp-server` connected, and the usage file's `modelMetrics` key is the exact model id.)
 
-`.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), `build.base`, the stage label and a usage summary (credits, tokens, duration).
+`.seat/` is git-ignored and stays on this machine: it holds the session transcript. Never attach or commit it. `scripts/seat` writes to the bead only the model the runtime reported (`build.model`, `review.model`, `review2.model`), `build.base`, the stage label and the run's `usage.<role>.<n>` record (above).
 
 Until `scripts/seat` lands (slice 0), run the same `git worktree add` and `copilot` commands by hand. That is the one bootstrap exception to "the orchestrator records no model", and the named runner does it:
 

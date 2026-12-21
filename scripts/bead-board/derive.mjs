@@ -405,7 +405,7 @@ export function derive(snap, { previous = null } = {}) {
     claimable: byPlace('claimable'), readyBase: byPlace('readybase'),
     approval: byPlace('approval'), waiting: byPlace('waiting'), unlisted: byPlace('unlisted'),
     blocked: byPlace('blocked'), deferred: byPlace('deferred'), statusUnknown: byPlace('status-unknown'),
-    lamps, since, waves,
+    lamps, since, waves, seats,
     hygiene: { open: hygieneOpen, closed: hygieneClosed, graph: hygieneGraph },
   };
 }

@@ -1,0 +1,1148 @@
+<!doctype html>
+<!-- Copyright 2026, Daniel Scholl -->
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="/*__CSP__*/">
+<title>SPI Watch Factory</title>
+<style nonce="/*__NONCE__*/">
+:root {
+  --page: #f6f7f9; --card: #ffffff; --fg: #1f2328; --muted: #59636e; --faint: #8c959f; --line: #d8dee4; --line2: #eef1f4;
+  --teal: #2d6a5f; --teal-mid: #5c9a8b; --teal-soft: #e3f1ed; --amber: #b07c1c; --amber-fg: #7d5512; --amber-soft: #fefaf0;
+  --amber-line: #eddcb3; --grey: #8c959f; --grey-soft: #d5dbe1; --red: #cf222e; --red-soft: #ffebe9; --focus: #0969da;
+  --v-openai: #3d6fd6; --v-anthropic: #c26a3b; --v-microsoft: #7a4fd0; --v-google: #46525e; --v-x: #8c959f;
+  --ask: #4350a8; --ask-soft: #eef0fb; --ask-line: #ccd2f0; --on-teal: #ffffff;
+  --p1: #1f4a42; --p2: #37796c; --p3: #5c9a8b; --p4: #85b5a8;
+  color-scheme: light dark;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #0d1117; --card: #151b23; --fg: #e6edf3; --muted: #9198a1; --faint: #6e7681; --line: #3d444d; --line2: #232a33;
+    --teal: #3f9a86; --teal-mid: #2f6f62; --teal-soft: #10251f; --amber: #d9a441; --amber-fg: #e6b860; --amber-soft: #201c15;
+    --amber-line: #57462a; --grey: #6e7681; --grey-soft: #30363d; --red: #f85149; --red-soft: #3a1618; --focus: #4493f8;
+    --v-openai: #6c97f0; --v-anthropic: #e08a5a; --v-microsoft: #a383ee; --v-google: #9aa6b2;
+    --ask: #aab4f7; --ask-soft: #1b2040; --ask-line: #38407a; --on-teal: #0d1117;
+    --p1: #a3d6c8; --p2: #6fb3a2; --p3: #458c7b; --p4: #2f6558; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--fg); overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.muted { color: var(--muted); }
+.empty { color: var(--muted); font-style: italic; }
+.note { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+.shell { max-width: 880px; margin: 12px auto 48px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 22px 26px; }
+@media (max-width: 560px) { .shell { margin: 0; border-radius: 0; border-width: 0 0 1px; padding: 12px 14px 24px; } .tools { width: 100%; } .find { flex: 1; width: auto; } }
+
+/* header */
+.head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.logo { display: inline-grid; grid-template-columns: 8px 8px; gap: 2px; }
+.logo i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+.logo i:nth-child(2) { background: var(--teal-mid); }
+.logo i:nth-child(3) { background: var(--grey); grid-column: 2; }
+h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sample { font-size: 12.5px; }
+#refresh { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 7px; color: var(--muted); }
+#refresh:hover { background: var(--line2); color: var(--teal); }
+#refresh svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#refresh[disabled] { cursor: progress; color: var(--teal); }
+#refresh[disabled] svg { animation: turn 1s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #refresh[disabled] svg { animation: none; opacity: .5; } }
+.btn { border: 1px solid var(--line); border-radius: 7px; padding: 3px 10px; background: var(--card); font-size: 12.5px; }
+.btn:hover { border-color: var(--teal); color: var(--teal); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+#refresh[hidden] { display: none; }
+#error:not(:empty) { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--red-soft); color: var(--red); font-size: 13px; }
+
+/* alarms: empty when every check ran and found nothing */
+.alarm { display: block; width: 100%; margin-top: 12px; padding: 10px 14px; border-radius: 9px; background: var(--red-soft); color: var(--red); border: 1px solid var(--red); font-weight: 650; }
+.alarm:hover { text-decoration: underline; }
+.unchecked { margin: 10px 0 0; color: var(--amber-fg); font-size: 12.5px; }
+.unchecked button { text-decoration: underline; }
+
+/* tabs and find */
+.navrow { display: flex; align-items: flex-end; gap: 12px; margin-top: 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs { display: flex; gap: 22px; flex: 1; }
+.tabs button { white-space: nowrap; padding: 6px 0 8px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 14.5px; }
+.tabs button.on { color: var(--teal); border-bottom-color: var(--teal); font-weight: 600; }
+.tools { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; }
+.find { position: relative; width: 240px; }
+#q { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; background: var(--page); color: var(--fg); font: inherit; font-size: 13px; }
+#results { position: absolute; right: 0; top: 100%; z-index: 20; width: min(420px, 92vw); margin: 0; padding: 4px; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.14); max-height: 60vh; overflow: auto; }
+#results[hidden] { display: none; }
+#results button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border-radius: 6px; }
+#results button:hover, #results button:focus-visible { background: var(--line2); }
+#results .rt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#results small { color: var(--muted); }
+#results .none { padding: 6px 8px; color: var(--muted); }
+main { padding-top: 18px; }
+
+/* progress squares */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+/* waiting on you */
+.you-h { color: var(--amber-fg); font-size: 19px; margin: 20px 0 8px; }
+.asks { border: 1px solid var(--amber-line); background: var(--amber-soft); border-radius: 10px; }
+.ask { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; width: 100%; }
+.ask + .ask { border-top: 1px solid var(--amber-line); }
+.ask .tlink { text-decoration-color: var(--amber-line); }
+.decs .tlink { text-decoration-color: var(--ask-line); }
+.ask .body { flex: 1; min-width: 0; }
+.ask .at { font-weight: 550; display: block; }
+.ask small { color: var(--muted); font-size: 12.5px; }
+.ask .age { color: var(--fg); white-space: nowrap; font-size: 13px; }
+.ask .age.long { color: var(--amber-fg); font-weight: 700; }
+.asks-wrap { margin-bottom: 16px; }
+
+/* epic card and detail */
+.ecard { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+article.ecard { position: relative; }
+.details:hover { text-decoration: underline; }
+.details { margin: -6px -8px -6px auto; padding: 6px 8px; color: var(--teal); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.decs { margin-top: 20px; padding: 12px 14px 4px; background: var(--ask-soft); border: 1px solid var(--ask-line); border-radius: 10px; }
+.ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--ask); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ic.now { color: var(--amber); }
+.decs .esec { margin: 0 0 6px; color: var(--ask); }
+.decs .nrow + .esec { margin-top: 14px; }
+.decs .nrow { border-color: var(--ask-line); }
+.decs .nrow.due, .ecard.small .decs .nrow.due { margin: 6px -6px; width: auto; padding: 9px 10px; background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 8px; }
+.decs .nrow.due + .nrow { border-top-color: transparent; }
+.decs .due .at { font-weight: 650; text-decoration-color: var(--amber-line); }
+.beads { margin-top: 22px; }
+.beads .esec { margin-top: 0; color: var(--teal); }
+.nrow .age { color: var(--muted); }
+.nrow .age.go { color: var(--teal); font-weight: 600; }
+.nrow .age.now { color: var(--amber-fg); font-weight: 700; }
+.etop { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr); column-gap: 18px; align-items: start; --state: var(--muted); margin-bottom: 16px; }
+.etop.s-accepted, .etop.s-building, .etop.s-accept { --state: var(--teal); }
+.etop.s-approval { --state: var(--amber-fg); }
+.enum { grid-row: span 3; width: 68px; text-align: center; color: var(--state); }
+.enum b { display: block; font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
+.ename { grid-column: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ename .etitle { flex: 1; min-width: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.estate { display: block; margin-top: 5px; font-size: 14px; line-height: 1.2; font-weight: 700; }
+.ecard.small .estate { font-size: 12.5px; }
+/* A bead without an epic: the epic header's shape, one step lighter. Tinted while in work, grey while it waits. */
+.ecard.small.bcard { --state: var(--muted); --block: var(--line2); padding: 0; margin: 8px 0; overflow: hidden; }
+.ecard.small.bcard.b-working { --state: var(--teal); --block: var(--teal-soft); border-color: var(--teal-mid); }
+.ecard.small.bcard.b-ready { --state: var(--teal); }
+.ecard.small.bcard.b-broken { --state: var(--red); --block: var(--red-soft); border-color: var(--red); }
+.ecard.small.bcard .etop { --state: inherit; }
+.ecard.small.bcard .enum { align-self: stretch; width: 84px; padding: 10px 0; background: var(--block); }
+.ecard.small.bcard .enum b { white-space: nowrap; font: 700 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; }
+.ecard.small.bcard .estate { margin-top: 2px; font-size: 12.5px; }
+.ecard.small.bcard .ename { padding: 10px 16px 0 0; }
+.ecard.small.bcard .etitle { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ecard.small.bcard .esum { padding: 0 16px 10px 0; font-size: 13px; }
+@media (max-width: 560px) { .ecard.small.bcard .etitle { white-space: normal; } .ecard.small.bcard .enum { width: 74px; } }
+.finished { margin-top: 26px; }
+.finished .sec { color: var(--muted); }
+.finished table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--muted); }
+.finished td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line2); vertical-align: baseline; white-space: nowrap; }
+.finished td:last-child { padding-right: 0; text-align: right; }
+.finished .fname { width: 100%; white-space: normal; color: var(--fg); }
+.finished .fepic .fname { font-weight: 600; }
+/* The epic number is not part of the bead id, so copying the code leaves it out. */
+.finished .fnum { -webkit-user-select: none; user-select: none; }
+main > .sec:first-child, main > .asks-wrap:first-child > h2, .well > .sec:first-child { margin-top: 0; }
+@media (max-width: 560px) { .ecard.small.bcard .etitle { white-space: normal; } }
+.etop .esum { grid-column: 2; margin: 0; }
+.idle { margin: 18px 0 0; color: var(--muted); }
+.etitle { margin: 0 0 4px; font-size: 26px; line-height: 1.25; font-weight: 700; }
+h2.etitle { font-size: 28px; }
+.esum { margin: 0 0 14px; max-width: 64ch; font-size: 15.5px; line-height: 1.5; }
+.ecard.small { padding: 12px 16px; margin: 10px 0; }
+.ecard.small .etitle { font-size: 17px; margin-bottom: 2px; }
+.ecard.small .esum { color: var(--muted); font-size: 14px; line-height: 1.45; max-width: 76ch; }
+.ecard.small .enum b { font-size: 30px; }
+.ecard.small .etop { margin-bottom: 0; }
+.etop .acc { grid-column: 2; margin: 4px 0 0; }
+.ecard.small .decs { margin: 10px 0 2px 86px; padding: 8px 12px 2px; }
+.ecard.small .decs .esec { font-size: 12.5px; margin-bottom: 4px; }
+.ecard.small .decs .nrow { padding: 6px 0; }
+.ecard.small .decs .at { font-size: 13.5px; }
+.esec { margin: 18px 0 6px; font-size: 15px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sec.major { font-size: 19px; letter-spacing: -.01em; }
+/* The epic being built: a filled band, so it is the first thing the eye lands on. */
+.etop.band { margin: 0 0 18px; background: var(--teal-soft); border-radius: 12px; overflow: hidden; }
+.ecard > .etop.band { margin: -14px -16px 18px; border-radius: 11px 11px 0 0; }
+.band .enum { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 84px; padding: 14px 0; background: var(--teal); color: var(--on-teal); }
+.band .ename { padding: 14px 16px 0 0; }
+.band .esum { padding: 0 16px 14px 0; }
+.pline .big { font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--teal); }
+.well { margin: 26px -22px 0; padding: 20px 22px 14px; background: var(--page); border: solid var(--line); border-width: 1px 0; }
+.well .ecard { background: var(--card); }
+@media (max-width: 560px) { .well { margin: 22px -14px 0; padding: 18px 14px 10px; } .band .enum { width: 72px; } .ecard.small .enum { width: 58px; } .ecard.small .etop { column-gap: 12px; } .band .enum b { font-size: 40px; } .etop.band { column-gap: 12px; } .ecard.small .decs { margin-left: 0; } }
+.pline { display: block; margin-bottom: 6px; }
+.sq-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+.sq-strip.row { flex-wrap: nowrap; gap: 3px; }
+.sq-strip.row .sq { flex: 1 1 0; min-width: 0; max-width: 24px; }
+.sq { width: 22px; height: 14px; border-radius: 3px; display: inline-block; border: 1.5px solid transparent; flex: none; }
+button.sq:hover { outline: 2px solid var(--focus); outline-offset: 1px; }
+.k-landed.sq { background: var(--teal); }
+.k-closed.sq { background: var(--teal-mid); opacity: .55; }
+.k-working.sq { border-color: var(--teal); background: repeating-linear-gradient(-45deg, var(--teal) 0 2px, transparent 2px 5px); }
+.k-you.sq { background: var(--amber); }
+.k-idle.sq { background: var(--grey); }
+.k-ready.sq { border-color: var(--teal); background: var(--teal-soft); }
+.k-notstarted.sq { border: 1px solid var(--grey-soft); background: var(--line2); }
+.k-broken.sq { background: var(--red); }
+.k-epic.sq { background: var(--teal-soft); border-color: var(--teal); }
+.legend .sq { width: 11px; height: 11px; }
+/* a definition behind an i, for touch and keyboard as well as hover */
+.tip { position: relative; display: inline-block; font-weight: 400; }
+.tip summary { list-style: none; cursor: pointer; width: 15px; height: 15px; border: 1px solid var(--faint); border-radius: 50%; color: var(--muted); font: italic 600 10px/13px Georgia, serif; text-align: center; }
+.tip summary::-webkit-details-marker { display: none; }
+.tip summary:hover, .tip[open] summary { border-color: var(--teal); color: var(--teal); }
+.tip div { position: absolute; z-index: 10; top: 21px; left: 0; width: min(250px, 70vw); padding: 8px 10px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 12.5px; line-height: 1.4; }
+.runs { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.runs th { text-align: left; font-weight: 400; color: var(--muted); }
+.runs th, .runs td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line2); vertical-align: top; }
+.runs .num { text-align: right; white-space: nowrap; }
+.etime .big { font-size: 19px; font-weight: 600; }
+.ss { color: var(--muted); font-size: 12.5px; }
+.back { display: inline-block; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.back:hover { color: var(--teal); }
+.deliv { margin: 10px 0 4px; }
+.acc { color: var(--muted); margin: 8px 0 0; font-size: 13px; }
+.rail { display: flex; gap: 3px; list-style: none; padding: 0; margin: 12px 0 14px; font-size: 12px; color: var(--faint); }
+.rail li { flex: 1; border-top: 3px solid var(--line); padding-top: 6px; position: relative; }
+.rail li.done { border-color: var(--teal-mid); color: var(--muted); }
+.rail li.cur { border-color: var(--fg); color: var(--fg); font-weight: 650; }
+.rail li.cur::before { content: ''; position: absolute; top: -8px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--fg); border: 2px solid var(--card); }
+
+/* days, model shares, right now, calendar, still to come */
+.days { display: flex; gap: 2px; margin: 6px 0 4px; }
+.days .d { flex: 1 1 0; max-width: 22px; height: 14px; border-radius: 3px; }
+.d { display: inline-block; }
+.d0 { background: var(--grey-soft); }
+.d1 { background: var(--teal-mid); opacity: .5; }
+.d2 { background: var(--teal); }
+.legend .d { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.nrow { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 9px 4px; border-top: 1px solid var(--line2); }
+.tlink { text-decoration: underline; text-decoration-color: var(--grey-soft); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.tlink:hover { color: var(--teal); text-decoration-color: currentColor; }
+.nrow .code { flex: none; min-width: 52px; padding-top: 2px; color: var(--muted); }
+.nrow .age.stop { color: var(--red); font-weight: 600; }
+.nrow .body { flex: 1; min-width: 0; }
+.nrow .at { display: block; font-weight: 450; }
+.nrow small { color: var(--muted); font-size: 12.5px; }
+.nrow .age { white-space: nowrap; font-size: 13px; }
+.warn { color: var(--amber-fg); font-weight: 600; }
+.bad { color: var(--red); font-weight: 600; }
+.grow { display: block; padding: 9px 4px 8px; border-top: 1px solid var(--line2); }
+.grow:hover .gt { text-decoration: underline; }
+.ghead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.gt { font-weight: 550; min-width: 0; }
+.gr { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.gr.s-building, .gr.s-accept { color: var(--teal); font-weight: 600; }
+.gtrack { display: block; position: relative; height: 12px; margin: 6px 0 4px; border-bottom: 1px solid var(--line2); }
+.gtrack .d { position: absolute; top: 0; height: 11px; border-radius: 2px; min-width: 2px; }
+.grow small { color: var(--muted); font-size: 12.5px; }
+.etab { font-size: 13px; }
+.etr { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(48px, .6fr)); gap: 8px; align-items: baseline; padding: 7px 4px; border-top: 1px solid var(--line2); }
+.etr.th { border-top: 0; color: var(--muted); font-size: 12px; }
+a.etr:hover span:first-child { text-decoration: underline; }
+.etr span + span { text-align: right; white-space: nowrap; }
+.etr.th span + span { white-space: normal; }
+.accwhen .crit { list-style: none; padding: 10px 14px; margin: 0; border: 1px solid var(--line); border-left: 3px solid var(--teal); border-radius: 8px; }
+.crit li { display: flex; gap: 8px; padding: 3px 0; }
+.crit li.para { display: block; color: var(--muted); }
+.crit .cm { color: var(--faint); width: 12px; flex: none; text-align: center; }
+.crit .cm.ck { color: var(--teal); font-weight: 700; }
+.erecord { margin-top: 18px; }
+.sec { font-size: 15px; font-weight: 700; margin: 22px 0 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.hint { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+
+.linkrow { display: block; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.inlink { color: var(--teal); font-weight: 600; }
+.inlink:hover { text-decoration: underline; }
+.linkrow:hover { color: var(--teal); }
+
+/* models */
+.msq { width: 10px; height: 10px; border-radius: 2px; display: inline-block; background: var(--v-x); }
+.v-openai { background: var(--v-openai) !important; }
+.v-anthropic { background: var(--v-anthropic) !important; }
+.v-microsoft { background: var(--v-microsoft) !important; }
+.v-google { background: var(--v-google) !important; }
+
+/* scope */
+.axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin: 10px 0 2px; }
+.srow { border-top: 1px solid var(--line2); }
+.srow.open { background: var(--line2); border-radius: 8px; }
+.shead { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 6px 4px; }
+.caret { color: var(--muted); font-size: 11px; transition: transform .12s; }
+.srow.open .caret { transform: rotate(90deg); }
+.stitle { flex: 1; min-width: 0; font-weight: 550; }
+.sstate { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.sstate.k-landed { color: var(--teal); font-weight: 600; }
+.sstate.k-you { color: var(--amber-fg); font-weight: 600; }
+.sstate.k-broken { color: var(--red); font-weight: 600; }
+.sstate.k-working { color: var(--teal); }
+.cal { position: relative; height: 12px; margin: 2px 6px 10px 6px; }
+.cal .track { position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: var(--line); }
+.cal .wait, .cal .claim { position: absolute; top: 1px; height: 9px; border-radius: 3px; }
+.cal .wait { background: var(--grey-soft); }
+.cal .claim { background: var(--teal-mid); }
+.cal .tick { position: absolute; top: -1px; width: 2px; height: 13px; margin-left: -1px; background: var(--teal); border-radius: 1px; }
+.cal .ring { position: absolute; top: 0; width: 11px; height: 11px; margin-left: -5px; border: 2px solid var(--teal); border-radius: 50%; background: var(--card); }
+.legend .bw, .legend .bc { width: 16px; height: 8px; border-radius: 3px; background: var(--grey-soft); display: inline-block; }
+.legend .bc { background: var(--teal-mid); }
+.legend .tk { width: 2px; height: 12px; background: var(--teal); display: inline-block; }
+.legend .rg { width: 10px; height: 10px; border: 2px solid var(--teal); border-radius: 50%; display: inline-block; }
+
+/* story */
+.story-wrap { padding: 0 10px 12px 26px; }
+.story { list-style: none; margin: 0; padding: 0; }
+.story li { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; }
+.edot, .gdot { width: 9px; height: 9px; border-radius: 50%; flex: none; transform: translateY(1px); }
+.edot { background: var(--teal); }
+.gdot { background: var(--grey-soft); }
+.story .gap { color: var(--muted); font-size: 12.5px; }
+.k-opened .edot { background: var(--grey); }
+.k-comment .edot { background: var(--teal-mid); }
+.k-open .edot { background: transparent; border: 2px solid var(--teal); }
+.etext { flex: 1; min-width: 0; }
+.ewhen { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.facts { font-size: 12.5px; margin: 8px 0 0; }
+.facts.v-same { color: var(--red); }
+.story-wrap .btn { margin-top: 10px; }
+
+/* insights */
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 22px 0 30px; }
+.fig { display: flex; flex-direction: column; }
+.fig h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 550; color: var(--muted); }
+.fig .big { font-size: 38px; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; margin: 2px 0 8px; }
+.fig p { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.trend { max-width: 222px; }
+.tbars { display: flex; gap: 2px; height: 44px; border-bottom: 1px solid var(--line); }
+.tbars .hov { flex: 1; display: flex; align-items: flex-end; }
+.tbars i { width: 100%; min-height: 2px; background: var(--teal); border-radius: 4px 4px 0 0; }
+.tax { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 3px; }
+.hov { position: relative; }
+.hov:hover::after { content: attr(data-tip); position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 0; width: max-content; max-width: 230px; padding: 5px 8px; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.14); font-size: 12px; line-height: 1.35; pointer-events: none; }
+.tbars .hov:hover::after { bottom: auto; top: calc(100% + 5px); }
+.tbars .hov:nth-child(n+5):hover::after, .split .hov:last-child:not(:first-child):hover::after { left: auto; right: 0; }
+.sum { margin-left: auto; font-size: 13px; font-weight: 600; }
+.split { display: flex; gap: 2px; height: 22px; margin: 4px 0 10px; }
+.split span { flex-basis: 0; min-width: 3px; }
+.split span:first-child { border-radius: 4px 0 0 4px; }
+.split span:last-child { border-radius: 0 4px 4px 0; }
+.p-build { background: var(--p1); } .p-fix { background: var(--p2); } .p-review { background: var(--p3); } .p-council { background: var(--p4); }
+.legend .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.legend b { font-weight: 600; color: var(--fg); }
+.mtab { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mtab th { font-weight: 400; font-size: 12.5px; color: var(--muted); text-align: left; padding: 4px 0; }
+.mtab td { padding: 8px 0; border-top: 1px solid var(--line2); }
+.mtab .num { text-align: right; width: 74px; font-variant-numeric: tabular-nums; }
+.mtab b { margin: 0 8px; font-weight: 600; white-space: nowrap; }
+.mtab small { color: var(--muted); font-size: 12px; }
+.mtab .barcell { width: 30%; padding-left: 16px; }
+.mfill { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--v-x); }
+@media (max-width: 640px) {
+  .figs { grid-template-columns: 1fr; gap: 18px; margin-top: 16px; }
+  .fig { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; }
+  .fig h3, .fig p { grid-column: 1 / -1; }
+  .fig .big { margin-bottom: 14px; }
+  .mtab .runs-n { display: none; }
+  .mtab .barcell { display: none; }
+  .mtab .num { width: 62px; }
+  .mtab small { display: block; margin-left: 18px; }
+}
+
+/* drawer */
+#drawer { inset: 0 0 0 auto; margin: 0; padding: 0; width: min(560px, 100vw); max-width: 100%; height: 100%; max-height: 100%; background: var(--card); color: var(--fg); border: 0; border-left: 1px solid var(--line); }
+#drawer[open] { display: flex; flex-direction: column; }
+#drawer::backdrop { background: rgba(0,0,0,.28); }
+.dh { padding: 14px 18px 10px; border-bottom: 1px solid var(--line); }
+.dh .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dh h3 { margin: 8px 0 0; font-size: 17px; }
+.dh .x { margin-left: auto; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); }
+.pill .sq { width: 10px; height: 10px; }
+.db { padding: 6px 18px 30px; overflow: auto; flex: 1; }
+.db h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 6px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.kv > :nth-child(odd) { color: var(--muted); }
+.text { white-space: pre-wrap; font-size: 13px; background: var(--page); border-radius: 8px; padding: 8px 10px; }
+.tag { display: inline-block; padding: 0 7px; margin: 0 4px 3px 0; border-radius: 999px; background: var(--line2); font-size: 12px; }
+.rel { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 4px; border-radius: 6px; font-size: 13px; }
+button.rel:hover { background: var(--line2); }
+.rel .rt { flex: 1; min-width: 0; }
+.rel small { color: var(--muted); white-space: nowrap; }
+.comment { border-top: 1px solid var(--line2); padding: 8px 0; }
+.comment .who { font-size: 12px; color: var(--muted); }
+.comment .text { background: none; padding: 2px 0; }
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="head">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><h1 id="title">SPI Watch Factory</h1></div>
+  <span id="sample" class="muted" hidden>sample data</span>
+</header>
+<div role="alert" id="error"></div>
+<div id="alarms"></div>
+<div class="navrow">
+  <nav class="tabs" aria-label="Board views">
+    <button type="button" data-tab="backlog">Work</button>
+    <button type="button" data-tab="insights">Insights</button>
+  </nav>
+  <div class="tools">
+    <div class="find"><input id="q" type="search" placeholder="Find a bead" aria-label="Find a bead by id, title or label" autocomplete="off"><ul id="results" hidden></ul></div>
+    <button id="refresh" type="button" aria-label="Refresh" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.4 6.2A5.8 5.8 0 1 0 13.8 8.6M13.7 2.6v3.7H10"/></svg></button>
+  </div>
+</div>
+<main id="view"></main>
+<template id="i-decision"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M6.2 6.4a1.85 1.85 0 1 1 2.7 1.65c-.6.3-.9.65-.9 1.25M8 11.4v.05"/></svg></template>
+<template id="i-check"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.4 8S3.8 3.6 8 3.6 14.6 8 14.6 8 12.2 12.4 8 12.4 1.4 8 1.4 8Z"/><circle cx="8" cy="8" r="1.9"/></svg></template>
+<template id="i-approve"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.4 1.8h9.2v12.4H3.4zM5.7 8.1l1.6 1.6 3-3.3"/></svg></template>
+</div>
+<dialog id="drawer" aria-labelledby="dr-title"><div class="dh" id="dh"></div><div class="db" id="db"></div></dialog>
+<script nonce="/*__NONCE__*/">
+'use strict';
+const M = /*__MODEL__*/null;
+const B = M.beads, G = M.board;
+const $ = (s) => document.querySelector(s);
+const view = $('#view');
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+
+// ---------- words and times
+const DAY = 864e5, NOW = Date.parse(M.generatedAt);
+const ms = (v) => { const t = Date.parse(v || ''); return Number.isFinite(t) ? t : null; };
+const plural = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`;
+const joinAnd = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const thisYear = new Date(NOW).getFullYear();
+function day(v) {
+  const t = ms(v); if (t == null) return '';
+  const d = new Date(t);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === thisYear ? {} : { year: 'numeric' }) });
+}
+function stamp(v) {
+  const t = ms(v); if (t == null) return '';
+  return new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+function dur(x) {
+  if (x == null || !Number.isFinite(x)) return '';
+  const m = Math.round(x / 6e4);
+  if (m < 1) return 'under a minute';
+  if (m < 60) return `${m}m`;
+  const hr = Math.floor(m / 60), mm = m % 60;
+  if (hr < 10) return mm ? `${hr}h ${mm}m` : `${hr}h`;
+  if (hr < 48) return `${Math.round(m / 60)}h`;
+  return plural(Math.round(x / DAY), 'day');
+}
+const span = (x) => (x < DAY ? dur(x) : plural(Math.round(x / DAY), 'day'));
+const firstLine = (s, n = 160) => { const l = String(s || '').split('\n').map((t) => t.trim()).find(Boolean) || ''; return l.length > n ? l.slice(0, n - 1) + '…' : l; };
+const splitModels = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
+const modelName = (id) => G.labels[id] || id;
+
+const KIND = {
+  landed: ['Landed', 'Closed with a landing recorded'],
+  closed: ['Closed without code', 'Closed without landing code: a decision, spike or chore, or set aside'],
+  broken: ['Main broken', 'Tracks a broken main; nothing else lands until it closes'],
+  working: ['In progress', 'Claimed and at build, review or fix, or mid-landing. The tracker can\u2019t tell whether an agent is running right now'],
+  you: ['Needs you now', 'Work has stopped until you answer, approve or sign off'],
+  idle: ['Not moving', 'Blocked, deferred, or awaiting landing'],
+  ready: ['Ready to start', 'An agent could pick it up now'],
+  notstarted: ['Not ready yet', 'Waiting for other beads, a decision or a plan approval'],
+};
+const KINDS = Object.keys(KIND);
+const EPIC = {
+  accepted: ['accepted', 'Accepted'],
+  accept: ['all closed, awaiting acceptance', 'Awaiting acceptance'],
+  building: ['being built', 'Building'],
+  approval: ['awaiting your approval', 'Awaiting your approval'],
+  notstarted: ['not started', 'Not started'],
+};
+const epicOf = (id) => G.epics.find((e) => e.id === id) || null;
+
+function stateWord(x) {
+  if (x.epic) { const e = epicOf(x.id); return e ? EPIC[e.state][1] : 'Epic'; }
+  const k = G.kinds[x.id];
+  if (k === 'landed') return 'Landed';
+  if (k === 'closed') return `Closed · ${day(x.closed) || 'date unknown'}`;
+  if (k === 'broken') return 'Main broken';
+  if (x.decision && !G.asks.some((a) => a.id === x.id && a.due)) return isCheck(x) ? 'Check' : 'Decision';
+  if (k === 'you') return x.decision ? `${isCheck(x) ? 'Check' : 'Decision'} · Now` : 'Needs you now';
+  if (x.landingUnfinished) return 'Landing unfinished';
+  if (x.place === 'flight') return { build: 'Building', review: 'In review', fix: 'Fixing', ready: 'Awaiting landing' }[x.stage] || 'Claimed, stage unknown';
+  return { blocked: 'Blocked', deferred: 'Deferred', claimable: 'Ready to start', readybase: 'Can build on its blockers', waiting: 'Waiting on other beads',
+    unlisted: 'Open', approval: 'Plan not approved yet', 'status-unknown': 'Status unknown' }[x.place] || 'Open';
+}
+
+// ---------- alarms and checks
+// Only exceptions show. A check that could not run says so, so an empty space means it passed.
+const asItems = (ids) => ids.map((id) => ({ id }));
+const openThese = (title, items) => (items.length === 1 ? openBead(items[0].id) : openList(title, items));
+function alarms() {
+  const S = G.status, out = [];
+  if (S.mainBroken.length) out.push(h('button', { type: 'button', class: 'alarm', onclick: () => openThese('Main is broken', asItems(S.mainBroken)) }, 'Main is broken · landings paused ›'));
+  const failed = [];
+  if (!S.seatsRead) failed.push('vendors');
+  if (!['enabled', 'off'].includes(S.ci)) failed.push('CI');
+  const unread = asItems(M.coverage.notRead);
+  if (failed.length || unread.length) out.push(h('p', { class: 'unchecked' }, failed.length ? `Couldn\u2019t check ${joinAnd(failed)}` : null, failed.length && unread.length ? ' · ' : null,
+    unread.length ? h('button', { type: 'button', onclick: () => openThese('Comments not read', unread) }, `Couldn\u2019t read comments on ${plural(unread.length, 'bead')}`) : null));
+  $('#alarms').replaceChildren(...out);
+}
+// Records that need tidying: nothing here stops work.
+function cleanup() {
+  const V = G.status.vendor;
+  const items = [...M.hygiene.open, ...M.hygiene.graph].map((w) => ({ id: w.id, note: w.text }))
+    .concat(V.unknown.map((id) => ({ id, note: 'model or vendor unknown' })), V.same.filter((id) => B[id].status === 'closed').map((id) => ({ id, note: 'closed with a same-vendor review' })));
+  return items.length ? h('button', { type: 'button', class: 'inlink', onclick: () => openList('Records to clean up', items) }, `${items.length} to clean up ›`) : 'All in order';
+}
+const sameVendor = (epic) => G.status.vendor.same.filter((id) => B[id].status !== 'closed' && (!epic || B[id].slice === epic));
+function checksBlock() {
+  const S = G.status, V = S.vendor;
+  const row = (name, value, note) => [h('div', {}, name), h('div', {}, value, note ? h('span', { class: 'muted' }, ` · ${note}`) : null)];
+  return h('section', {}, h('h3', { class: 'sec' }, 'Factory checks'), h('div', { class: 'kv' },
+    row('Main', S.mainBroken.length ? 'Broken' : 'Not broken', S.mainBroken.length ? 'landings paused' : null),
+    row('CI', { enabled: 'Set up', off: 'Off' }[S.ci] || 'Couldn\u2019t check', { enabled: 'whether a commit passed is not read', off: 'landings need your confirmation' }[S.ci]),
+    row('Reviews', S.seatsRead ? `${plural(V.differ, 'bead')} reviewed across vendors` : 'Couldn\u2019t check vendors', S.seatsRead ? [V.same.length ? `${V.same.length} by the same vendor` : null, V.unknown.length ? `${V.unknown.length} unknown` : null].filter(Boolean).join(' · ') : null),
+    row('Records', cleanup(), 'gaps in the tracker for an agent to fix')));
+}
+
+// ---------- shared pieces
+// The idle colour covers several states, so its key names each one instead of the colour.
+function kindLegend(e) {
+  const key = (k, name, n) => h('span', { title: KIND[k][1] }, h('span', { class: `sq k-${k}` }), name, h('span', { class: 'muted' }, n));
+  return h('div', { class: 'legend' }, KINDS.filter((k) => e.counts[k]).flatMap((k) => {
+    if (k !== 'idle') return key(k, KIND[k][0], e.counts[k]);
+    const by = new Map();
+    for (const id of e.beads) if (G.kinds[id] === 'idle') by.set(stateWord(B[id]), (by.get(stateWord(B[id])) || 0) + 1);
+    return [...by].map(([name, n]) => key(k, name, n));
+  }));
+}
+const ONE_ROW = 40;
+function strip4(e, interactive) {
+  return h('div', { class: `sq-strip${!interactive && e.beads.length <= ONE_ROW ? ' row' : ''}`, 'aria-hidden': interactive ? null : 'true' }, e.beads.map((id) => {
+    const k = G.kinds[id], x = B[id], label = `${x.title || id} · ${stateWord(x)}`;
+    return interactive
+      ? h('button', { type: 'button', class: `sq k-${k}`, title: label, 'aria-label': label, onclick: () => openRow(e, id) })
+      : h('span', { class: `sq k-${k}`, title: label });
+  }));
+}
+const vclass = (m) => (['openai', 'anthropic', 'microsoft', 'google'].includes(m.vendor) ? `v-${m.vendor}` : '');
+const LEVEL = ['no bead was claimed', 'a bead was claimed', 'a claim, comment or closure was recorded'];
+function daySquares(a) {
+  if (!a || a.days.length > 90) return null;
+  return h('div', { class: 'days', 'aria-hidden': 'true' }, a.days.map((d) => h('span', { class: `d d${d.level}`, title: `${day(d.at)}: ${LEVEL[d.level]}` })));
+}
+const dayKey = () => h('div', { class: 'legend' },
+  h('span', {}, h('span', { class: 'd d2' }), 'event recorded'),
+  h('span', {}, h('span', { class: 'd d1' }), 'claimed, no event'),
+  h('span', {}, h('span', { class: 'd d0' }), 'nothing claimed'));
+const tip = (about, text) => h('details', { class: 'tip' }, h('summary', { 'aria-label': `About ${about}` }, 'i'), h('div', {}, text));
+// ---------- usage and cost, from the records seat runs leave
+const num = (n, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d });
+const cred = (n) => num(n, n < 100 ? 1 : 0);
+const tok = (n) => (n >= 1e6 ? `${num(n / 1e6, 1)}M` : n >= 1e3 ? `${num(n / 1e3)}k` : num(n));
+const hrs = (t) => (t < 36e5 ? `${Math.round(t / 6e4)}m` : `${num(t / 36e5, 1)}h`);
+const share = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+// A sum that had to leave runs out says so, and one with nothing in it is not a zero.
+const known = (u, miss, text) => (miss === u.runs ? 'Unknown' : miss ? `${text}+` : text);
+const missing = (n) => (n ? `${plural(n, 'run')} unknown` : null);
+const usageLine = (u) => (u.runs ? `${known(u, u.unknownCredits, cred(u.credits))} credits · ${plural(u.runs, 'agent run')} · ${known(u, u.unknownTime, hrs(u.ms))} agent time` : null);
+const PART = { build: 'Build', fix: 'Fix', review: 'Review', council: 'Council' };
+const unrecorded = (u) => (u.unrecorded.length ? h('button', { type: 'button', class: 'linkrow', onclick: () => openList('No usage recorded', asItems(u.unrecorded)) }, `${plural(u.unrecorded.length, 'bead')} built or reviewed with no usage recorded ›`) : null);
+function costBlock(u, rework) {
+  const sec = h('section', {}, h('h3', { class: 'sec' }, 'Where the credits go', tip('credits', 'What each agent run reported when it ended. Agent time is start to exit, added up across runs, so parallel runs count in full. A + means some runs reported nothing.'),
+    u.runs ? h('span', { class: 'sum' }, `${known(u, u.unknownCredits, cred(u.credits))} credits`) : null));
+  if (!u.runs) { sec.append(h('p', { class: 'muted' }, 'No agent runs recorded yet.'), unrecorded(u) ?? ''); return sec; }
+  const parts = u.parts.filter((p) => p.credits > 0);
+  const text = (p) => `${PART[p.part]} ${share(p.credits, u.credits)} · ${known(p, p.unknownCredits, cred(p.credits))} credits · ${plural(p.runs, 'run')}`;
+  if (parts.length) sec.append(h('div', { class: 'split', 'aria-hidden': 'true' }, parts.map((p) => h('span', { class: `hov p-${p.part}`, 'data-tip': text(p), style: `flex-grow:${p.credits}` }))));
+  sec.append(h('div', { class: 'legend' }, u.parts.map((p) => h('span', {}, h('span', { class: `sw p-${p.part}` }), h('span', {}, h('b', {}, `${PART[p.part]} ${p.unknownCredits === p.runs ? 'unknown' : share(p.credits, u.credits)}`), ` · ${known(p, p.unknownCredits, cred(p.credits))} credits`)))));
+  sec.append(h('p', { class: 'note' }, [plural(u.runs, 'agent run'), u.unknownCredits ? `${u.unknownCredits} without credits` : null, `${known(u, u.unknownTime, hrs(u.ms))} agent time`,
+    `${known(u, u.unknownTokens, tok(u.input + u.output))} tokens`, u.input ? `${share(u.cached, u.input)} of input cached` : null, rework && u.runs > u.unknownCredits ? `${share(u.repeat.credits, u.credits)} rework` : null].filter(Boolean).join(' · ')));
+  sec.append(unrecorded(u) ?? '');
+  return sec;
+}
+function costliest(u) {
+  if (u.beads.length < 2) return null;
+  return h('section', {}, h('h3', { class: 'sec' }, 'Costliest beads'), h('div', {}, u.beads.slice(0, 5).map((b) => relRow(b.id, `${known(b, b.unknownCredits, cred(b.credits))} credits · ${plural(b.runs, 'run')}`))));
+}
+function runsTable(runs) {
+  const ROLE = { build: 'Build', fix: 'Fix', review: 'Review', review2: 'Second review', council1: 'Council 1', council2: 'Council 2', advisory: 'Advisory' };
+  const q = (v, f) => (v == null ? '?' : f(v));
+  return h('table', { class: 'runs' }, h('thead', {}, h('tr', {}, ['Run', 'Model', 'Credits', 'Tokens', 'Time'].map((t, i) => h('th', { class: i > 1 ? 'num' : null }, t)))),
+    h('tbody', {}, runs.map((r) => h('tr', {}, h('td', {}, `${ROLE[r.role]} ${r.n}${r.exit && r.exit !== 'ok' ? ` · ${r.exit}` : ''}`), h('td', {}, r.model ? modelName(r.model) : 'Unknown'),
+      h('td', { class: 'num' }, q(r.credits, cred)), h('td', { class: 'num' }, r.input == null || r.output == null ? '?' : `${tok(r.input)} in · ${tok(r.output)} out`), h('td', { class: 'num' }, q(r.ms, hrs))))));
+}
+function timeBlock(e) {
+  const s = e.span, a = e.activity;
+  const sec = h('section', { class: 'etime' }, h('h3', { class: 'sec' }, 'Elapsed time', h('span', { class: 'hint' }, 'calendar, not effort')));
+  if (!s) { sec.append(h('p', { class: 'muted' }, e.state === 'accepted' && !e.closedAt ? 'Closure date unknown.' : 'No claim recorded yet.')); return sec; }
+  sec.append(h('div', {}, h('span', { class: 'big' }, a ? plural(a.days.length, 'day') : span(s.ms)), ' ',
+    h('span', { class: 'ss' }, `${day(s.from)} to ${s.open ? 'now' : day(s.to)}${a ? ` · events on ${plural(a.recorded, 'day')}` : ''}`)));
+  const squares = daySquares(a);
+  if (squares) sec.append(squares, dayKey());
+  return sec;
+}
+function acceptLine(e) {
+  const n = e.criteria.filter((c) => c.kind === 'item').length;
+  if (e.state === 'accept') return ['Every bead is closed', 'awaiting your acceptance', n ? `${plural(n, 'criterion', 'criteria')} to judge` : null].filter(Boolean).join(' · ');
+  return e.criteria.length ? null : 'No acceptance criteria recorded';
+}
+// Number, name, state: the number matches the tile in the strip above.
+function epicTop(e, detail, state, small) {
+  const word = state ?? `${EPIC[e.state][1]}${e.state === 'accepted' && e.closedAt ? ` ${day(e.closedAt)}` : ''}`;
+  return h('header', { class: `etop s-${e.state}${small || !ACTIVE.includes(e.state) ? '' : ' band'}` },
+    h('div', { class: 'enum' }, e.num != null ? h('b', {}, h('span', { class: 'vh' }, 'Epic '), String(e.num)) : null, word ? h('span', { class: 'estate' }, word) : null),
+    h('div', { class: 'ename' }, h(detail ? 'h2' : 'h3', { class: 'etitle' }, e.title || e.id),
+      detail ? null : h('a', { class: 'details', href: `#epic=${encodeURIComponent(e.id)}`, 'aria-label': `Details of ${e.label}, ${e.title || e.id}` }, 'Details ›')),
+    e.summary ? h('p', { class: 'esum' }, e.summary) : null,
+    small && e.total ? h('p', { class: 'acc' }, `${plural(e.total, 'bead')} planned`) : null);
+}
+function delivery(e, interactive) {
+  const line = e.total ? [h('span', { class: 'big' }, String(e.landed + e.closedNoLanding)), ` of ${plural(e.total, 'bead')} closed`] : 'Not broken down into beads yet';
+  return h('div', { class: 'deliv' }, h('b', { class: 'pline' }, line), e.total ? strip4(e, interactive) : null, e.total ? kindLegend(e) : null);
+}
+
+// ---------- right now
+// A claim is quiet when its lease ran out and nothing has been recorded for an hour.
+const QUIET = 36e5;
+const shortId = (id) => id.replace(/^.*-/, '');
+const titleLink = (id, text, onclick) => h('button', { type: 'button', class: 'at tlink', onclick: onclick || (() => openBead(id)) }, text || B[id].title || id);
+// One bead inside an epic: its code, its title as the link, a line of context, and its state as plain text.
+function beadRow(id, sub, state, tone) {
+  return h('div', { class: 'nrow' }, h('span', { class: 'mono code' }, shortId(id)),
+    h('span', { class: 'body' }, titleLink(id), sub ? h('small', {}, sub) : null), state ? h('span', { class: `age${tone ? ` ${tone}` : ''}` }, state) : null);
+}
+function nowRow(n) {
+  const x = B[n.id];
+  const by = x.stage === 'build' || x.stage === 'fix' ? splitModels(x.md['build.model']).pop() : null;
+  const quiet = x.leaseExpired && n.idle != null && n.idle > QUIET;
+  const sub = [by ? modelName(by) : null, n.idle != null ? `Updated ${dur(n.idle)} ago` : null].filter(Boolean).join(' · ');
+  return beadRow(n.id, [sub, quiet ? h('b', { class: 'warn' }, `${sub ? ' · ' : ''}Claim expired, no recent activity`) : null], stateWord(x), n.kind === 'working' ? 'go' : '');
+}
+function vendorRow(id) {
+  return beadRow(id, h('b', { class: 'bad' }, 'Same-vendor review'), stateWord(B[id]), 'stop');
+}
+const heldTitle = (items) => (items.some((x) => B[x.id].place === 'blocked') ? 'Beads blocked or being worked on' : 'Beads being worked on now');
+function heldRows(items, same) {
+  return [...same.map(vendorRow), ...items.map(nowRow)];
+}
+function nowBlock(epic) {
+  const items = G.now.filter((n) => n.epic === epic), same = sameVendor(epic);
+  if (!items.length && !same.length) return null;
+  return h('section', {}, h('h3', { class: 'sec' }, heldTitle(items)), h('div', {}, heldRows(items, same)));
+}
+
+// ---------- waiting on you
+// The question itself, without the tracker's numbering.
+function decisionName(x) {
+  const t = String(x.title || x.id).replace(/^\s*(?:slice\s+\d+\s+)?checkpoint\s*:\s*/i, '').replace(/^\s*(?:decide|decision|ruling)(?:\s+Q\d+)?\s*:\s*/i, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+// A check needs the maintainer's eyes or machine; a decision needs only an answer.
+const isCheck = (x) => x.decision && ((x.labels || []).includes('checkpoint') || /\bcheckpoint\b/i.test(x.title || ''));
+function icon(x, now) {
+  const el = $(`#i-${!x.decision ? 'approve' : isCheck(x) ? 'check' : 'decision'}`).content.firstElementChild.cloneNode(true);
+  if (now) el.classList.add('now');
+  return el;
+}
+const askName = (x) => (isCheck(x) ? `Check: ${decisionName(x)}` : decisionName(x));
+function decisionSub(a) {
+  const held = a.holds || [], gates = a.impact.gates.map((id) => (epicOf(id) || { label: id }).label);
+  if (a.impact.beads == null) return 'What it holds up is unknown: a cycle or a missing bead is on its path';
+  if (held.length) return `${a.due ? 'Holding up' : 'Needed by'} ${held.length === 1 ? `\u201c${B[held[0]].title || held[0]}\u201d` : plural(held.length, 'bead')}`;
+  if (!a.due) return null;
+  return gates.length ? `${joinAnd(gates)} can\u2019t start without it` : a.target ? `The last step before ${epicOf(a.target).label} can finish` : null;
+}
+const askWords = {
+  breakdown: (x, e) => [`Approve the ${e ? e.label : x.title} plan${e && e.title ? ` · ${e.title}` : ''}`],
+  decision: (x) => [askName(x)],
+  exempt: (x) => [`Sign off: ${x.title}`, 'Review exempt', 'Landing needs sign-off'],
+  preci: (x) => [`Confirm Markdown-only: ${x.title}`, 'CI off', 'Landing needs confirmation'],
+  'preci-unknown': (x) => [`Check CI: ${x.title}`, 'CI unknown', 'Landing may need confirmation'],
+  'decision-later': (x) => [askName(x)],
+  'missing-blocker': (x) => [x.title, 'Waits on a bead missing from the tracker'],
+};
+// What the drawer says to record, by reason.
+const NEEDS = {
+  exempt: 'Your sign-off on the reviewed commit, recorded as exempt.head',
+  preci: 'Your confirmation that the commit is Markdown-only, recorded as preci.head',
+  'preci-unknown': 'CI state is unknown; landing may need your preci.head',
+};
+function impactParts(a) {
+  const i = a.impact, e = a.epic ? epicOf(a.epic) : null;
+  const gates = i.gates.map((id) => (epicOf(id) || { label: id }).label);
+  const parts = [];
+  if (i.kind === 'plan') parts.push(i.beads ? `${plural(i.beads, 'proposed bead')} ${i.beads === 1 ? 'needs' : 'need'} approval before work can start` : 'No open bead waits on this');
+  else {
+    if (i.beads == null) parts.push('Impact unknown: a cycle or a missing bead is on its path');
+    else if (i.beads) parts.push(`Holds up ${plural(i.beads, 'bead')}`);
+    else if (i.kind !== 'landing' && !i.landings && !gates.length) parts.push(e ? 'Nothing waits on this in the epic' : 'Nothing waits on this');
+    if (i.landings == null) { if (i.beads != null) parts.push('Landings behind it unknown'); }
+    else if (i.landings) parts.push(`${plural(i.landings, i.kind === 'landing' ? 'more landing' : 'landing')} behind it`);
+  }
+  if (gates.length) parts.push(`Gates ${joinAnd(gates)}`);
+  return parts;
+}
+const WEEK = 7 * DAY;
+function askItem(a) {
+  const x = B[a.id], e = a.epic ? epicOf(a.epic) : null;
+  const words = a.reasons.map((r) => (askWords[r] || ((y) => [y.title, r]))(x, e));
+  const breakdown = a.reasons.includes('breakdown');
+  const sub = [breakdown ? null : e ? e.label : 'Outside any epic', ...words.flatMap((w) => w.slice(1)), ...(a.reasons.includes('decision') ? [decisionSub(a)] : impactParts(a))];
+  return h('div', { class: 'ask' },
+    icon(x, a.due),
+    h('span', { class: 'body' }, titleLink(a.id, words[0][0], breakdown ? () => go(`epic=${a.id}`) : null), h('small', {}, sub.filter(Boolean).join(' · '))),
+    h('span', { class: `age${a.since && a.due && NOW - ms(a.since) > WEEK ? ' long' : ''}`, title: a.since ? `Since ${stamp(a.since)}` : null }, a.since && a.due ? dur(NOW - ms(a.since)) : null));
+}
+function asksBlock(now) {
+  return now.length ? h('section', { class: 'asks-wrap' }, h('h2', { class: 'you-h' }, 'Needs you now'), h('div', { class: 'asks' }, now.map(askItem))) : null;
+}
+
+// ---------- epic backlog
+function calendarBlock(E) {
+  const rows = E.filter((e) => ['accepted', 'accept', 'building'].includes(e.state));
+  if (!rows.length) return null;
+  const drawn = rows.filter((e) => e.activity);
+  const from = Math.min(...drawn.map((e) => ms(e.activity.days[0].at)));
+  const to = Math.max(...drawn.map((e) => ms(e.activity.days.at(-1).at) + DAY));
+  const pct = (v) => `${(v * 100).toFixed(2)}%`;
+  const sec = h('section', {}, h('h3', { class: 'sec' }, 'Epic timeline'));
+  if (drawn.length) sec.append(dayKey(), h('div', { class: 'axis' }, h('span', {}, day(new Date(from).toISOString())), h('span', {}, 'now')));
+  sec.append(h('div', {}, rows.map((e) => {
+    const a = e.activity;
+    const right = e.state === 'accepted' ? `Accepted${e.closedAt ? ` ${day(e.closedAt)}` : ''}` : EPIC[e.state][1];
+    const parts = [a ? plural(a.days.length, 'day') : 'dates not recorded', `${e.landed} of ${e.total} landed`];
+    return h('a', { class: 'grow', href: `#epic=${encodeURIComponent(e.id)}` },
+      h('span', { class: 'ghead' }, h('span', { class: 'gt' }, `${e.label} · ${e.title || e.id}`), h('span', { class: `gr s-${e.state}` }, `${right} ›`)),
+      a ? h('span', { class: 'gtrack', 'aria-hidden': 'true' }, a.days.map((d) => h('span', { class: `d d${d.level}`, style: `left:${pct((ms(d.at) - from) / (to - from))};width:calc(${pct(DAY / (to - from))} - 1px)` }))) : null,
+      h('small', {}, parts.join(' · ')));
+  })));
+  return sec;
+}
+// Every other epic as a compact card: number, name, what it gives you. The whole card opens the epic.
+function smallCard(e, state) {
+  return h('article', { class: 'ecard small' }, epicTop(e, false, state, true), decisionRows(e));
+}
+function aheadBlock(E, waiting) {
+  const rows = E.filter((e) => e.state === 'approval' || e.state === 'notstarted');
+  if (!rows.length && !waiting.length) return null;
+  return h('section', { class: 'well' }, h('h2', { class: 'sec major' }, 'Not started'), waiting.slice(0, LOOSE_MAX).map((id) => beadCard(id)),
+    waiting.length > LOOSE_MAX ? h('button', { type: 'button', class: 'linkrow', onclick: () => openThese('Beads not started', asItems(waiting)) }, `${plural(waiting.length - LOOSE_MAX, 'more bead')} without an epic ›`) : null,
+    rows.map((e) => smallCard(e, e.state === 'approval' ? 'Needs approval' : '')));
+}
+const isClosed = (id) => B[id].status === 'closed';
+let finishedShown = 5;
+const epicPrefix = (id) => { const n = B[id].slice ? epicOf(B[id].slice)?.num : null; return n == null ? '' : `${n}.`; };
+// Accepted epics and closed beads, newest first; one with no recorded date goes last.
+function finishedBlock(E) {
+  const rows = [...E.filter((e) => e.state === 'accepted').map((e) => ({ epic: e, at: e.closedAt })),
+    ...Object.keys(B).filter((id) => !B[id].epic && isClosed(id)).map((id) => ({ id, at: B[id].closed }))].sort((a, b) => (ms(b.at) || 0) - (ms(a.at) || 0));
+  if (!rows.length) return null;
+  const line = ({ id, epic, at }) => h('tr', { class: epic ? 'fepic' : null }, h('td', { class: 'mono' }, epic ? h('b', {}, String(epic.num ?? '')) : [h('b', { class: 'fnum' }, epicPrefix(id)), shortId(id)]),
+      h('td', { class: 'fname' }, h('button', { type: 'button', class: 'tlink', onclick: () => (epic ? go(`epic=${epic.id}`) : openBead(id)) }, epic ? epic.title : B[id].title || id)),
+      h('td', {}, epic ? 'Accepted' : G.kinds[id] === 'landed' ? 'Landed' : 'Closed'), h('td', { class: 'fday' }, day(at) || 'No date'));
+  return h('section', { class: 'finished' }, h('h2', { class: 'sec' }, 'Finished'), h('table', {}, h('tbody', {}, rows.slice(0, finishedShown).map(line))),
+    rows.length > finishedShown ? h('button', { type: 'button', class: 'linkrow', onclick: () => { finishedShown += 10; backlog(); } }, `Show ${Math.min(10, rows.length - finishedShown)} more`) : null);
+}
+const READY_SHOWN = 5;
+function readyRow(r) {
+  return beadRow(r.id, r.unblocks ? `Unblocks ${plural(r.unblocks, 'bead')}` : null);
+}
+const readyRows = (R) => [...R.slice(0, READY_SHOWN).map(readyRow),
+  R.length > READY_SHOWN ? h('button', { type: 'button', class: 'linkrow', onclick: () => openList('Beads ready to start', R) }, `${plural(R.length - READY_SHOWN, 'more bead')} ready to start ›`) : null];
+// The epic being built, with its own beads inside it.
+function epicCard(e) {
+  const items = G.now.filter((n) => n.epic === e.id), same = sameVendor(e.id), R = G.ready.filter((r) => r.epic === e.id);
+  const n = new Set([...same, ...items.map((x) => x.id)]).size;
+  const group = (title, rows) => h('section', { class: 'beads' }, h('h4', { class: 'esec' }, title), rows);
+  return h('article', { class: 'ecard' }, epicTop(e, false), delivery(e, false),
+    acceptLine(e) || e.usage.runs ? h('p', { class: 'acc' }, [acceptLine(e), usageLine(e.usage)].filter(Boolean).join(' · ')) : null,
+    n ? group('Beads in work', heldRows(items, same)) : null, R.length ? group('Beads ready to start', readyRows(R)) : null,
+    !n && !R.length && e.open ? h('p', { class: 'idle' }, 'No bead is in work or ready to start.') : null,
+    decisionRows(e));
+}
+// Work outside the epics being built, so it is never mistaken for part of one.
+const LOOSE_MAX = 5;
+const SHORT = { claimable: 'Ready', readybase: 'Waiting', waiting: 'Waiting' };
+function beadContext(x, idle) {
+  const e = x.slice ? epicOf(x.slice) : null, open = x.blockers.filter((id) => B[id] && !isClosed(id));
+  const by = x.stage === 'build' || x.stage === 'fix' ? splitModels(x.md['build.model']).pop() : null;
+  const waits = open.length === 1 ? `Waits for \u201c${B[open[0]].decision ? decisionName(B[open[0]]) : B[open[0]].title || open[0]}\u201d` : open.length ? `Waits for ${plural(open.length, 'bead')}` : null;
+  return [e ? e.label : null, by ? modelName(by) : null, waits, x.place === 'flight' && idle != null ? `Updated ${dur(idle)} ago` : null].filter(Boolean).join(' · ');
+}
+function beadCard(id, sameVendorReview) {
+  const x = B[id], k = G.kinds[id], idle = G.stories[id]?.idle ?? null, sub = beadContext(x, idle);
+  const quiet = x.leaseExpired && idle != null && idle > QUIET;
+  const kind = sameVendorReview ? 'broken' : k;
+  return h('article', { class: `ecard small bcard b-${kind}` }, h('div', { class: 'etop' },
+    h('div', { class: 'enum' }, h('b', {}, h('span', { class: 'vh' }, 'Bead '), shortId(id)), h('span', { class: 'estate' }, sameVendorReview ? 'Same-vendor review' : SHORT[x.place] || stateWord(x))),
+    h('div', { class: 'ename' }, h('h3', { class: 'etitle', title: x.title || id }, x.title || id), h('button', { type: 'button', class: 'details', 'aria-label': `Details of ${x.title || id}`, onclick: () => openBead(id) }, 'Details \u203a')),
+    sub || quiet ? h('p', { class: 'esum' }, sub, quiet ? h('b', { class: 'warn' }, `${sub ? ' · ' : ''}Claim expired, no recent activity`) : null) : null));
+}
+// Open beads no epic card shows, split by whether work on them has begun. Whatever needs the maintainer now is already listed above.
+function looseBeads(shown) {
+  const due = new Set(G.asks.filter((a) => a.due).map((a) => a.id)), outside = (id) => !shown.has(B[id].slice);
+  const same = sameVendor(null).filter(outside), started = [...new Set([...same, ...G.now.map((n) => n.id).filter((id) => outside(id) && !due.has(id))])];
+  const rank = (id) => (G.kinds[id] === 'ready' ? 0 : 10) + (B[id].priority ?? 9);
+  const waiting = [...new Set([...G.ready.map((r) => r.id).filter(outside), ...G.loose.filter((id) => !isClosed(id))])].filter((id) => !due.has(id) && !started.includes(id)).sort((a, b) => rank(a) - rank(b));
+  return { started, waiting, same: new Set(same) };
+}
+const ACTIVE = ['building', 'accept'];
+const askById = (id) => G.asks.find((a) => a.id === id) || G.later.find((a) => a.id === id);
+function decisionRows(e) {
+  const group = (title, ids) => (ids.length ? [h('h4', { class: 'esec' }, title), ids.map((id) => {
+    const a = askById(id), sub = decisionSub(a);
+    return h('div', { class: `nrow${a.due ? ' due' : ''}` }, icon(B[id], a.due),
+      h('span', { class: 'body' }, titleLink(id, decisionName(B[id])), sub ? h('small', {}, sub) : null), a.due ? h('span', { class: 'age now' }, 'Now') : null);
+  })] : null);
+  if (!e.decisions.length) return null;
+  return h('div', { class: 'decs' }, group('Decisions', e.decisions.filter((id) => !isCheck(B[id]))), group('Checks', e.decisions.filter((id) => isCheck(B[id]))));
+}
+function backlog() {
+  const E = G.epics, active = E.filter((x) => ACTIVE.includes(x.state)), L = looseBeads(new Set(active.map((e) => e.id)));
+  const out = [E.length ? null : h('p', { class: 'empty' }, 'No epics in the tracker yet.'), asksBlock(G.asks.filter((a) => a.due)),
+    h('h2', { class: 'sec major' }, 'In progress'), ...L.started.map((id) => beadCard(id, L.same.has(id))), ...active.map(epicCard),
+    L.started.length || active.length ? null : h('p', { class: 'muted' }, 'Nothing is in progress.'),
+    aheadBlock(E, L.waiting), finishedBlock(E)];
+  view.replaceChildren(...out.filter(Boolean));
+}
+
+// ---------- epic detail
+const opened = new Set((() => { try { return JSON.parse(sessionStorage.getItem('spi-beads-open') || '[]'); } catch { return []; } })());
+const keepOpen = () => { try { sessionStorage.setItem('spi-beads-open', JSON.stringify([...opened])); } catch { /* storage may be off */ } };
+// One row per model: what it did on beads, and what its runs cost.
+function modelsBlock(models, u) {
+  const sec = h('section', {}, h('h3', { class: 'sec' }, 'Models', tip('models', 'Built and Reviewed count beads that name the model. Runs and credits come from the usage records, so they can cover fewer beads.')));
+  const spent = new Map(u.models.map((m) => [m.id, m])), named = new Set(models.map((m) => m.id));
+  const rows = [...models, ...u.models.filter((m) => !named.has(m.id)).map((m) => ({ ...m, built: 0, reviewed: 0 }))]
+    .sort((a, b) => (spent.get(b.id)?.credits ?? -1) - (spent.get(a.id)?.credits ?? -1) || b.built + b.reviewed - a.built - a.reviewed);
+  if (!rows.length) { sec.append(h('p', { class: 'muted' }, 'No models recorded yet.')); return sec; }
+  const max = Math.max(1, ...u.models.map((m) => m.credits)), cost = u.runs > 0;
+  const cells = (m) => {
+    const s = spent.get(m.id);
+    return [h('td', { class: 'num runs-n' }, s ? String(s.runs) : '—'), h('td', { class: 'num' }, s ? known(s, s.unknownCredits, cred(s.credits)) : '—'),
+      h('td', { class: 'barcell', 'aria-hidden': 'true' }, s?.credits ? h('span', { class: `mfill ${vclass(m)}`.trim(), style: `width:${(s.credits / max) * 100}%` }) : null)];
+  };
+  sec.append(h('table', { class: 'mtab' }, h('thead', {}, h('tr', {}, h('th', {}, 'Model'), h('th', { class: 'num' }, 'Built'), h('th', { class: 'num' }, 'Reviewed'),
+    cost ? [h('th', { class: 'num runs-n' }, 'Runs'), h('th', { class: 'num' }, 'Credits'), h('th', { class: 'barcell' })] : null)),
+  h('tbody', {}, rows.map((m) => h('tr', {}, h('td', {}, h('span', { class: `msq ${vclass(m)}`.trim() }), h('b', {}, m.id === 'unknown' ? 'Unknown' : m.label), h('small', {}, m.vendor || 'vendor unknown')),
+    h('td', { class: 'num' }, m.built || '—'), h('td', { class: 'num' }, m.reviewed || '—'), cost ? cells(m) : null)))));
+  return sec;
+}
+function calBar(b) {
+  const pct = (v) => `${(v * 100).toFixed(2)}%`;
+  const seg = (cls, [a, z]) => h('span', { class: cls, style: `left:${pct(a)};width:${pct(Math.max(z - a, 0.006))}` });
+  return h('div', { class: 'cal', 'aria-hidden': 'true' }, h('span', { class: 'track' }), seg('wait', b.wait), b.claimed ? seg('claim', b.claimed) : null,
+    b.ticks.map((v) => h('span', { class: 'tick', style: `left:${pct(v)}` })),
+    b.open ? h('span', { class: 'ring', style: `left:${pct(b.claimed ? b.claimed[1] : b.wait[1])}` }) : null);
+}
+function factLine(x) {
+  const md = x.md, parts = [];
+  const bm = splitModels(md['build.model']);
+  if (bm.length) parts.push(`Built by ${bm.map(modelName).join(', ')}`);
+  if (md['review.model'] || md['review.verdict']) parts.push(`reviewed by ${modelName(md['review.model'] || '?')}${md['review.verdict'] ? `: ${md['review.verdict']}` : ''}`);
+  if (md['review2.model'] || md['review2.verdict']) parts.push(`second review by ${modelName(md['review2.model'] || '?')}${md['review2.verdict'] ? `: ${md['review2.verdict']}` : ''}`);
+  if (x.place === 'landed' && md['land.sha']) parts.push(`Landed as ${md['land.sha'].slice(0, 10)}${md['land.target'] ? ` on ${md['land.target']}` : ''} · landing time not recorded`);
+  const V = { differ: 'vendors differ', same: 'same vendor recorded', unknown: 'vendor unknown' };
+  if (V[x.vendor]) parts.push(V[x.vendor]);
+  return parts.length ? h('p', { class: `facts v-${x.vendor}` }, parts.join(' · ')) : null;
+}
+function eventEl(x, ev) {
+  let text;
+  if (ev.kind === 'opened') text = 'Opened';
+  else if (ev.kind === 'claimed') text = ev.by && ev.by.length ? `Claimed · built by ${ev.by.map(modelName).join(', ')}` : 'Claimed';
+  else if (ev.kind === 'comment') { const c = x.comments[ev.i] || {}; text = [h('b', {}, c.author || 'unknown'), ' ', firstLine(c.text)]; }
+  else text = [h('b', {}, 'Closed'), x.place !== 'landed' && x.closeReason ? ` · ${firstLine(x.closeReason, 120)}` : ''];
+  return h('li', { class: `ev k-${ev.kind}` }, h('span', { class: 'edot' }), h('span', { class: 'etext' }, text), h('span', { class: 'ewhen' }, stamp(ev.at)));
+}
+function storyEl(id) {
+  const x = B[id], s = G.stories[id];
+  const list = h('ol', { class: 'story' });
+  let prev = null;
+  for (const ev of s.events) {
+    if (ev.gap) list.append(h('li', { class: 'gap' }, h('span', { class: 'gdot' }), h('span', {}, prev === 'opened' && ev.kind === 'claimed' ? `Waited ${dur(ev.gap)} to be claimed` : `${dur(ev.gap)} later`)));
+    list.append(eventEl(x, ev));
+    prev = ev.kind;
+  }
+  if (s.open) list.append(h('li', { class: 'ev k-open' }, h('span', { class: 'edot' }), h('span', { class: 'etext' }, 'Still open'), h('span', { class: 'ewhen' }, s.idle != null ? `${dur(s.idle)} since the last event` : '')));
+  const notes = [];
+  if (s.comments === 'outside') notes.push(`Closed over ${M.windowDays} days ago, so its comments aren\u2019t shown.`);
+  if (s.comments === 'unread') notes.push('Comments could not be read for this bead, so this story is incomplete.');
+  return h('div', { class: 'story-wrap' }, list, factLine(x), notes.length ? h('p', { class: 'note' }, notes.join(' ')) : null,
+    h('button', { type: 'button', class: 'btn', onclick: () => openBead(id) }, 'Full record'));
+}
+function scopeRow(e, id) {
+  const x = B[id], k = G.kinds[id], bar = e.bars[id], open = opened.has(id);
+  const row = h('div', { class: `srow${open ? ' open' : ''}`, 'data-id': id });
+  row.append(h('button', { type: 'button', class: 'shead', 'aria-expanded': String(open), onclick: () => { if (opened.has(id)) opened.delete(id); else opened.add(id); keepOpen(); row.replaceWith(scopeRow(e, id)); } },
+    h('span', { class: 'caret', 'aria-hidden': 'true' }, '▸'), h('span', { class: 'stitle' }, x.title || id), h('span', { class: `sstate k-${k}` }, stateWord(x))));
+  if (bar) row.append(calBar(bar));
+  else {
+    const missing = [];
+    if (ms(x.created) == null) missing.push('opening');
+    if (ms(x.started) == null && (x.place === 'flight' || x.place === 'landed' || x.started != null)) missing.push('claim');
+    if (x.status === 'closed' && ms(x.closed) == null) missing.push('closure');
+    row.append(h('p', { class: 'note' }, missing.length
+      ? `Calendar unavailable: ${joinAnd(missing)} ${missing.length === 1 ? 'date' : 'dates'} unknown.`
+      : 'Calendar unavailable: inconsistent dates.'));
+  }
+  if (open) row.append(storyEl(id));
+  return row;
+}
+function openRow(e, id) {
+  if (!opened.has(id)) { opened.add(id); keepOpen(); }
+  const row = [...document.querySelectorAll('.srow')].find((r) => r.dataset.id === id);
+  if (!row) return;
+  const fresh = scopeRow(e, id);
+  row.replaceWith(fresh);
+  fresh.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  fresh.querySelector('.shead').focus({ preventScroll: true });
+}
+function scopeBlock(e) {
+  const sec = h('section', {}, h('h3', { class: 'sec' }, 'Scope', h('span', { class: 'hint' }, `${e.landed} of ${e.total} landed`)));
+  if (!e.total) { sec.append(h('p', { class: 'muted' }, 'This epic has no beads yet.')); return sec; }
+  if (e.axis) sec.append(h('div', { class: 'legend' },
+    h('span', {}, h('span', { class: 'bw' }), 'Unclaimed'), h('span', {}, h('span', { class: 'bc' }), 'Claimed'),
+    h('span', {}, h('span', { class: 'tk' }), 'Comment'), h('span', {}, h('span', { class: 'rg' }), 'Still open')),
+    h('div', { class: 'axis' }, h('span', {}, day(e.axis.from)), h('span', {}, day(e.axis.to))));
+  sec.append(h('div', {}, e.beads.map((id) => scopeRow(e, id))));
+  return sec;
+}
+function rail(e) {
+  const steps = [
+    ['Plan', e.total > 0, 'Beads are proposed for the epic'],
+    ['Approve', e.approved, 'breakdown:approved is on the epic'],
+    ['Build', e.approved && e.total > 0 && e.open === 0, 'Every bead in the epic is closed'],
+    ['Accept', e.state === 'accepted', 'The epic is closed'],
+  ];
+  const cur = e.state === 'accepted' ? -1 : steps.findIndex((s) => !s[1]);
+  return h('ol', { class: 'rail', 'aria-label': 'Epic lifecycle, from recorded flags' }, steps.map(([name, done, why], i) =>
+    h('li', { class: e.state === 'accepted' || (done && i < cur) ? 'done' : i === cur ? 'cur' : null, 'aria-current': i === cur ? 'step' : null, title: `${why}: ${done ? 'recorded' : 'not yet'}` }, name)));
+}
+function criteriaBlock(e) {
+  const sec = h('section', { class: 'accwhen' }, h('h3', { class: 'sec' }, 'Accepted when', h('span', { class: 'hint' }, 'as written on the epic')));
+  if (!e.criteria.length) sec.append(h('p', { class: 'muted' }, 'No acceptance criteria are recorded on this epic.'));
+  else sec.append(h('ul', { class: 'crit' }, e.criteria.map((c) => (c.kind === 'item'
+    ? h('li', {}, h('span', { class: `cm${c.checked ? ' ck' : ''}`, 'aria-hidden': 'true' }, c.checked === true ? '✓' : c.checked === false ? '○' : '•'),
+      h('span', {}, c.text, c.checked === true ? h('small', { class: 'muted' }, ' · marked done in the epic\u2019s text') : null))
+    : h('li', { class: 'para' }, c.text)))));
+  sec.append(h('p', { class: 'note' }, e.state === 'accepted'
+    ? `Accepted: the epic was closed${e.closedAt ? ` on ${day(e.closedAt)}` : ''}.`
+    : 'Landed beads are delivery. Acceptance is your call, recorded by closing the epic.'));
+  return sec;
+}
+function epicView(id) {
+  const e = epicOf(id);
+  const back = h('a', { class: 'back', href: '#backlog' }, '‹ Work');
+  if (!e) { view.replaceChildren(back, h('p', { class: 'empty' }, 'That epic is not in this read.')); return; }
+  const out = [back, h('article', {}, epicTop(e, true), rail(e), delivery(e, true)), criteriaBlock(e)];
+  out.push(asksBlock(G.asks.filter((a) => a.due && a.target === id)), decisionRows(e));
+  out.push(nowBlock(id));
+  out.push(scopeBlock(e), costBlock(e.usage, true), costliest(e.usage), timeBlock(e), modelsBlock(e.models, e.usage),
+    h('div', { class: 'erecord' }, h('button', { type: 'button', class: 'btn', onclick: () => openBead(e.id) }, 'Epic record')));
+  view.replaceChildren(...out.filter(Boolean));
+}
+
+// ---------- factory insights
+// Eight weeks of one measure. A week with nothing to measure has no bar; a real zero has a stub.
+function trend(values, text) {
+  const weeks = G.insights.closuresByWeek, max = Math.max(...values.map((v) => v ?? 0)) || 1;
+  const name = (i) => (i === weeks.length - 1 ? 'Last 7 days' : `Week from ${day(weeks[i].from)}`);
+  return h('div', { class: 'trend', role: 'img', 'aria-label': values.map((v, i) => `${name(i)}: ${text(v, i)}`).join('; ') },
+    h('div', { class: 'tbars' }, values.map((v, i) => h('span', { class: 'hov', 'data-tip': `${name(i)}: ${text(v, i)}` }, v == null ? null : h('i', { style: `height:${(v / max) * 100}%` })))),
+    h('div', { class: 'tax' }, h('span', {}, day(weeks[0].from)), h('span', {}, 'now')));
+}
+function insights() {
+  const I = G.insights, u = I.usage, weeks = I.closuresByWeek, W = I.usageByWeek;
+  const fig = (label, big, chart, ...sub) => h('div', { class: 'fig' }, h('h3', {}, label), h('div', { class: 'big' }, big), chart, h('p', {}, sub.filter(Boolean).join(' · ')));
+  const costed = u.runs > u.unknownCredits;
+  view.replaceChildren(...[
+    h('div', { class: 'figs' },
+      fig(['Landed this week', tip('landed this week', 'Landing times are not recorded, so each landed bead counts in the week it closed. Claim to close is elapsed time, not effort.')],
+        I.landed > I.undated || !I.landed ? String(weeks.at(-1).n) : '—', trend(weeks.map((w) => w.n), (v) => `${v} landed`),
+        `${I.landed} in all`, I.claimToClose.n ? `median ${span(I.claimToClose.median)} from claim to close` : null, I.undated ? `${I.undated} without a closure date` : null),
+      fig(['Credits per landed bead', tip('credits per landed bead', 'The average over landed beads whose every run reported credits. Each bar covers the beads that closed that week.')],
+        u.perLanded.credits == null ? '—' : cred(u.perLanded.credits), u.perLanded.beads ? trend(W.map((w) => w.perLanded), (v, i) => (v == null ? 'none measured' : `${cred(v)} credits, ${plural(W[i].beads, 'bead')}`)) : null,
+        u.perLanded.beads ? `average of ${plural(u.perLanded.beads, 'bead')}` : 'Needs recorded usage'),
+      fig(['Rework', tip('rework', 'The share of credits spent on fixes and on second or later runs of the same role on a bead. Each bar covers the runs that started that week.')],
+        costed ? share(u.repeat.credits, u.credits) : '—', costed ? trend(W.map((w) => w.rework), (v, i) => (v == null ? 'no runs' : `${Math.round(v * 100)}% of ${plural(W[i].runs, 'run')}`)) : null,
+        costed ? `${cred(u.repeat.credits)} of ${known(u, u.unknownCredits, cred(u.credits))} credits` : 'Needs recorded usage')),
+    costBlock(u, false), modelsBlock(I.models, u), costliest(u),
+    h('h3', { class: 'sec' }, 'Epics', tip('the epic table', `Elapsed days run from the first claim to closure, or to now. A day is active when a claim, comment or closure is dated on it. Comments on beads closed over ${M.windowDays} days ago are not read, so older epics can show fewer active days.`)),
+    h('div', { class: 'etab' },
+      h('div', { class: 'etr th' }, h('span', {}, 'Epic'), h('span', {}, 'Landed'), h('span', {}, 'Elapsed'), h('span', {}, 'Active days'), h('span', {}, 'Credits')),
+      G.epics.filter((e) => e.total).map((e) => h('a', { class: 'etr', href: `#epic=${encodeURIComponent(e.id)}` },
+        h('span', {}, `${e.label} · ${e.title || e.id}`), h('span', {}, `${e.landed} of ${e.total}`),
+        h('span', {}, e.activity ? plural(e.activity.days.length, 'day') : '—'), h('span', {}, e.activity ? String(e.activity.recorded) : '—'), h('span', {}, e.usage.runs ? known(e.usage, e.usage.unknownCredits, cred(e.usage.credits)) : '—')))),
+    calendarBlock(G.epics), checksBlock(),
+  ].filter(Boolean));
+}
+
+// ---------- drawer
+const trail = [];
+function relRow(id, note) {
+  const x = B[id];
+  const k = x ? (x.epic ? 'epic' : G.kinds[id]) : 'notstarted';
+  return h(x ? 'button' : 'div', { class: 'rel', type: x ? 'button' : null, onclick: x ? () => openBead(id) : null },
+    h('span', { class: `sq k-${k}` }), h('span', { class: 'mono' }, id), h('span', { class: 'rt' }, x ? x.title : '(missing from the tracker)'),
+    h('small', {}, note || (x ? stateWord(x) : '')));
+}
+function showDrawer(head, body) {
+  $('#dh').replaceChildren(...head);
+  $('#db').replaceChildren(...body.flat(Infinity).filter((c) => c != null && c !== false));
+  $('#db').scrollTop = 0;
+  if (!$('#drawer').open) $('#drawer').showModal();
+  $('#dh .x').focus();
+}
+const closeBtn = () => h('button', { type: 'button', class: 'btn x', onclick: () => $('#drawer').close() }, 'Close');
+const backBtn = () => (trail.length > 1 ? h('button', { type: 'button', class: 'btn', onclick: () => { trail.pop(); const p = trail.pop(); if (p.list) openList(p.list, p.items); else openBead(p); } }, '‹ Back') : null);
+function openList(title, items) {
+  trail.push({ list: title, items });
+  showDrawer([h('div', { class: 'row' }, backBtn(), closeBtn()), h('h3', { id: 'dr-title' }, `${title} · ${items.length}`)],
+    [items.map((it) => relRow(it.id, it.note))]);
+}
+function openBead(id) {
+  const x = B[id]; if (!x) return;
+  trail.push(id);
+  const k = x.epic ? 'epic' : G.kinds[id];
+  const head = [
+    h('div', { class: 'row' }, backBtn(), closeBtn()),
+    h('div', { class: 'row' }, h('span', { class: 'mono' }, x.id), h('span', { class: 'pill' }, h('span', { class: `sq k-${k}` }), stateWord(x)),
+      x.priority != null ? h('span', { class: 'pill' }, `P${x.priority}`) : null, x.type ? h('span', { class: 'pill' }, x.type) : null),
+    h('h3', { id: 'dr-title' }, x.title || '(untitled)')];
+  const body = [];
+  const kv = [];
+  const add = (key, v) => { if (v != null && v !== '') kv.push(h('div', {}, key), h('div', {}, v)); };
+  if (x.epic) body.push(h('p', {}, h('button', { type: 'button', class: 'btn', onclick: () => { $('#drawer').close(); go(`epic=${x.id}`); } }, 'Open this epic')));
+  else { const e = x.slice ? epicOf(x.slice) : null; add('Epic', e ? h('button', { type: 'button', class: 'btn', onclick: () => { $('#drawer').close(); go(`epic=${e.id}`); } }, `${e.label}: ${e.title}`) : 'none'); }
+  const ask = [...G.asks, ...G.later].find((a) => a.id === id);
+  if (ask) add('Needs from you', ask.reasons.map((r) => NEEDS[r]).filter(Boolean).join('. '));
+  add('Status', x.status + (x.stage ? ` · stage:${x.stage}` : ''));
+  add('Assignee', x.assignee);
+  add('Created', stamp(x.created) || 'Unknown');
+  add('Claimed', stamp(x.started) || (x.place === 'flight' || x.place === 'landed' ? 'Unknown' : ''));
+  add('Updated', stamp(x.updated));
+  if (x.status === 'closed') {
+    add('Closed', stamp(x.closed) || 'Unknown');
+    add('Close reason', firstLine(x.closeReason, 120));
+  }
+  if (x.lease) add('Lease', `${stamp(x.lease)}${x.leaseExpired ? ' (expired)' : ''}`);
+  if (x.labels.length) add('Labels', h('span', {}, x.labels.map((l) => h('span', { class: 'tag' }, l))));
+  if (!x.epic && !x.closed && x.holdsUp) add('Holds up', `${plural(x.holdsUp, 'bead')} in its epic`);
+  body.push(h('h5', {}, 'Details'), h('div', { class: 'kv' }, kv));
+  if (G.runs[id]) body.push(h('h5', {}, 'Usage and cost'), runsTable(G.runs[id]));
+  const mdk = Object.keys(x.md).filter((k) => !k.startsWith('usage.'));
+  if (mdk.length) {
+    const order = ['build.model', 'build.base', 'review.model', 'review.verdict', 'review.head', 'review2.model', 'review2.verdict', 'review2.head', 'land.target', 'land.sha'];
+    mdk.sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || a.localeCompare(b));
+    body.push(h('h5', {}, 'Factory record'), h('div', { class: 'kv' }, mdk.map((key) => [h('div', { class: 'mono' }, key), h('div', { class: 'mono' }, x.md[key])])));
+  }
+  if (x.blockers.length || x.missingBlockers.length) body.push(h('h5', {}, 'Waits on'), x.blockers.map((b) => relRow(b)), x.missingBlockers.map((b) => relRow(b, 'missing')));
+  if (x.dependents.length) body.push(h('h5', {}, 'Unblocks'), x.dependents.map((b) => relRow(b)));
+  for (const [key, label] of [['description', 'Description'], ['acceptance', 'Acceptance criteria'], ['design', 'Design'], ['notes', 'Notes']]) {
+    if (x[key] && x[key].trim()) body.push(h('h5', {}, label), h('div', { class: 'text' }, x[key]));
+  }
+  if (x.comments.length) body.push(h('h5', {}, `Comments (${x.comments.length})`), x.comments.map((c) => h('div', { class: 'comment' }, h('div', { class: 'who' }, `${c.author || 'unknown'} · ${stamp(c.at)}`), h('div', { class: 'text' }, c.text))));
+  else if (x.commentsNotRead) body.push(h('p', { class: 'note' }, 'Comments could not be read for this bead.'));
+  showDrawer(head, body);
+}
+$('#drawer').addEventListener('close', () => { trail.length = 0; });
+$('#drawer').addEventListener('click', (e) => { if (e.target === $('#drawer') && e.clientX < $('#drawer').getBoundingClientRect().left) $('#drawer').close(); });
+
+// ---------- find
+const q = $('#q'), results = $('#results');
+const hideResults = () => { results.hidden = true; };
+function pick(id) {
+  hideResults(); q.value = '';
+  if (B[id] && B[id].epic) go(`epic=${id}`); else openBead(id);
+}
+function find() {
+  const term = q.value.trim().toLowerCase();
+  if (!term) { hideResults(); return; }
+  const words = term.split(/\s+/);
+  const hits = Object.values(B).filter((x) => { const s = `${x.id} ${x.epic ? '' : epicPrefix(x.id) + shortId(x.id)} ${x.title} ${x.labels.join(' ')}`.toLowerCase(); return words.every((w) => s.includes(w)); })
+    .sort((a, b) => Number(b.id.toLowerCase().startsWith(term)) - Number(a.id.toLowerCase().startsWith(term)) || Number(a.status === 'closed') - Number(b.status === 'closed') || a.id.localeCompare(b.id, undefined, { numeric: true }))
+    .slice(0, 12);
+  results.replaceChildren(...(hits.length ? hits.map((x) => h('li', {}, h('button', { type: 'button', onclick: () => pick(x.id) },
+    h('span', { class: `sq k-${x.epic ? 'epic' : G.kinds[x.id]}` }), h('span', { class: 'rt' }, x.title || x.id), h('small', {}, x.id))))
+    : [h('li', { class: 'none' }, 'No bead matches.')]));
+  results.hidden = false;
+}
+q.addEventListener('input', find);
+q.addEventListener('focus', () => { if (q.value.trim()) find(); });
+q.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { q.value = ''; hideResults(); }
+  else if (e.key === 'Enter') { const b = results.querySelector('button'); if (b) { e.preventDefault(); b.click(); } }
+  else if (e.key === 'ArrowDown') { const b = results.querySelector('button'); if (b) { e.preventDefault(); b.focus(); } }
+});
+results.addEventListener('keydown', (e) => {
+  const all = [...results.querySelectorAll('button')], i = all.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' && i >= 0) { e.preventDefault(); (all[i + 1] || all[0]).focus(); }
+  else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); (i ? all[i - 1] : q).focus(); }
+  else if (e.key === 'Escape') { hideResults(); q.focus(); }
+});
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.find')) hideResults(); closeTips(e.target.closest('.tip')); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTips(null); });
+function closeTips(keep) { for (const t of document.querySelectorAll('.tip[open]')) if (t !== keep) t.open = false; }
+
+// ---------- routes
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const tab = hash === 'insights' ? 'insights' : 'backlog';
+  if (tab === 'insights') insights();
+  else if (hash.startsWith('epic=')) epicView(hash.slice(5));
+  else backlog();
+  for (const b of document.querySelectorAll('.tabs button')) {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+}
+function go(hash) {
+  if (decodeURIComponent(location.hash.slice(1)) === hash) route();
+  else location.hash = hash;
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => go(b.dataset.tab));
+
+$('#title').textContent = `${M.project} Factory`;
+document.title = `${M.project} beads${M.synthetic ? ' (synthetic)' : ''}`;
+$('#sample').hidden = !M.synthetic;
+alarms();
+route();
+
+if (M.refreshable) {
+  const btn = $('#refresh');
+  btn.hidden = false;
+  btn.title = `Refresh. Last read ${stamp(M.generatedAt)}`;
+  btn.onclick = async () => {
+    btn.disabled = true; btn.title = 'Refreshing…'; $('#error').textContent = '';
+    try {
+      const r = await fetch('refresh', { method: 'POST' });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
+      setTimeout(() => location.reload(), 500);
+    } catch (e) { btn.disabled = false; btn.title = 'Refresh'; $('#error').textContent = `Refresh failed: ${e.message}. Showing the previous read.`; }
+  };
+  new EventSource('events').onmessage = (e) => { if (e.data === 'reload') location.reload(); };
+}
+</script>
+</body>
+</html>

@@ -42,6 +42,7 @@ bd dep add <bead> <blocker>
 bd swarm validate <epic>        # the graph and its waves
 ```
 
+- The epic carries `epic.summary` metadata: one or two plain sentences, 220 characters at most, saying what the maintainer will have when it's done. No file names, section numbers or bead ids. The board shows it instead of the description. Check it still holds after breakdown: `bd update <epic> --set-metadata "epic.summary=<sentence>"`.
 - Prefer a wide first wave. Scaffolding everything shares goes first and alone.
 - Plan waves so at most two `risk:high` beads hand off together.
 - One **sweep bead** per epic (`-t chore -p 3`, "<epic>: sweep", `gate:logic` unless it's mostly layout), blocked by the last build bead.

@@ -1,11 +1,59 @@
 {
  "synthetic": true,
  "generated_at": "2026-12-04T15:00:00.000Z",
- "project": "Demo factory",
+ "project": "Demo",
  "issues": [
   {
+   "id": "demo-a01",
+   "title": "Slice 0: repository base",
+   "description": "Lay down the repository, its rules and the privacy scan every later slice relies on.",
+   "status": "closed",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [
+    "breakdown:approved"
+   ],
+   "created_at": "2026-11-08T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-14T10:00:00.000Z",
+   "closed_at": "2026-11-14T10:00:00.000Z",
+   "close_reason": "Accepted",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "acceptance_criteria": "- [x] The privacy scan fails on a planted address\n- [x] Every source file carries the licence header",
+   "metadata": {
+    "epic.summary": "The repository, its rules and a privacy scan, so nothing private can be committed."
+   }
+  },
+  {
+   "id": "demo-a02",
+   "title": "Slice 1: factory scripts",
+   "description": "Give the factory its seat table and a dispatch command it can dry-run.",
+   "status": "closed",
+   "priority": 1,
+   "issue_type": "epic",
+   "labels": [
+    "breakdown:approved"
+   ],
+   "created_at": "2026-11-13T08:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-21T12:00:00.000Z",
+   "closed_at": "2026-11-21T12:00:00.000Z",
+   "close_reason": "Accepted",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0,
+   "acceptance_criteria": "Accepted when a dry run prints the exact seat, model and arguments a dispatch would use.",
+   "metadata": {
+    "epic.summary": "Scripts that pick an agent for each job and can rehearse a run without starting it."
+   }
+  },
+  {
    "id": "demo-a1b",
-   "title": "Slice 0: skeleton",
+   "title": "Slice 2: skeleton",
    "description": "Stand up the workspace, the checks and the first walking view.\n\nDone when the extension loads in the app and shows one synthetic evidence record.",
    "status": "in_progress",
    "priority": 1,
@@ -19,11 +67,15 @@
    "dependencies": [],
    "dependency_count": 0,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "acceptance_criteria": "- The extension loads in the app and shows one synthetic evidence record\n- The check runs on every push and a red check blocks landing\n- No address or token appears in any tracked file",
+   "metadata": {
+    "epic.summary": "A demo app that opens and shows one made-up record, with checks that stop broken work from landing."
+   }
   },
   {
    "id": "demo-c4d",
-   "title": "Slice 1: evidence ledger",
+   "title": "Slice 3: evidence ledger",
    "description": "Placeholder for evidence ledger. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -43,11 +95,14 @@
    ],
    "dependency_count": 1,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "A list of every fact the demo relies on, where it came from and when it was read."
+   }
   },
   {
    "id": "demo-e6d",
-   "title": "Slice 2: program sweep",
+   "title": "Slice 4: program sweep",
    "description": "Placeholder for program sweep. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -56,14 +111,32 @@
    "created_at": "2026-11-22T05:00:00.000Z",
    "created_by": "planner",
    "updated_at": "2026-11-22T23:00:00.000Z",
-   "dependencies": [],
-   "dependency_count": 0,
+   "dependencies": [
+    {
+     "issue_id": "demo-e6d",
+     "depends_on_id": "demo-q1a",
+     "type": "blocks",
+     "created_at": "2026-11-20T09:00:00.000Z",
+     "created_by": "planner"
+    },
+    {
+     "issue_id": "demo-e6d",
+     "depends_on_id": "demo-q2b",
+     "type": "blocks",
+     "created_at": "2026-11-20T09:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 2,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "The demo collects its own facts on request and picks up where it left off if interrupted."
+   }
   },
   {
    "id": "demo-e74",
-   "title": "Slice 3: canvas views",
+   "title": "Slice 5: canvas views",
    "description": "Placeholder for canvas views. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -75,11 +148,14 @@
    "dependencies": [],
    "dependency_count": 0,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "The main screens: what needs a decision, and what changed since you last looked."
+   }
   },
   {
    "id": "demo-e7b",
-   "title": "Slice 4: review surface",
+   "title": "Slice 6: review surface",
    "description": "Placeholder for review surface. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -91,11 +167,14 @@
    "dependencies": [],
    "dependency_count": 0,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "A place to read a change and its reviews side by side."
+   }
   },
   {
    "id": "demo-e82",
-   "title": "Slice 5: release notes",
+   "title": "Slice 7: release notes",
    "description": "Placeholder for release notes. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -107,11 +186,14 @@
    "dependencies": [],
    "dependency_count": 0,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "A plain summary of what changed in each release."
+   }
   },
   {
    "id": "demo-e89",
-   "title": "Slice 6: incident timeline",
+   "title": "Slice 8: incident timeline",
    "description": "Placeholder for incident timeline. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -123,11 +205,14 @@
    "dependencies": [],
    "dependency_count": 0,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "What happened during an incident, in order, with the evidence for each step."
+   }
   },
   {
    "id": "demo-e90",
-   "title": "Slice 7: security digest",
+   "title": "Slice 9: security digest",
    "description": "Placeholder for security digest. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -136,14 +221,25 @@
    "created_at": "2026-11-22T10:00:00.000Z",
    "created_by": "planner",
    "updated_at": "2026-11-22T23:00:00.000Z",
-   "dependencies": [],
-   "dependency_count": 0,
+   "dependencies": [
+    {
+     "issue_id": "demo-e90",
+     "depends_on_id": "demo-q3c",
+     "type": "blocks",
+     "created_at": "2026-11-20T09:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "One daily page of open security alerts, worst first."
+   }
   },
   {
    "id": "demo-e97",
-   "title": "Slice 8: stack radar",
+   "title": "Slice 10: stack radar",
    "description": "Placeholder for stack radar. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -155,11 +251,14 @@
    "dependencies": [],
    "dependency_count": 0,
    "dependent_count": 0,
-   "comment_count": 0
+   "comment_count": 0,
+   "metadata": {
+    "epic.summary": "Which tools and versions each project uses, and which are out of date."
+   }
   },
   {
    "id": "demo-e9e",
-   "title": "Slice 9: line health",
+   "title": "Slice 11: line health",
    "description": "Placeholder for line health. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -175,7 +274,7 @@
   },
   {
    "id": "demo-ea5",
-   "title": "Slice 10: hand-off polish",
+   "title": "Slice 12: hand-off polish",
    "description": "Placeholder for hand-off polish. Broken down when the slice before it closes.",
    "status": "open",
    "priority": 1,
@@ -190,8 +289,244 @@
    "comment_count": 0
   },
   {
+   "id": "demo-a01.1",
+   "title": "Base commit and slice rulings",
+   "description": "Commit the base layout and record the slice rulings.",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-08T10:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-10T16:00:00.000Z",
+   "started_at": "2026-11-09T09:00:00.000Z",
+   "closed_at": "2026-11-10T16:00:00.000Z",
+   "close_reason": "Landed",
+   "parent": "demo-a01",
+   "metadata": {
+    "build.model": "claude-opus-5.5",
+    "review.model": "gpt-6.2-sol",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "land.sha": "1f4c0de9a7b3",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":143.59,\"input\":2397059,\"cached\":2322981,\"output\":33559,\"started\":\"2026-11-09T09:10:00.000Z\",\"ended\":\"2026-11-09T09:34:16.126Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"gpt-6.2-sol\",\"credits\":246.57,\"input\":5306899,\"cached\":5116237,\"output\":74297,\"started\":\"2026-11-09T09:40:56.126Z\",\"ended\":\"2026-11-09T10:15:01.934Z\",\"exit\":\"ok\"}"
+   },
+   "dependencies": [
+    {
+     "issue_id": "demo-a01.1",
+     "depends_on_id": "demo-a01",
+     "type": "parent-child",
+     "created_at": "2026-11-08T10:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a01.2",
+   "title": "Privacy scan in the check",
+   "description": "Fail the check on addresses and tokens in tracked files.",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-08T10:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-12T11:00:00.000Z",
+   "started_at": "2026-11-10T18:00:00.000Z",
+   "closed_at": "2026-11-12T11:00:00.000Z",
+   "close_reason": "Landed",
+   "parent": "demo-a01",
+   "metadata": {
+    "build.model": "gpt-6.2-sol",
+    "review.model": "claude-opus-5.5",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "land.sha": "2a9be41d07c5",
+    "usage.build.1": "{\"model\":\"gpt-6.2-sol\",\"credits\":70.44,\"input\":5189493,\"cached\":4740783,\"output\":72653,\"started\":\"2026-11-10T18:10:00.000Z\",\"ended\":\"2026-11-10T18:24:17.341Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"unknown\",\"credits\":\"unknown\",\"input\":\"unknown\",\"cached\":\"unknown\",\"output\":\"unknown\",\"started\":\"2026-11-10T18:30:57.341Z\",\"ended\":\"2026-11-10T19:30:57.341Z\",\"exit\":\"timeout\"}",
+    "usage.review.2": "{\"model\":\"claude-opus-5.5\",\"credits\":102.78,\"input\":2380758,\"cached\":2296672,\"output\":33331,\"started\":\"2026-11-10T19:40:57.341Z\",\"ended\":\"2026-11-10T20:09:09.973Z\",\"exit\":\"ok\"}"
+   },
+   "dependencies": [
+    {
+     "issue_id": "demo-a01.2",
+     "depends_on_id": "demo-a01",
+     "type": "parent-child",
+     "created_at": "2026-11-08T10:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a01.3",
+   "title": "Workspace readme and provenance",
+   "description": "Explain the workspace and record where copied code came from.",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-08T11:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-13T20:00:00.000Z",
+   "started_at": "2026-11-12T13:00:00.000Z",
+   "closed_at": "2026-11-13T20:00:00.000Z",
+   "close_reason": "Landed",
+   "parent": "demo-a01",
+   "metadata": {
+    "build.model": "mai-code-2",
+    "review.model": "gemini-4-neon",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "land.sha": "3c7d10fa92e8",
+    "usage.build.1": "{\"model\":\"mai-code-2\",\"credits\":173.34,\"input\":4164895,\"cached\":3928613,\"output\":58309,\"started\":\"2026-11-12T13:10:00.000Z\",\"ended\":\"2026-11-12T13:19:54.683Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"gemini-4-neon\",\"credits\":207.09,\"input\":3224951,\"cached\":2918013,\"output\":45149,\"started\":\"2026-11-12T13:26:34.683Z\",\"ended\":\"2026-11-12T14:01:20.857Z\",\"exit\":\"ok\"}",
+    "usage.fix.1": "{\"model\":\"mai-code-2\",\"credits\":77.57,\"input\":803420,\"cached\":763373,\"output\":11248,\"started\":\"2026-11-12T14:08:00.857Z\",\"ended\":\"2026-11-12T14:16:49.827Z\",\"exit\":\"ok\"}",
+    "usage.review.2": "{\"model\":\"gemini-4-neon\",\"credits\":261.49,\"input\":7444562,\"cached\":7135684,\"output\":104224,\"started\":\"2026-11-12T14:23:29.827Z\",\"ended\":\"2026-11-12T14:56:01.544Z\",\"exit\":\"ok\"}"
+   },
+   "dependencies": [
+    {
+     "issue_id": "demo-a01.3",
+     "depends_on_id": "demo-a01",
+     "type": "parent-child",
+     "created_at": "2026-11-08T11:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a02.1",
+   "title": "Seat table and vendor rules",
+   "description": "One table names every seat, its model and its vendor.",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "feature",
+   "labels": [
+    "risk:high",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-13T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-17T15:00:00.000Z",
+   "started_at": "2026-11-14T10:00:00.000Z",
+   "closed_at": "2026-11-17T15:00:00.000Z",
+   "close_reason": "Landed",
+   "parent": "demo-a02",
+   "metadata": {
+    "build.model": "gpt-6.2-sol",
+    "review.model": "claude-opus-5.5",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "land.sha": "4d2e8b7a6f10",
+    "review2.model": "gemini-4-neon",
+    "review2.verdict": "pass",
+    "usage.build.1": "{\"model\":\"gpt-6.2-sol\",\"credits\":163.95,\"input\":1344792,\"cached\":1224459,\"output\":18827,\"started\":\"2026-11-14T10:10:00.000Z\",\"ended\":\"2026-11-14T10:28:10.217Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"claude-opus-5.5\",\"credits\":243.58,\"input\":4371697,\"cached\":4176339,\"output\":61204,\"started\":\"2026-11-14T10:34:50.217Z\",\"ended\":\"2026-11-14T10:51:49.158Z\",\"exit\":\"ok\"}",
+    "usage.review2.1": "{\"model\":\"gemini-4-neon\",\"credits\":155.71,\"input\":7046693,\"cached\":6440955,\"output\":98654,\"started\":\"2026-11-14T10:58:29.158Z\",\"ended\":\"2026-11-14T11:23:13.714Z\",\"exit\":\"ok\"}"
+   },
+   "dependencies": [
+    {
+     "issue_id": "demo-a02.1",
+     "depends_on_id": "demo-a02",
+     "type": "parent-child",
+     "created_at": "2026-11-13T09:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a02.2",
+   "title": "Spike: dispatch argument vectors",
+   "description": "Find out which arguments a seat needs to run unattended.",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "spike",
+   "labels": [],
+   "created_at": "2026-11-13T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-15T18:00:00.000Z",
+   "started_at": "2026-11-14T12:00:00.000Z",
+   "closed_at": "2026-11-15T18:00:00.000Z",
+   "close_reason": "Answered",
+   "parent": "demo-a02",
+   "metadata": {
+    "build.model": "claude-opus-5.5",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":124.68,\"input\":3496239,\"cached\":3219629,\"output\":48947,\"started\":\"2026-11-14T12:10:00.000Z\",\"ended\":\"2026-11-14T12:30:27.214Z\",\"exit\":\"ok\"}"
+   },
+   "dependencies": [
+    {
+     "issue_id": "demo-a02.2",
+     "depends_on_id": "demo-a02",
+     "type": "parent-child",
+     "created_at": "2026-11-13T09:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-a02.3",
+   "title": "Dispatch dry-run command",
+   "description": "Print what a dispatch would run without running it.",
+   "status": "closed",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-11-13T10:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-19T12:00:00.000Z",
+   "started_at": "2026-11-17T16:00:00.000Z",
+   "closed_at": "2026-11-19T12:00:00.000Z",
+   "close_reason": "Landed",
+   "parent": "demo-a02",
+   "metadata": {
+    "build.model": "mai-code-2",
+    "review.model": "gpt-6.2-sol",
+    "review.verdict": "pass",
+    "land.target": "main",
+    "land.sha": "5e6f7a8b9c0d"
+   },
+   "dependencies": [
+    {
+     "issue_id": "demo-a02.3",
+     "depends_on_id": "demo-a02",
+     "type": "parent-child",
+     "created_at": "2026-11-13T10:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
    "id": "demo-a1b.1",
-   "title": "Slice 0 rulings",
+   "title": "Slice 2 rulings",
    "description": "",
    "status": "closed",
    "priority": 0,
@@ -253,7 +588,9 @@
     "review.verdict": "pass",
     "review.head": "a1c3e9f",
     "land.target": "main",
-    "land.sha": "4be1f07c2d9a"
+    "land.sha": "4be1f07c2d9a",
+    "usage.build.1": "{\"model\":\"mai-code-2\",\"credits\":177.64,\"input\":3603165,\"cached\":3423804,\"output\":50444,\"started\":\"2026-11-28T19:10:00.000Z\",\"ended\":\"2026-11-28T19:28:35.878Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"claude-opus-5.5\",\"credits\":227.46,\"input\":4476576,\"cached\":4103297,\"output\":62672,\"started\":\"2026-11-28T19:35:15.878Z\",\"ended\":\"2026-11-28T20:00:28.593Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -299,7 +636,9 @@
     "review.model": "gpt-6.2-sol",
     "review.verdict": "pass",
     "land.target": "main",
-    "land.sha": "91d0aa3e57b2"
+    "land.sha": "91d0aa3e57b2",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":72.07,\"input\":3565138,\"cached\":3322100,\"output\":49912,\"started\":\"2026-12-01T21:10:00.000Z\",\"ended\":\"2026-12-01T21:33:45.120Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"gpt-6.2-sol\",\"credits\":162.08,\"input\":4812191,\"cached\":4590749,\"output\":67371,\"started\":\"2026-12-01T21:40:25.120Z\",\"ended\":\"2026-12-01T21:50:48.486Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -347,7 +686,12 @@
     "review.head": "7e2b9c1",
     "review2.model": "gemini-4-neon",
     "review2.verdict": "pass",
-    "review2.head": "7e2b9c1"
+    "review2.head": "7e2b9c1",
+    "usage.build.1": "{\"model\":\"gpt-6.2-sol\",\"credits\":88.33,\"input\":1682607,\"cached\":1585471,\"output\":23556,\"started\":\"2026-12-03T21:10:00.000Z\",\"ended\":\"2026-12-03T21:43:30.317Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"claude-opus-5.5\",\"credits\":234.34,\"input\":7886150,\"cached\":7362748,\"output\":110406,\"started\":\"2026-12-03T21:50:10.317Z\",\"ended\":\"2026-12-03T22:05:37.962Z\",\"exit\":\"ok\"}",
+    "usage.fix.1": "{\"model\":\"gpt-6.2-sol\",\"credits\":51.79,\"input\":1676862,\"cached\":1536365,\"output\":23476,\"started\":\"2026-12-03T22:12:17.962Z\",\"ended\":\"2026-12-03T22:40:42.354Z\",\"exit\":\"ok\"}",
+    "usage.review.2": "{\"model\":\"claude-opus-5.5\",\"credits\":139.02,\"input\":5870937,\"cached\":5400209,\"output\":82193,\"started\":\"2026-12-03T22:47:22.354Z\",\"ended\":\"2026-12-03T22:55:23.004Z\",\"exit\":\"ok\"}",
+    "usage.review2.1": "{\"model\":\"gemini-4-neon\",\"credits\":253.16,\"input\":6397974,\"cached\":5922611,\"output\":89572,\"started\":\"2026-12-03T23:02:03.004Z\",\"ended\":\"2026-12-03T23:23:00.773Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -388,7 +732,8 @@
    "assignee": "opus-2c91",
    "started_at": "2026-12-04T01:00:00.000Z",
    "metadata": {
-    "build.model": "claude-opus-5.5"
+    "build.model": "claude-opus-5.5",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":131.3,\"input\":2215679,\"cached\":2124934,\"output\":31020,\"started\":\"2026-12-04T01:10:00.000Z\",\"ended\":\"2026-12-04T01:26:46.285Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -432,7 +777,9 @@
     "build.model": "mai-code-2, gpt-6.2-sol",
     "review.model": "claude-opus-5.5",
     "review.verdict": "fail",
-    "review.head": "c03f1aa"
+    "review.head": "c03f1aa",
+    "usage.build.1": "{\"model\":\"mai-code-2\",\"credits\":99.58,\"input\":3578884,\"cached\":3440369,\"output\":50104,\"started\":\"2026-12-03T09:10:00.000Z\",\"ended\":\"2026-12-03T09:19:45.941Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"claude-opus-5.5\",\"credits\":249.91,\"input\":4790350,\"cached\":4588788,\"output\":67065,\"started\":\"2026-12-03T09:26:25.941Z\",\"ended\":\"2026-12-03T09:39:39.439Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -506,7 +853,8 @@
    "assignee": "opus-77aa",
    "started_at": "2026-12-04T04:00:00.000Z",
    "metadata": {
-    "build.model": "claude-opus-5.5"
+    "build.model": "claude-opus-5.5",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":100.34,\"input\":2085681,\"cached\":1990228,\"output\":29200,\"started\":\"2026-12-04T04:10:00.000Z\",\"ended\":\"2026-12-04T04:31:39.233Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -720,8 +1068,8 @@
   },
   {
    "id": "demo-a1b.15",
-   "title": "Slice 0 sweep",
-   "description": "Nits, test tidy-ups and evidence gaps from Slice 0 reviews collect here as comments.",
+   "title": "Slice 2 sweep",
+   "description": "Nits, test tidy-ups and evidence gaps from Slice 2 reviews collect here as comments.",
    "status": "open",
    "priority": 3,
    "issue_type": "chore",
@@ -860,7 +1208,8 @@
    "started_at": "2026-12-04T05:00:00.000Z",
    "metadata": {
     "build.model": "claude-opus-5.5",
-    "preci.head": "5d1e2b0"
+    "preci.head": "5d1e2b0",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":110.97,\"input\":1204190,\"cached\":1092903,\"output\":16859,\"started\":\"2026-12-04T05:10:00.000Z\",\"ended\":\"2026-12-04T05:30:38.031Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -905,7 +1254,11 @@
     "review.model": "auto",
     "review.verdict": "pass",
     "land.target": "main",
-    "preci.head": "0aa9d41"
+    "preci.head": "0aa9d41",
+    "usage.build.1": "{\"model\":\"mai-code-2\",\"credits\":198.67,\"input\":2310714,\"cached\":2175545,\"output\":32350,\"started\":\"2026-12-02T23:10:00.000Z\",\"ended\":\"2026-12-02T23:35:16.878Z\",\"exit\":\"ok\"}",
+    "usage.review.1": "{\"model\":\"auto\",\"credits\":297.32,\"input\":6534984,\"cached\":5998920,\"output\":91490,\"started\":\"2026-12-02T23:41:56.878Z\",\"ended\":\"2026-12-03T00:19:10.874Z\",\"exit\":\"ok\"}",
+    "usage.fix.1": "{\"model\":\"mai-code-2\",\"credits\":41.29,\"input\":1431786,\"cached\":1367406,\"output\":20045,\"started\":\"2026-12-03T00:25:50.874Z\",\"ended\":\"2026-12-03T00:45:40.640Z\",\"exit\":\"ok\"}",
+    "usage.review.2": "{\"model\":\"auto\",\"credits\":209.47,\"input\":7961564,\"cached\":7446299,\"output\":111462,\"started\":\"2026-12-03T00:52:20.640Z\",\"ended\":\"2026-12-03T01:23:42.403Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -954,7 +1307,8 @@
    "closed_at": "2026-12-02T13:00:00.000Z",
    "close_reason": "Answered: the five ids resolve; two older ids are gone.",
    "metadata": {
-    "build.model": "claude-opus-5.5"
+    "build.model": "claude-opus-5.5",
+    "usage.build.1": "{\"model\":\"claude-opus-5.5\",\"credits\":188.12,\"input\":2758227,\"cached\":2653981,\"output\":38615,\"started\":\"2026-11-28T09:10:00.000Z\",\"ended\":\"2026-11-28T09:35:31.763Z\",\"exit\":\"ok\"}"
    }
   },
   {
@@ -1042,6 +1396,107 @@
     }
    ],
    "dependency_count": 0,
+   "dependent_count": 0,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-q1a",
+   "title": "Decide: how long evidence is kept",
+   "description": "Synthetic decision.",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "decision",
+   "labels": [],
+   "created_at": "2026-11-20T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-20T09:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 1,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-q2b",
+   "title": "Decide: does the demo read on a timer?",
+   "description": "Synthetic decision.",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "decision",
+   "labels": [],
+   "created_at": "2026-11-20T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-20T09:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 1,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-q3c",
+   "title": "Decide: who sees the security digest",
+   "description": "Synthetic decision.",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "decision",
+   "labels": [],
+   "created_at": "2026-11-20T09:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-11-20T09:00:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 1,
+   "comment_count": 0
+  },
+  {
+   "id": "demo-k7m",
+   "title": "The board opens in the browser",
+   "description": "",
+   "status": "in_progress",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:rendered",
+    "stage:build"
+   ],
+   "created_at": "2026-12-02T13:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-04T08:40:00.000Z",
+   "dependencies": [],
+   "dependency_count": 0,
+   "dependent_count": 1,
+   "comment_count": 0,
+   "started_at": "2026-12-04T07:30:00.000Z",
+   "assignee": "sol-91de",
+   "metadata": {
+    "build.model": "gpt-6.2-sol"
+   },
+   "lease_expires_at": "2026-12-04T09:20:00.000Z"
+  },
+  {
+   "id": "demo-p2x",
+   "title": "The board shows time in each stage",
+   "description": "",
+   "status": "open",
+   "priority": 2,
+   "issue_type": "task",
+   "labels": [
+    "risk:std",
+    "gate:logic"
+   ],
+   "created_at": "2026-12-02T13:00:00.000Z",
+   "created_by": "planner",
+   "updated_at": "2026-12-02T13:00:00.000Z",
+   "dependencies": [
+    {
+     "issue_id": "demo-p2x",
+     "depends_on_id": "demo-k7m",
+     "type": "blocks",
+     "created_at": "2026-12-02T13:00:00.000Z",
+     "created_by": "planner"
+    }
+   ],
+   "dependency_count": 1,
    "dependent_count": 0,
    "comment_count": 0
   }
@@ -1339,6 +1794,54 @@
     "sg": "",
     "lt": "",
     "ls": ""
+   },
+   "demo-a01": {
+    "s": "closed",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a01.1": {
+    "s": "closed",
+    "sg": "",
+    "lt": "main",
+    "ls": "1f4c0de9a7b3"
+   },
+   "demo-a01.2": {
+    "s": "closed",
+    "sg": "",
+    "lt": "main",
+    "ls": "2a9be41d07c5"
+   },
+   "demo-a01.3": {
+    "s": "closed",
+    "sg": "",
+    "lt": "main",
+    "ls": "3c7d10fa92e8"
+   },
+   "demo-a02": {
+    "s": "closed",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a02.1": {
+    "s": "closed",
+    "sg": "",
+    "lt": "main",
+    "ls": "4d2e8b7a6f10"
+   },
+   "demo-a02.2": {
+    "s": "closed",
+    "sg": "",
+    "lt": "",
+    "ls": ""
+   },
+   "demo-a02.3": {
+    "s": "closed",
+    "sg": "",
+    "lt": "main",
+    "ls": "5e6f7a8b9c0d"
    }
   }
  }

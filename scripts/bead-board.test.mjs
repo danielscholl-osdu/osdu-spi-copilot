@@ -3,7 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -11,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { baselineOf, ciLamp, commentTargets, derive, shouldAdvanceBaseline, vendorCheck } from './bead-board/derive.mjs';
 import { cachePaths, checkTarget, guardedWrite, outsideGit } from './bead-board/guard.mjs';
 import { launch, openerFor } from './bead-board/launch.mjs';
+import { cspFor, mainCheckout, renderOverview, serveOverview } from './bead-board/overview.mjs';
+import { activityOf, boardOf, criteriaOf, doneWhen, modelsOf } from './bead-board/board.mjs';
 import {
   BoardError, FIXTURE_DIR, assertMainCheckout, bdCommentsArgs, bdListArgs, bdReadyArgs, gitEnv, loadFixture, readLive, readOriginMain,
 } from './bead-board/read.mjs';
@@ -629,6 +632,383 @@ describe('rendering is inert', () => {
     assert.ok(!/https?:/i.test(a));
     const nonce = (h) => /script-src 'nonce-([^']+)'/.exec(h)[1];
     assert.notEqual(nonce(a), nonce(b));
+  });
+});
+
+// ---------------------------------------------------------------- epic board
+
+describe('epic board', () => {
+  const landed = (id, parent, o = {}) => bead(id, { parent, status: 'closed', md: { 'land.sha': 's' }, ...o });
+  const at = (b, fields) => Object.assign(b, fields);
+
+  test('a closed epic is accepted; every bead closed with the epic open awaits acceptance and is never counted accepted', () => {
+    const B = boardOf(run([
+      epic('a', true, { status: 'closed' }), landed('a.1', 'a'),
+      at(epic('b'), { acceptance_criteria: '- lamps agree' }), landed('b.1', 'b'),
+      epic('c'), bead('c.1', { parent: 'c', status: 'in_progress', labels: ['stage:build'] }),
+      epic('d', false), bead('d.1', { parent: 'd' }),
+      epic('f')]));
+    assert.deepEqual(Object.fromEntries(B.epics.map((e) => [e.id, e.state])), { a: 'accepted', b: 'accept', c: 'building', d: 'approval', f: 'notstarted' });
+    assert.equal(B.counts.accepted, 1);
+    assert.equal(B.counts.accept, 1);
+    const b = B.epics.find((e) => e.id === 'b');
+    assert.equal(b.closedAt, null);
+    assert.deepEqual(b.criteria, [{ kind: 'item', text: 'lamps agree', checked: null }], 'landing every bead verifies no criterion');
+  });
+
+  test('an epic shows its plain summary when it has one, and its first description line when it does not', () => {
+    const B = boardOf(run([at(epic('a'), { title: 'Slice 1: first reading', description: 'Exec adapter.', metadata: { 'epic.summary': 'Reads real data.' } }), at(epic('b'), { description: 'Collector notes.\n\nMore.' })]));
+    assert.deepEqual(B.epics.map((e) => e.summary).sort(), ['Collector notes.', 'Reads real data.']);
+    assert.ok(B.epics.some((e) => e.title === 'First reading'));
+  });
+
+  test('acceptance falls back to the Done when paragraph, and never to other text', () => {
+    assert.equal(doneWhen({ description: 'Intro\n\nDone when: it opens, and\nit reads.\n\nReview checks x' }), 'It opens, and\nit reads.');
+    assert.equal(doneWhen({ description: 'Done when: y', acceptance_criteria: '- z' }), '- z');
+    assert.equal(doneWhen({ description: 'We are not done when tired.' }), '');
+    assert.equal(doneWhen({}), '');
+  });
+
+  test('ready work is what an agent can claim: no decisions, most urgent first, then what unblocks most', () => {
+    const B = boardOf(run([epic('e'), at(bead('a', { parent: 'e' }), { priority: 2 }), at(bead('b', { parent: 'e' }), { priority: 2 }), at(bead('c', { parent: 'e' }), { priority: 1 }),
+      at(bead('q', { parent: 'e' }), { issue_type: 'decision' }), bead('w', { parent: 'e', after: ['b'] })], { ready: ['a', 'b', 'c', 'q'] }));
+    assert.deepEqual(B.ready.map((r) => [r.id, r.unblocks]), [['c', 0], ['b', 1], ['a', 0]]);
+    assert.deepEqual(B.epics[0].beads.slice(0, 3).map((id) => B.kinds[id]), ['ready', 'ready', 'ready'], 'free beads come before the ones that must wait');
+    assert.deepEqual([B.epics[0].counts.ready, B.epics[0].counts.notstarted], [3, 2]);
+  });
+
+  test('bead kinds and factory flow: a ready bead idles, an unfinished landing and an unknown stage still work', () => {
+    const B = boardOf(run([epic('e'),
+      landed('l', 'e'),
+      bead('c', { parent: 'e', status: 'closed' }),
+      bead('b', { parent: 'e', status: 'in_progress', labels: ['stage:build'] }),
+      bead('r', { parent: 'e', status: 'in_progress', labels: ['stage:ready'], md: { 'preci.head': 'h' } }),
+      bead('u', { parent: 'e', status: 'in_progress', labels: ['stage:ready'], md: { 'preci.head': 'h', 'land.target': 'main' } }),
+      bead('x', { parent: 'e', status: 'in_progress' }),
+      bead('q', { parent: 'e', type: 'decision' }),
+      bead('k', { parent: 'e', status: 'blocked' }),
+      bead('n', { parent: 'e' })]));
+    assert.deepEqual(B.kinds, { l: 'landed', c: 'closed', b: 'working', r: 'idle', u: 'working', x: 'working', q: 'notstarted', k: 'idle', n: 'notstarted' }, 'a decision that stops nothing is not marked as needing the maintainer');
+    assert.deepEqual(B.epics[0].flow, { build: ['b'], review: [], fix: [], ready: ['r'], landing: ['u'], unknown: ['x'], landed: ['l'] });
+    assert.deepEqual(B.epics[0].beads.slice(0, 2), ['l', 'c'], 'landed, then closed, lead the strip');
+  });
+
+  test('asks rank by known impact; an unknown count stays unknown and sorts after known impact but before none', () => {
+    const B = boardOf(run([
+      epic('e'),
+      bead('q0', { parent: 'e', type: 'decision' }),
+      bead('q1', { parent: 'e', type: 'decision' }), bead('w1', { parent: 'e', after: ['q1'] }), bead('w2', { parent: 'e', after: ['q1'] }),
+      bead('qx', { parent: 'e', type: 'decision' }), bead('cy', { parent: 'e', after: ['qx', 'cz'] }), bead('cz', { parent: 'e', after: ['cy'] }),
+      epic('p', false), bead('p.1', { parent: 'p' }), bead('p.2', { parent: 'p' }),
+      epic('g', true, { after: ['p'] })]));
+    assert.deepEqual(B.asks.map((a) => a.id), ['p', 'q1', 'qx', 'q0']);
+    const by = Object.fromEntries(B.asks.map((a) => [a.id, a.impact]));
+    assert.deepEqual(by.p, { kind: 'plan', beads: 2, landings: 0, gates: ['g'] });
+    assert.equal(by.q1.beads, 2);
+    assert.equal(by.qx.beads, null);
+    assert.equal(by.q0.beads, 0);
+    assert.deepEqual(B.epics.find((e) => e.id === 'e').asks, ['q1', 'qx', 'q0']);
+  });
+
+  test('a decision is asked for now only when it stops work; otherwise it sits with its epic', () => {
+    const place = (list) => Object.fromEntries([...list.asks, ...list.later].map((a) => [a.id, [a.target, a.due]]));
+    const base = [epic('e', true), bead('w', { parent: 'e' }), bead('hold', { parent: 'e', after: ['blocks-w'] }), bead('blocks-w', { parent: 'e', type: 'decision' }),
+      bead('quiet', { parent: 'e', type: 'decision' }), bead('end', { parent: 'e', type: 'decision', after: ['w'] }),
+      bead('gate', { type: 'decision' }), epic('f', false, { after: ['gate'] }), bead('far', { type: 'decision' }), epic('g', false, { after: ['far', 'f'] }), bead('stray', { type: 'decision' })];
+    const B = boardOf(run(base));
+    assert.deepEqual(place(B), { 'blocks-w': ['e', true], quiet: ['e', false], end: ['e', false], gate: ['f', false], far: ['g', false], stray: [null, false] });
+    assert.deepEqual(B.epics.map((e) => e.decisions.length), [3, 1, 1]);
+    assert.equal(B.epics[0].decisions[0], 'blocks-w', 'the decision needed now leads its epic');
+    assert.deepEqual(B.asks.find((a) => a.id === 'blocks-w').holds, ['hold']);
+    assert.equal(B.kinds['blocks-w'], 'you');
+    assert.deepEqual(B.loose, ['stray'], 'a decision placed on an epic is not also listed as outside every epic');
+    const done = boardOf(run([epic('e', true), bead('w', { parent: 'e', status: 'closed', md: { 'land.sha': 's' } }), bead('end', { parent: 'e', type: 'decision', after: ['w'] }), ...base.slice(6)]));
+    assert.deepEqual(place(done), { end: ['e', true], gate: ['f', true], far: ['g', false], stray: [null, false] }, 'with no agent work left, the last decision and the next epic\u2019s come forward');
+  });
+
+  test('acceptance criteria keep the text as written, with a checkbox state only where the text carries one', () => {
+    assert.deepEqual(criteriaOf('## Done when\n- [x] lamps agree\n- [ ] sources marked\n  across two lines\n* plain item\n\nA closing paragraph\nthat wraps.'), [
+      { kind: 'text', text: 'Done when' },
+      { kind: 'item', text: 'lamps agree', checked: true },
+      { kind: 'item', text: 'sources marked across two lines', checked: false },
+      { kind: 'item', text: 'plain item', checked: null },
+      { kind: 'text', text: 'A closing paragraph that wraps.' },
+    ]);
+    assert.deepEqual(criteriaOf(undefined), []);
+  });
+
+  test('a story is the recorded times in order, with the gap since the event before and where its comments stand', () => {
+    const x = at(bead('e.1', { parent: 'e', status: 'in_progress', labels: ['stage:review'], md: { 'build.model': 'sol' } }), { created_at: hoursAgo(50), started_at: hoursAgo(20) });
+    const B = boardOf(run([epic('e'), x, bead('e.2', { parent: 'e' }), at(bead('e.3', { parent: 'e', status: 'closed', closed_at: hoursAgo(24 * 30) }), { created_at: hoursAgo(24 * 40) })], {
+      comments: { 'e.1': [{ author: 'a', text: 'later', created_at: hoursAgo(4) }, { author: 'b', text: 'earlier', created_at: hoursAgo(8) }] },
+      commentsNotRead: ['e.2'],
+    }));
+    const s = B.stories['e.1'];
+    assert.deepEqual(s.events.map((e) => [e.kind, e.i ?? null, e.gap == null ? null : e.gap / 36e5]),
+      [['opened', null, null], ['claimed', null, 30], ['comment', 1, 12], ['comment', 0, 4]]);
+    assert.deepEqual(s.events[1].by, ['sol']);
+    assert.equal(s.idle, 4 * 36e5);
+    assert.equal(s.comments, 'kept');
+    assert.equal(B.stories['e.2'].comments, 'unread');
+    assert.equal(B.stories['e.3'].comments, 'outside');
+    assert.equal(B.stories['e.3'].events.at(-1).kind, 'closed');
+  });
+
+  test('the calendar spans from the first claim; bars are fractions of an axis from the first bead opened', () => {
+    const a = at(landed('e.1', 'e', { closed_at: hoursAgo(40) }), { created_at: hoursAgo(100), started_at: hoursAgo(60) });
+    const b = at(bead('e.2', { parent: 'e' }), { created_at: hoursAgo(50) });
+    const E = boardOf(run([epic('e'), a, b])).epics[0];
+    const now = new Date(NOW).toISOString();
+    assert.deepEqual(E.span, { from: hoursAgo(60), to: now, ms: 60 * 36e5, open: true });
+    assert.deepEqual(E.axis, { from: hoursAgo(100), to: now, open: true });
+    assert.deepEqual(E.bars['e.1'], { wait: [0, 0.4], claimed: [0.4, 0.6], ticks: [], open: false });
+    assert.deepEqual(E.bars['e.2'], { wait: [0.5, 1], claimed: null, ticks: [], open: true });
+  });
+
+  test('missing or inconsistent timestamps leave gaps, not bars stretching to another bead or the read', () => {
+    const e = at(epic('e', true, { status: 'closed' }), { closed_at: null });
+    const complete = at(landed('a', 'e', { closed_at: hoursAgo(20) }), { started_at: hoursAgo(60) });
+    const missingOpen = at(landed('b', 'e'), { created_at: null, started_at: hoursAgo(35) });
+    const missingClose = at(landed('c', 'e'), { closed_at: null, started_at: hoursAgo(40) });
+    const invalidClose = at(landed('d', 'e'), { closed_at: 'invalid' });
+    const reversed = at(landed('f', 'e'), { started_at: hoursAgo(5) });
+    const noClaim = bead('g', { parent: 'e', status: 'in_progress' });
+    const B = boardOf(run([e, complete, missingOpen, missingClose, invalidClose, reversed, noClaim]));
+    const E = B.epics[0];
+    assert.equal(E.span, null, 'a closed epic with no closure time does not run through today');
+    assert.deepEqual(E.axis, { from: hoursAgo(100), to: hoursAgo(20), open: false });
+    assert.deepEqual(Object.keys(E.bars), ['a']);
+    assert.deepEqual(B.stories.b.events.map((ev) => ev.kind), ['claimed', 'closed']);
+    assert.deepEqual(B.stories.c.events.map((ev) => ev.kind), ['opened', 'claimed']);
+    const empty = boardOf(run([e, missingClose])).epics[0];
+    assert.equal(empty.axis, null);
+    assert.deepEqual(empty.bars, {});
+  });
+
+  test('activity marks each calendar day of the span: nothing claimed, claimed, or an event recorded', () => {
+    const utcDay = (t) => Math.floor(t / 864e5) * 864e5;
+    const a = at(landed('e.1', 'e', { closed_at: hoursAgo(80) }), { started_at: hoursAgo(84) });
+    const b = at(bead('e.2', { parent: 'e', status: 'in_progress', labels: ['stage:build'] }), { started_at: hoursAgo(30) });
+    const d = run([epic('e'), a, b], { comments: { 'e.2': [{ author: 'a', text: 'note', created_at: hoursAgo(4) }] } });
+    const E = boardOf(d).epics[0];
+    const act = activityOf(['e.1', 'e.2'].map((id) => d.beads.get(id)), E.span, Date.parse(NOW), utcDay);
+    assert.deepEqual(act.days.map((x) => [x.at.slice(0, 10), x.level]), [['2026-12-01', 2], ['2026-12-02', 0], ['2026-12-03', 2], ['2026-12-04', 2]]);
+    assert.equal(act.recorded, 3);
+    const quiet = at(bead('q.1', { parent: 'q', status: 'in_progress', labels: ['stage:build'] }), { started_at: hoursAgo(60) });
+    const dq = run([epic('q'), quiet]);
+    assert.deepEqual(activityOf([dq.beads.get('q.1')], boardOf(dq).epics[0].span, Date.parse(NOW), utcDay).days.map((x) => x.level), [2, 1, 1], 'a held bead with no new record is claimed, not active');
+    assert.ok(E.activity.days.length >= 4, 'the board carries it per epic');
+    assert.equal(activityOf([], null, Date.parse(NOW)), null);
+    assert.equal(boardOf(run([epic('n'), bead('n.1', { parent: 'n' })])).epics[0].activity, null, 'no claim, no span, no days');
+  });
+
+  test('right now lists held and blocked beads, stuck first, and leaves asks to the waiting list', () => {
+    const B = boardOf(run([epic('e'),
+      bead('b', { parent: 'e', status: 'in_progress', labels: ['stage:build'] }),
+      bead('r', { parent: 'e', status: 'in_progress', labels: ['stage:ready'], md: { 'preci.head': 'h' } }),
+      bead('q', { parent: 'e', type: 'decision' }),
+      bead('k', { parent: 'e', status: 'blocked' }),
+      bead('m', { parent: 'e', status: 'in_progress', labels: ['stage:fix', 'main-broken'] }),
+      bead('d', { parent: 'e', status: 'deferred' }),
+      bead('n', { parent: 'e' })], { comments: { b: [{ author: 'a', text: 'note', created_at: hoursAgo(2) }] } }));
+    assert.deepEqual(B.now.map((n) => [n.id, n.kind]), [['m', 'broken'], ['k', 'idle'], ['r', 'idle'], ['b', 'working']]);
+    assert.equal(B.now.at(-1).idle, 2 * 36e5);
+    assert.equal(B.now[0].epic, 'e');
+  });
+
+  test('models count recorded builds and reviews, labelled from seats', () => {
+    const md = (m) => ({ md: m });
+    assert.deepEqual(modelsOf([md({ 'build.model': 'sol', 'review.model': 'opus' }), md({ 'build.model': 'sol', 'review2.model': 'neon' })], { models: { sol: { vendor: 'openai', label: 'Sol' } } }), [
+      { id: 'sol', label: 'Sol', vendor: 'openai', built: 2, reviewed: 0 },
+      { id: 'neon', label: 'neon', vendor: null, built: 0, reviewed: 1 },
+      { id: 'opus', label: 'opus', vendor: null, built: 0, reviewed: 1 },
+    ]);
+  });
+
+  test('insights group landed beads by closure and measure claim to close, not landing time', () => {
+    const l = (id, claim, close, md = {}) => at(landed(id, 'e', { closed_at: hoursAgo(close), md: { 'land.sha': 's', ...md } }), { started_at: hoursAgo(claim) });
+    const I = boardOf(run([epic('e'),
+      l('a', 12, 10, { 'review.verdict': 'pass', 'review2.verdict': 'fail' }),
+      l('b', 24 * 8 + 10, 24 * 8),
+      l('c', 24 * 80 + 30, 24 * 80),
+      bead('n', { parent: 'e', status: 'closed', closed_at: hoursAgo(5) })])).insights;
+    assert.equal(I.landed, 3);
+    assert.deepEqual(I.closuresByWeek.map((w) => w.n), [0, 0, 0, 0, 0, 0, 1, 1]);
+    assert.deepEqual(I.claimToClose, { median: 10 * 36e5, n: 3 });
+    assert.deepEqual(I.verdicts, { pass: 1, other: 1, second: 1 });
+    assert.deepEqual(I.models, []);
+  });
+
+  test('a landing SHA is not a timestamp; undated closures still count as landed but not as elapsed time', () => {
+    const dated = at(landed('b', 'e', { closed_at: hoursAgo(4) }), { started_at: hoursAgo(30) });
+    const undated = at(landed('c', 'e'), { closed_at: null, started_at: hoursAgo(50) });
+    const noClaim = landed('d', 'e', { closed_at: hoursAgo(9) });
+    const B = boardOf(run([epic('e'), dated, undated, noClaim], {
+      comments: { b: [{ text: 'Landing recorded earlier', created_at: hoursAgo(12) }] },
+    }));
+    assert.deepEqual(B.stories.b.events.slice(-2).map(({ kind, at }) => [kind, at]),
+      [['comment', hoursAgo(12)], ['closed', hoursAgo(4)]]);
+    assert.equal(B.kinds.b, 'landed');
+    assert.equal(B.insights.landed, 3);
+    assert.equal(B.insights.closuresByWeek.at(-1).n, 2);
+    assert.equal(B.insights.undated, 1);
+    assert.deepEqual(B.insights.claimToClose, { median: 26 * 36e5, n: 1 });
+    assert.deepEqual(boardOf(run([epic('e'), undated, noClaim])).insights.claimToClose, { median: null, n: 0 });
+  });
+});
+
+// ---------------------------------------------------------------- spi-beads canvas
+
+describe('spi-beads overview', () => {
+  const hostile = '</script><script>alert(1)</script> \u2028line\u2029para <!-- mail a@example.com /*__NONCE__*/ /*__CSP__*/';
+  const hostileRun = () => run([epic('e', true, { title: `Slice 1: ${hostile}`, md: { note: hostile } }), bead('e.1', { parent: 'e', title: hostile, description: hostile })],
+    { comments: { 'e.1': [{ author: '</script>', text: hostile, created_at: NOW }] } });
+
+  test('renderOverview embeds hostile text as inert JSON with the nonce applied and no placeholders left', () => {
+    const html = renderOverview(hostileRun(), { nonce: 'TESTNONCE' });
+    const line = html.split('\n').find((l) => l.startsWith('const M = '));
+    const json = line.slice('const M = '.length, -1);
+    assert.ok(!json.includes('<'), 'embedded JSON escapes every <');
+    assert.ok(!/[\u2028\u2029]/.test(json));
+    assert.ok(json.includes('\\u2028') && json.includes('\\u2029'));
+    assert.ok(!html.includes('a@example.com'));
+    const m = JSON.parse(json);
+    assert.equal(m.beads['e.1'].title, hostile.replace('a@example.com', '[email]'));
+    assert.equal(m.beads['e.1'].comments[0].author, '</script>');
+    assert.equal(m.beads.e.md.note, hostile.replace('a@example.com', '[email]'));
+    assert.ok(m.slices[0].title.includes('[email]') && m.slices[0].name.length > 0, 'slice copies of the epic title are redacted too');
+    assert.ok(m.board.epics[0].title.includes('[email]') && !m.board.epics[0].title.startsWith('Slice'), 'the board copy of the epic title is redacted');
+    assert.ok(!html.replace(json, '').includes('/*__'), 'every template slot is filled');
+    assert.ok(!json.includes('TESTNONCE'), 'tracker text never receives the nonce');
+    assert.equal((html.match(/<script\b/gi) ?? []).length, 1);
+    assert.ok(html.includes('<script nonce="TESTNONCE">') && html.includes('<style nonce="TESTNONCE">'));
+    assert.ok(html.includes(`content="${cspFor('TESTNONCE')}"`));
+  });
+
+  const request = (url, { method = 'GET', headers = {} } = {}) => new Promise((ok, fail) => {
+    const req = httpRequest(url, { method, headers }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => ok({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', fail);
+    req.end();
+  });
+
+  test('serveOverview binds loopback under a random token and refuses everything else', async () => {
+    const srv = await serveOverview(async () => hostileRun());
+    try {
+      const u = new URL(srv.url);
+      assert.equal(u.hostname, '127.0.0.1');
+      assert.equal(srv.address().address, '127.0.0.1', 'the socket itself listens on loopback only');
+      assert.match(u.pathname, /^\/[0-9a-f]{32}\/$/);
+      const ok = await request(srv.url);
+      assert.equal(ok.status, 200);
+      const csp = ok.headers['content-security-policy'];
+      for (const directive of ["default-src 'none'", "base-uri 'none'", "form-action 'none'", "connect-src 'self'"]) assert.ok(csp.includes(directive), directive);
+      assert.ok(!/unsafe-|\*|https?:/.test(csp), csp);
+      const nonce = /script-src 'nonce-([^']+)'/.exec(csp)[1];
+      assert.ok(ok.body.includes(`<script nonce="${nonce}">`));
+      assert.equal(ok.headers['cache-control'], 'no-store');
+      assert.notEqual(nonce, /script-src 'nonce-([^']+)'/.exec((await request(srv.url)).headers['content-security-policy'])[1]);
+      for (const path of ['/', `/${'0'.repeat(32)}/`, `${u.pathname}x`, `${u.pathname}refresh`]) {
+        assert.equal((await request(`${u.origin}${path}`)).status, 404, path);
+      }
+      assert.equal((await request(srv.url, { method: 'POST' })).status, 404);
+      assert.equal((await request(srv.url, { headers: { host: 'evil.example' } })).status, 403);
+      assert.equal((await request(srv.url, { headers: { host: `localhost:${u.port}` } })).status, 403);
+      assert.equal((await request(srv.url, { headers: { origin: 'http://evil.example' } })).status, 403);
+      assert.equal((await request(`${srv.url}refresh`, { method: 'POST', headers: { origin: 'null' } })).status, 403);
+      assert.equal((await request(srv.url, { headers: { origin: u.origin } })).status, 200);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  test('a refresh returns counts only, re-reads, and tells open pages to reload', async () => {
+    const seen = [];
+    let fail = false;
+    const srv = await serveOverview(async (opts) => {
+      seen.push(opts);
+      if (fail) throw new Error('SECRET-DETAIL');
+      return hostileRun();
+    });
+    const events = await new Promise((ok, fail2) => {
+      const req = httpRequest(`${srv.url}events`, (res) => {
+        let buf = '';
+        res.setEncoding('utf8');
+        const reloaded = new Promise((r) => res.on('data', (c) => { buf += c; if (buf.includes('data: reload')) r(buf); }));
+        res.once('data', () => ok({ req, reloaded }));
+      });
+      req.on('error', fail2);
+      req.end();
+    });
+    try {
+      const r = await request(`${srv.url}refresh`, { method: 'POST' });
+      assert.equal(r.status, 200);
+      const body = JSON.parse(r.body);
+      assert.deepEqual(Object.keys(body).sort(), ['beads', 'commentsComplete', 'generatedAt']);
+      assert.equal(body.beads, 2);
+      assert.ok(!r.body.includes('script') && !r.body.includes('alert'));
+      assert.match(await events.reloaded, /data: reload/);
+      assert.equal(seen.length, 2);
+      fail = true;
+      const bad = await request(`${srv.url}refresh`, { method: 'POST' });
+      assert.equal(bad.status, 500);
+      assert.deepEqual(JSON.parse(bad.body), { error: 'refresh failed' });
+    } finally {
+      events.req.destroy();
+      await srv.close();
+    }
+  });
+
+  test('a pull asked for during a plain refresh waits and runs its own read', async () => {
+    const seen = [];
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const srv = await serveOverview(async (opts) => {
+      seen.push(opts?.pull === true);
+      if (seen.length === 2) await gate;
+      return run([epic('e')]);
+    });
+    try {
+      const plain = srv.refresh({});
+      const joined = srv.refresh({});
+      const pulled = srv.refresh({ pull: true });
+      release();
+      await Promise.all([plain, joined, pulled]);
+      assert.deepEqual(seen, [false, false, true], 'initial read, one shared plain refresh, then the pull');
+    } finally {
+      await srv.close();
+    }
+  });
+
+  test('a fixed page serves no refresh or events', async () => {
+    const srv = await serveOverview(async () => run([epic('e')]), { refreshable: false });
+    try {
+      assert.equal((await request(`${srv.url}refresh`, { method: 'POST' })).status, 404);
+      assert.equal((await request(`${srv.url}events`)).status, 404);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'init.defaultBranch=main', ...args], { cwd, env: gitEnv(), encoding: 'utf8' });
+
+  test('mainCheckout resolves the main checkout from a linked worktree, and refuses one without .beads/', async () => {
+    const main = join(tmp('main'), 'repo');
+    mkdirSync(main);
+    git(main, 'init', '-q');
+    git(main, 'commit', '-q', '--allow-empty', '-m', 'base');
+    const wt = join(tmp('wt'), 'linked');
+    git(main, 'worktree', 'add', '-q', '-b', 'side', wt);
+    mkdirSync(join(wt, '.beads'));
+    await assert.rejects(mainCheckout(wt), /no \.beads/);
+    mkdirSync(join(main, '.beads'));
+    assert.equal(await mainCheckout(wt), realpathSync(main));
+    assert.equal(await mainCheckout(main), realpathSync(main));
+    await assert.rejects(mainCheckout(wt, async () => ({ code: 128, stdout: '', stderr: 'SECRET' })), (e) => e instanceof BoardError && /exited 128/.test(e.message) && !e.message.includes('SECRET'));
   });
 });
 

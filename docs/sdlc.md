@@ -55,7 +55,7 @@ A **bead** is one self-contained behavior that a single reviewer can hold in the
 | **Description** | Scope, explicit non-goals, owned files/packages, and landing order with neighboring beads |
 | **Acceptance** | Concrete lines the builder proves and the reviewer verifies, including the case where the code cannot prove something |
 | **Labels** | Risk tier (`risk:std` or `risk:high`), seat gate (`gate:logic` or `gate:rendered`; default logic), one active `stage:*` label while in flight, and `review:exempt` for maintainer-approved Markdown (which waives review only when the diff stays outside process-governing files and `highPaths`) |
-| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), the commit the worktree was cut from (`build.base`, a full SHA, never rewritten), reviewer verdicts (`pass`, `revise` or `ruling`) and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), and landed commit (`land.sha`) |
+| **Metadata** | Builder provenance (`build.model`, recording every model that committed, comma-separated), the commit the worktree was cut from (`build.base`, a full SHA, never rewritten), reviewer verdicts (`pass`, `revise` or `ruling`) and exact reviewed SHAs (`review.*`, plus `review2.*` on `risk:high`), landed commit (`land.sha`), and on an epic its plain summary for the board (`epic.summary`) |
 | **Notes** | Builder handoff: worktree path, head SHA, CI run ID, and line-by-line acceptance evidence |
 | **Comments** | Verdicts, orchestrator rulings and syntheses, maintainer decisions, and one audit line per worker |
 
@@ -129,7 +129,7 @@ The factory itself is an engineering system, measured from the bead record and c
 - **Stage time** per bead (from `stage:*` label history)
 - **Review and fix rounds** per bead, and how many reviews ended in `ruling` (from verdict comments)
 - **Audit labels** per worker session: task, procedure and efficiency, from the audit line in `.agents/orchestration/README.md` ("After each worker"). Observations, not verdicts
-- **Model cost** per seat (tokens and credits summarized from `--usage-output-file`, never prompt content; missing usage files record `unknown`, never zero)
+- **Model cost** per seat run (the bead's `usage.<role>.<n>` records, written by `scripts/seat-usage.mjs` from `--usage-output-file`, never prompt content; missing usage files record `unknown`, never zero). The bead board sums them by epic, kind of work and model, with credits per landed bead and the share spent on rework
 - **Diff size** in product lines (`git diff --stat` at landing)
 - **CI runs and failures** (from GitHub Actions)
 - **Maintainer attention** per slice, logged across five categories (`Direction`, `Supervision`, `Correction`, `Acceptance`, and `Waiting` reported outside active minutes): log active minutes once even during parallel waves, separate Slice 0 setup from Slices 1 to 10, and publish aggregates only
